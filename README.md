@@ -33,7 +33,7 @@
 - **Database Engine:** MySQL
 - **Local Docker Port:** `3305`
 - **Internal MySQL Port:** `3306`
-- **Database Name:** `dbname`
+- **Database Name:** `transcendence`
 
 ### Development Tools
 

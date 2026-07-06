@@ -1,0 +1,42 @@
+@reference "../../index.css";
+
+.header {
+    /* @apply border-b border-white/10 bg-slate-950/35 backdrop-blur; */
+    color: var(--header-text-color, #ffffff);
+}
+
+.header__inner {
+    @apply mx-auto flex max-w-5xl flex-col gap-3 px-6 py-4;
+    @apply sm:flex-row sm:items-center sm:justify-between;
+}
+
+.header__nav {
+    @apply flex items-center gap-6 text-sm;
+    color: var(--header-text-color, #f8fafc);
+}
+
+.navLink {
+    @apply transition-colors;
+    color: rgba(248, 252, 250, 0.706);
+}
+
+.navLink:hover {
+    color: var(--nav-hover-color, #ffffff);
+}
+
+.navLink--active {
+    @apply font-semibold;
+    color: #ffffff;
+}
+
+.ft_transcendence {
+    @apply text-sm font-semibold tracking-[0.2em];
+    @apply uppercase;
+    @apply underline decoration-white/80 decoration-2 underline-offset-4;
+    color: var(--header-text-color, #f8fafc);
+}
+
+.ft_transcendence:hover {
+    color: var(--nav-hover-color, #ffffff);
+    text-decoration-color: var(--nav-hover-color, #ffffff);
+}

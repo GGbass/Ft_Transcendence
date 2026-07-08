@@ -57,7 +57,7 @@ body {
 }
 
 #root {
-  width: 1126px;
+  /* width: 1126px; */
   max-width: 100%;
   margin: 0 auto;
   text-align: center;
@@ -75,7 +75,8 @@ h2 {
   color: var(--text-h);
 }
 
-h1 {
+h1
+{
   font-size: 56px;
   letter-spacing: -1.68px;
   margin: 32px 0;
@@ -84,7 +85,9 @@ h1 {
     margin: 20px 0;
   }
 }
-h2 {
+
+h2
+{
   font-size: 24px;
   line-height: 118%;
   letter-spacing: -0.24px;
@@ -93,7 +96,9 @@ h2 {
     font-size: 20px;
   }
 }
-p {
+
+p
+{
   margin: 0;
 }
 
@@ -105,7 +110,8 @@ code,
   color: var(--text-h);
 }
 
-code {
+code
+{
   font-size: 15px;
   line-height: 135%;
   padding: 4px 8px;

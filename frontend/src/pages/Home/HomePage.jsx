@@ -70,8 +70,7 @@ export default function HomePage() {
 			className="background-image"
 			style={{
 				backgroundImage: `url(${backgroundImage})`,
-			}}
-		>
+			}}>
 			<Header />
 
 			<button
@@ -83,6 +82,7 @@ export default function HomePage() {
 			>
 				{showFeatures ? "Hide tools we used" : "Tools we used"}
 			</button>
+
 			{/* <section className="mx-auto max-w-5xl px-3 py-6"> */}
 			<section className="FeaturesSection">
 				{showFeatures && (

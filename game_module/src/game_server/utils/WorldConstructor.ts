@@ -35,7 +35,7 @@ export async function constructServerWorld(worldConfig: any): Promise<MatterData
   return matter;
 }
 
-function initializeMatter(worldConfig: any): MatterData
+export function initializeMatter(worldConfig: any): MatterData
 {
   const partMatter: Partial<MatterData> = {};
   partMatter.engine = Engine.create(worldConfig.physics ?? { gravity: { y: 3, x: 0 } });
@@ -45,18 +45,19 @@ function initializeMatter(worldConfig: any): MatterData
   partMatter.idLast = 0;
   partMatter.idObjectMap = new Map<number, GameServer.GameObject>;
   if (!worldConfig.minPlayers)
-    worldConfig.minPlayers = 1;
+    worldConfig = {...worldConfig, minPlayers: 1};
   return partMatter as MatterData;
 }
 
 
-function addStaticObject(config: ObjectConstructData, id: number)
+export function addStaticObject(config: ObjectConstructData, id: number)
 {
-  var body: Body | undefined = undefined;
+  let body: Body | undefined = undefined;
   if (config.radius)
     body = Bodies.circle(config.x + config.radius / 2, config.y + config.radius / 2, config.radius, {isStatic: true, ...config.physicsProps});
   if (config.width && config.height)
-    body = Bodies.rectangle(config.x + config.width / 2, config.y + config.y / 2, config.width, config.height, {isStatic: true, ...config.physicsProps});
+    body = Bodies.rectangle(config.x + config.width / 2, config.y + config.height / 2, config.width, config.height, {isStatic: true,render:{fillStyle: "#7ca3b6",strokeStyle: "#1cb748"}, ...config.physicsProps});
+  console.log("resulting body", body);
   const gameobject = new GameServer.GameObject(id, {x: config.x, y: config.y}, config.label);
   if (body)
   {

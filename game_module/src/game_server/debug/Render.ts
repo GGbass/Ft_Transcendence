@@ -1,6 +1,7 @@
-import { Body, Render } from "matter-js";
-import { constructServerWorld, MatterData } from "../utils/WorldConstructor";
+import { Body, Composite, Engine, Render } from "matter-js";
+import { addStaticObject, constructServerWorld, initializeMatter, MatterData } from "../utils/WorldConstructor";
 import { io, Socket } from "socket.io-client";
+import { ObjectConstructData } from "@/game_common/utility/Constructors";
 
 export class DebugRender
 {
@@ -8,23 +9,30 @@ export class DebugRender
   matter: MatterData;
   sock: Socket;
   config: any;
+  busy: boolean;
 
   constructor(container: HTMLElement){
+    this.busy = false;
+  }
+
+  static async create(container: HTMLElement)
+  {
     if (typeof document === "undefined")
       return;
-
-    this.init(container).catch((error) => {
+    const debug = new DebugRender(container);
+    await debug.init(container).catch((error) => {
       console.error("DebugRender initialization failed:", error);
     });
+    return debug;
   }
 
   private async init(container: HTMLElement)
   {
     await this.readConfig();
 
-    this.matter = await constructServerWorld(this.config.maps[0].worldConfig);
+    this.matter = initializeMatter(this.config.maps[0].worldConfig);
     this.sock = io("http://localhost:3000");
-    this.sock.on("requestHero", () => {
+    this.sock.once("requestHero", () => {
       this.sock.emit("selectHero", "wizard"); //placeholder
       this.sock.emit("playerReady");
     });
@@ -56,11 +64,28 @@ export class DebugRender
     this.sock.once("matchList", (data: any) => this.sock.emit("joinMatch", data[0].id));
 
     this.sock.on("snapShot", (_tick: number, snap: any[]) =>{
-      console.log("snap", snap);
+      if (this.busy)
+      {
+        console.log("busy");
+        return ;
+      }
+      this.busy = true;
+      var added = false;
       snap.forEach((obj: any) => {
-        console.log("object", obj);
-        Body.setPosition(this.matter.idObjectMap.get(obj.id)?.body, obj.pos);
+        if (!this.matter.idObjectMap.has(obj.id))
+        {
+          const newObject =  addStaticObject(obj as ObjectConstructData, obj.id);
+          if (newObject.body)
+            Composite.add(this.matter.world, newObject.body);
+          this.matter.idObjectMap.set(obj.id, newObject);
+          added = true;
+        }
+        else
+          Body.setPosition(this.matter.idObjectMap.get(obj.id)?.body, {x: obj.x, y:obj.y});
+        if (added)
+          console.log(this.matter.world.bodies);
       });
+      this.busy = false;
     });
   }
 
@@ -91,6 +116,13 @@ export class DebugRender
 
   destroy()
   {
+    this.sock.removeAllListeners();
+    this.sock.disconnect();
+    Render.stop(this.render);
+    this.render.canvas.remove();
+    Composite.clear(this.matter.world, false);
+    Engine.clear(this.matter.engine);
+    console.log("destructor called");
   }
 
 }

@@ -30,12 +30,6 @@ const config: Phaser.Types.Core.GameConfig = {
       runner: {
         fps:60
       },
-      setBounds: {
-        x: 0,
-        y: 0,
-        width: GAME_WIDTH,
-        height: GAME_HEIGHT,
-      },
       debug: {showBody: true,
         showStaticBody: true,
         showVelocity: true,

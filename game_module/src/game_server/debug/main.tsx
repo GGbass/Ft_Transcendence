@@ -9,12 +9,18 @@ function DebugApp() {
 
     useEffect(() => {
 
-        if (!containerRef.current)
-            return;
+      if (!containerRef.current)
+          return;
 
-        const debug = new DebugRender(containerRef.current);
+      let debug: DebugRender | undefined;
 
-        return () => debug.destroy();
+      (async () => {
+          debug = await DebugRender.create(containerRef.current!);
+      })();
+
+      return () => {
+          debug?.destroy();
+      };
 
     }, []);
 
@@ -24,7 +30,5 @@ function DebugApp() {
 ReactDOM.createRoot(
     document.getElementById("root")!
 ).render(
-    <React.StrictMode>
         <DebugApp />
-    </React.StrictMode>
 );

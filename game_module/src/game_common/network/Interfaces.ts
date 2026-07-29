@@ -10,7 +10,8 @@ export interface PlayerInput
 
 export interface ObjectState {
   id: number,
-  pos: {x: number, y: number},
+  x: number,
+  y: number,
   [key: string]: any
 }
 

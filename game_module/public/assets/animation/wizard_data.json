@@ -59,7 +59,12 @@
         "width": 57,
         "xOffset": -4,
         "yOffset": 10,
-        "feetHeight": 10
+        "feetHeight": 10,
+        "options":{
+          "friction": 0,
+          "restitution": 0,
+          "inertia": "Infinity"
+        }
       }
     },
   "camera":

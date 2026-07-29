@@ -20,7 +20,7 @@ export class MoverSimple
     this.setListeners();
   }
 
-  setListeners()
+  private setListeners()
   {
     Colliders.onCollisionCallback('collisionStart', this.engine, this.body.parts[1], this.feetHit.bind(this));
     Colliders.onCollisionCallback('collisionEnd', this.engine, this.body.parts[1], this.feetEndContact.bind(this));
@@ -28,12 +28,8 @@ export class MoverSimple
 
   movePlayer (velocityFactor: number)
   {
-    let newVelocity: number;
     this.stats.InputVelocity = velocityFactor;
-    newVelocity = velocityFactor * this.stats.speedCurrent;
-    if (this.stats.isOnGround === false)
-      newVelocity *= 0.3;
-    Body.setVelocity(this.body, {x: newVelocity, y: this.body.velocity.y});
+    console.log("new speed", this.stats.InputVelocity);
   }
 
   jumpPlayer()
@@ -47,7 +43,24 @@ export class MoverSimple
     console.log("Action: ", type);
   }
 
-  feetHit(body: Body)
+  update()
+  {
+    // if (this.body.velocity.y < 0)
+    //   this.body.isSensor = true;
+    // else
+    //   this.body.isSensor = false;
+    if (this.stats.InputVelocity === 0 && this.stats.isOnGround)
+    {
+      Body.setVelocity(this.body, {x: 0, y: this.body.velocity.y});
+      return ;
+    }
+    let targetVelocity = this.stats.InputVelocity * this.stats.speedCurrent;
+    if (!this.stats.isOnGround)
+      targetVelocity *= this.stats.airDamping;
+    Body.setVelocity(this.body, {x: targetVelocity, y: this.body.velocity.y});
+  }
+
+  private feetHit(body: Body)
   {
     //save who is in contact with, as a set
     Body.setVelocity(this.body, {x: this.stats.InputVelocity * this.stats.speedCurrent, y: this.body.velocity.y});
@@ -58,7 +71,7 @@ export class MoverSimple
     }
   }
 
-  feetEndContact(body: Body)
+  private feetEndContact(body: Body)
   {
     if (body.label === 'ground')
     {

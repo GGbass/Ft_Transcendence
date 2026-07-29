@@ -38,7 +38,7 @@ export class Player extends GameObject
   applyInput(input: PlayerInput)
   {
     console.log("input recieved", input);
-    if (input.x)
+    if (input.x !== undefined)
       this.controller.movePlayer(input.x);
     if (input.jump)
       this.controller.jumpPlayer();
@@ -48,11 +48,11 @@ export class Player extends GameObject
 
   setListen()
   {
-    
+
   }
 
   update()
   {
-
+    this.controller.update();
   }
 }

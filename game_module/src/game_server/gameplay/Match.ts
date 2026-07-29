@@ -8,7 +8,6 @@ import EventEmitter from "eventemitter3";
 import { Timer } from "../../game_common/gameplay/Timer";
 import { GameConstructData } from "../network/MatchManager";
 import { DF_FPS } from "../network/MatchManager"
-import { DebugRender } from "../debug/Render";
 
 interface MatchStatus
 {
@@ -58,6 +57,9 @@ export class Match {
     this.timer.updateDeltaTime();
     while (this.timer.checkTick())
     {
+      this.playersMap.forEach((player: GameServer.Player, key: string)=>{
+        player.update();
+      })
       Engine.update(this.matter.engine, this.timer.fixedDelta);
       this.playersMap.forEach((value: GameServer.Player, key: string)=>{
         this.network.ioSock.to(key).emit("snapShot", this.matter.tick, this.getDebugSnapshot());
@@ -147,7 +149,8 @@ export class Match {
     return this.matter.world.bodies.map((body: any) => ({
       id: body.plugin?.gameObject?.id ?? body.id,
       label: body.label ?? "body",
-      pos: {x: body.position.x, y: body.position.y},
+      x: body.position.x,
+      y: body.position.y,
       angle: body.angle,
       width: body.bounds.max.x - body.bounds.min.x,
       height: body.bounds.max.y - body.bounds.min.y,

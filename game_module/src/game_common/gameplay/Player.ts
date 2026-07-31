@@ -1,11 +1,10 @@
-import { GameObject } from "./GameObject";
 import { Body } from "matter-js";
 import { IPlayerStats } from "../../game_user/player/Player";
-import { EventEmitter } from 'eventemitter3'
-import { Constructors, Hitbox } from "../../game_common/utility/Constructors";
-import { MoverSimple } from "../../game_common/gameplay/Mover";
-import { MatterData } from "../utils/WorldConstructor";
-import { PlayerInput } from "../../game_common/network/Interfaces";
+import { Constructors, Hitbox } from "../utility/Constructors";
+import { MoverSimple } from "./Mover";
+import { MatterData } from "../../game_server/utils/WorldConstructor";
+import { PlayerInput } from "../network/Interfaces";
+import { GameObject, GameObjectType } from "./GameObject";
 
 export interface PlayerConfig
 {
@@ -18,21 +17,21 @@ export interface PlayerConfig
 
 export class Player extends GameObject
 {
-  events: EventEmitter;
+  //events: EventEmitter;
   stats: IPlayerStats;
   body: Body;
   matter: MatterData;
   controller: MoverSimple; //playermover class
 
-  constructor(matter: MatterData, config: PlayerConfig)
+  constructor(id:number, matter: MatterData, config: PlayerConfig)
   {
-    super(matter.idLast,{x:0, y:0}, config.label);
+    super(id, GameObjectType.player, config.label);
     this.stats = config.stats ?? Constructors.getPlaceholderStats();
     this.matter = matter;
-    this.events = new EventEmitter;
+    //this.events = new EventEmitter;
     this.body = Constructors.constructBodyWithFeet(config.hitbox);
     this.body.plugin.gameObject = this;
-    this.controller = new MoverSimple(this.body, this.stats, this.matter.engine, this.events);
+    this.controller = new MoverSimple(this.body, this.stats, this.matter.engine);
   }
 
   applyInput(input: PlayerInput)
@@ -54,5 +53,10 @@ export class Player extends GameObject
   update()
   {
     this.controller.update();
+  }
+
+  destroy()
+  {
+    this.events.removeAllListeners();
   }
 }

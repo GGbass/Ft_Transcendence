@@ -1,5 +1,5 @@
 import { Body, Composite, Engine, Render } from "matter-js";
-import { addStaticObject, constructServerWorld, initializeMatter, MatterData } from "../utils/WorldConstructor";
+import { addStaticObject, constructWorld, initializeMatter, MatterData } from "../utils/WorldConstructor";
 import { io, Socket } from "socket.io-client";
 import { ObjectConstructData } from "@/game_common/utility/Constructors";
 
@@ -30,7 +30,7 @@ export class DebugRender
   {
     await this.readConfig();
 
-    this.matter = initializeMatter(this.config.maps[0].worldConfig);
+    this.matter = initializeMatter(this.config.maps[0].worldConfig, this.config);
     this.sock = io("http://localhost:3000");
     this.sock.once("requestHero", () => {
       this.sock.emit("selectHero", "wizard"); //placeholder

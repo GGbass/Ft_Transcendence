@@ -1,17 +1,14 @@
 import { IPlayerStats } from "../../game_user/player/Player";
 import { Bodies, Body } from "matter-js";
+import { GameObjectType } from "../gameplay/GameObject";
 
 export interface ObjectConstructData
 {
   id: number,
   x: number,
   y: number,
-  label: string,
   type: GameObjectType,
-  width?: number,
-  height?: number,
-  radius?: number,
-  physicsProps?: any,
+  label: string,
   [key:string]: any
 }
 
@@ -23,16 +20,6 @@ export interface Hitbox
   yOffset: number,
   feetHeight: number,
   options?: any
-}
-
-export const enum GameObjectType
-{
-  player,
-  staticObstacle,
-  spawnPoint,
-  movingObstacle,
-  trigger,
-  projectile
 }
 
 export enum CollisionTypes
@@ -105,4 +92,5 @@ export namespace Constructors
     const worldObjects = layers.filter((obj: any) => { return obj.type === "objectgroup"})[0].objects;
     return worldObjects;
   }
+
 }

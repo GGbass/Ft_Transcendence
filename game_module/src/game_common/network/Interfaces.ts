@@ -1,8 +1,10 @@
 import { Server, Socket } from "socket.io";
 import { Socket as ClientSocket } from "socket.io-client";
+import { Snapshot } from "../gameplay/Simulation";
 
 export interface PlayerInput
 {
+  id: number,
   x?: number,
   jump?: boolean,
   action?: number
@@ -24,18 +26,20 @@ export interface MatchData {
 
 export interface GameServerEvents
 {
-  gameReady: () => void,
+  gameReady: (tick: number) => void,
   requestHero: () => void,
+  playerReady: (id: number) => void,
   playerDied: (playerId: string) => void,
   playerSpawn: (playerId: string, data: any) => void,
-  snapShot: (tick: number, items: ObjectState[]) => void,
-  matchList: (matches: MatchData[]) => void
+  snapShot: (tick: number, snapshot: Snapshot) => void,
+  matchList: (matches: MatchData[]) => void,
+  gamePause: (tick: number, isPaused: boolean) => void
 }
 
 export interface GameClientEvents
 {
   selectHero: (label: string) => void,
-  input: (data: PlayerInput) => void,
+  input: (tick: number, data: PlayerInput) => void,
   playerReady: () => void,
   requestMatches: () => void,
   joinMatch: (matchId: string) => void,
@@ -44,6 +48,7 @@ export interface GameClientEvents
 
 export interface ManagerEvents
 {
+  worldConstructed: (id: string) => void,
   matchReady: (id: string) => void,
   matchEnded: (id: string) => void
 }

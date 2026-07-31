@@ -1,20 +1,24 @@
 import { randomUUID } from 'crypto';
 import { Match } from '../gameplay/Match';
-import { Hitbox, PlayerConfig } from '../gameplay/Player';
+import { PlayerConfig } from '../../game_common/gameplay/Player';
 import { existsSync, readFileSync } from 'fs';
 import { GameNetwork } from './Network';
 import path from 'path';
 import EventEmitter from 'eventemitter3';
 import { ManagerEvents, MatchData, ServerSocket } from '../../game_common/network/Interfaces';
+import { Hitbox, ObjectConstructData } from '@/game_common/utility/Constructors';
 
 export const DF_PORT: number = 3000;
 export const DF_FPS: number = 60;
+export const DF_LOOKAHEAD: number = 10;
+export const DF_LOOKBACK: number = 60;
 export const PUBLIC_FOLDER = path.resolve("./public");
 
 export interface GameConstructData
 {
   maps: GameMap[],
   characters:PlayerConfig[],
+  gameObjects: ObjectConstructData[];
   server: any
 }
 
@@ -34,11 +38,12 @@ export class MatchManager{
 
   constructor ()
   {
-    this.config = {maps: [], characters: [], server: {}};
+    this.config = {maps: [], characters: [], gameObjects:[], server: {}};
     this.readConfig();
     this.network = new GameNetwork(this.config.server.port ?? DF_PORT);
     this.matches = new Map<string, Match>();
     this.playerMatch = new Map<string, string>();
+    this.events = new EventEmitter<ManagerEvents>;
     this.createMatch("cave"); // placeholder
     this.network.ioSock.on("connect", (socket: ServerSocket) =>{
       socket.on("requestMatches", () => this.sendMatchList(socket));
@@ -46,8 +51,9 @@ export class MatchManager{
       socket.on("leaveMatch", () => this.leaveMatch(socket.id));
       socket.on("disconnect", () => this.leaveMatch(socket.id));
     })
-    console.log("manager");
-    //EventBus.emit("gameServerReady");
+    this.events.on("worldConstructed", (id: string) => {
+      this.matches.get(id)!.state.isConstructed = true;
+    })
   }
 
   createMatch(label: string)
@@ -110,7 +116,7 @@ export class MatchManager{
       return {
         id: match.id,
         plCur: match.playersMap.size,
-        plMax: match.mapConfig.playerMax ?? 10,
+        plMax: match.game.mapConfig.playerMax ?? 10,
         isReady: match.state.isConstructed
       }
     }

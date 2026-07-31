@@ -1,7 +1,6 @@
 import { Body } from "matter-js";
 import { IPlayerStats } from "../../game_user/player/Player";
 import * as Colliders from "../utility/Collision";
-import { EventEmitter} from 'eventemitter3'
 import { Engine } from "matter-js";
 
 export class MoverSimple
@@ -9,14 +8,12 @@ export class MoverSimple
   stats: IPlayerStats;
   body: Body;
   engine: Engine;
-  events: EventEmitter;
 
-  constructor(body: Body, stats: IPlayerStats, engine: Engine, events: EventEmitter)
+  constructor(body: Body, stats: IPlayerStats, engine: Engine)
   {
     this.body = body;
     this.stats = stats;
     this.engine = engine;
-    this.events = events;
     this.setListeners();
   }
 

@@ -1,5 +1,5 @@
 import { Body } from "matter-js";
-import { IPlayerStats } from "../../game_user/player/Player";
+import { IPlayerStats } from "../../game_user/player/PlayerClient";
 import { Constructors, Hitbox } from "../utility/Constructors";
 import { MoverSimple } from "./Mover";
 import { MatterData } from "../../game_server/utils/WorldConstructor";

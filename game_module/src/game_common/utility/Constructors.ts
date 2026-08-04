@@ -1,4 +1,4 @@
-import { IPlayerStats } from "../../game_user/player/Player";
+import { IPlayerStats } from "../../game_user/player/PlayerClient";
 import { Bodies, Body } from "matter-js";
 import { GameObjectType } from "../gameplay/GameObject";
 

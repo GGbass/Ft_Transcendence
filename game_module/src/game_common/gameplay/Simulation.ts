@@ -4,7 +4,7 @@ import { PlayerInput } from "../network/Interfaces";
 import { Body, Composite} from "matter-js";
 import { GameObject, GameObjectType } from "./GameObject";
 import { GameObjectFactory } from "./Factory";
-import { IEntityStats } from "@/game_user/player/Player";
+import { IEntityStats } from "@/game_user/player/PlayerClient";
 import { Player } from "./Player";
 
 export interface SnapObject

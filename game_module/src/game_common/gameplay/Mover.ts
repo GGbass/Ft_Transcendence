@@ -1,5 +1,5 @@
 import { Body } from "matter-js";
-import { IPlayerStats } from "../../game_user/player/Player";
+import { IPlayerStats } from "../../game_user/player/PlayerClient";
 import * as Colliders from "../utility/Collision";
 import { Engine } from "matter-js";
 

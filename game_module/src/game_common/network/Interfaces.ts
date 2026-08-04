@@ -27,8 +27,8 @@ export interface MatchData {
 export interface GameServerEvents
 {
   gameReady: (tick: number) => void,
-  requestHero: () => void,
-  playerReady: (id: number) => void,
+  joinStatus: (status: number) => void,
+  playerReady: (snap: Snapshot, id: number) => void,
   playerDied: (playerId: string) => void,
   playerSpawn: (playerId: string, data: any) => void,
   snapShot: (tick: number, snapshot: Snapshot) => void,

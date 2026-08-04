@@ -18,14 +18,22 @@ export interface GameConstructData
 {
   maps: GameMap[],
   characters:PlayerConfig[],
-  gameObjects: ObjectConstructData[];
+  gameObjects: ObjectConstructData[],
   server: any
+}
+
+export interface IFile
+{
+  label: string,
+  fileName: string
 }
 
 export interface GameMap
 {
   label:string,
-  fileName: string,
+  tileMap: IFile,
+  tileSet: IFile,
+  background: IFile,
   worldConfig: any
 }
 

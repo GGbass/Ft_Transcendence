@@ -15,6 +15,14 @@ export const enum GameObjectType
   projectile
 }
 
+export const GameObjectTypesArray: Array<number> = [
+  GameObjectType.player,
+  GameObjectType.staticObstacle,
+  GameObjectType.spawnPoint,
+  GameObjectType.movingObstacle,
+  GameObjectType.trigger,
+  GameObjectType.projectile ]
+
 export class GameObject
 {
   id: number;
@@ -30,4 +38,5 @@ export class GameObject
     this.label = label;
     this.lastTick = 0;
   }
+
 }

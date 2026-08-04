@@ -5,12 +5,17 @@ import { MoverSimple } from "./Mover";
 import { MatterData } from "../../game_server/utils/WorldConstructor";
 import { PlayerInput } from "../network/Interfaces";
 import { GameObject, GameObjectType } from "./GameObject";
+import { IFile } from "@/game_server/network/MatchManager";
+import { IAnimationModes, IFrameData } from "@/game_user/player/Animator";
 
 export interface PlayerConfig
 {
   label: string,
-  fileName: string,
-  frames: any[],
+  data: IFile,
+  atlas: IFile,
+  image: IFile,
+  frames: IFrameData[],
+  animModes: IAnimationModes,
   hitbox: Hitbox,
   stats?: IPlayerStats
 }

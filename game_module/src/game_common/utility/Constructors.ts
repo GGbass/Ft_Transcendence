@@ -4,11 +4,10 @@ import { GameObjectType } from "../gameplay/GameObject";
 
 export interface ObjectConstructData
 {
-  id: number,
+  label: string,
+  type: GameObjectType,
   x: number,
   y: number,
-  type: GameObjectType,
-  label: string,
   [key:string]: any
 }
 

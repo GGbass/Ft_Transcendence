@@ -86,10 +86,10 @@ export class GameObjectFactory
 
   constructPlayer(id:number, label: string): GameObject | undefined
   {
-    const config = this.config.characters.find((value: PlayerConfig) => value.label === label);
-    if (!config)
+    const playerConfig = this.config.characters.find((value: PlayerConfig) => value.label === label);
+    if (!playerConfig)
       return ;
-    const player = new Player(id, this.matter, config);
+    const player = new Player(id, this.matter, playerConfig);
     return player;
   }
 

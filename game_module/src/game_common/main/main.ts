@@ -7,8 +7,8 @@ import { Preloader } from '../../game_user/scenes/Preloader';
 //  Find out more information about the Game Config at:
 //  https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig
 
-const GAME_WIDTH:number = 1024;
-const GAME_HEIGHT:number = 768;
+export const GAME_WIDTH:number = 1024;
+export const GAME_HEIGHT:number = 768;
 
 const config: Phaser.Types.Core.GameConfig = {
   type: AUTO,

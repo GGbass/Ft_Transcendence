@@ -1,56 +1,59 @@
-import { Player } from '../player/Player';
+import { PlayerClient } from '../player/PlayerClient';
 import { Scene } from 'phaser';
 import { Constructors } from '../../game_common/utility/Constructors';
 import { EventBus } from '../../game_common/main/EventBus';
 import { PlayerNetwork } from '../player/PlayerNetwork';
-import { MatchData, ObjectState } from '../../game_common/network/Interfaces';
+import { MatchData, ObjectState, PlayerInput } from '../../game_common/network/Interfaces';
+import { PlayerSimulation } from '../gameplay/PlayerSimulation';
+import { GameConstructData, GameMap } from '@/game_server/network/MatchManager';
+import { Snapshot } from '@/game_common/gameplay/Simulation';
+import { Player } from '@/game_common/gameplay/Player';
+import { GameObject } from '@/game_common/gameplay/GameObject';
+import { SpriteFactory } from '../gameplay/SpriteFactory';
+
+
+
 
 export class GameScene extends Scene
 {
-	background: Phaser.GameObjects.Image;
-	player:     Player;
-  playerSprite: Phaser.Physics.Arcade.Sprite;
-  map: Phaser.Tilemaps.Tilemap;
-  network: PlayerNetwork;
+	player:     PlayerClient;
+  map:        Phaser.Tilemaps.Tilemap;
+  network:    PlayerNetwork;
+  sim:        PlayerSimulation;
+  factory:    SpriteFactory;
+  spriteObj:  Map<Phaser.GameObjects.Sprite, number>;
+  readonly config:     GameConstructData;
+  readonly mapConfig:  GameMap;
 
-	constructor ()
-	{
-		super('GameScene');
-	}
+  constructor (mapConfig: GameMap)
+  {
+    super('GameScene');
+    this.network = this.registry.get("g_network");
+    this.network.setEvents(this.events);
+    this.config = this.registry.get("g_config");
+    this.mapConfig = mapConfig;
+    this.factory = new SpriteFactory(this, this.config);
+    this.spriteObj = new Map<Phaser.GameObjects.Sprite, number>();
+    //some loading screen probably
+  }
 
-	preload ()
-	{
-		this.load.image('background_dark', './assets/samples/bulkhead-wallsx1.png');
-		this.load.image('player', './assets/samples/witch1.png');
-		this.load.image('enemy', './assets/samples/vampire1.png');
-    this.load.tilemapTiledJSON('cave', './assets/maps/cave.json');
-    this.load.image('tiles', './assets/tiles/tileset1.png');
-    this.load.image('lava-bg', './assets/tiles/lava-background.png');
-    this.load.json('keymap', '../../config/keymap.json');
-    this.load.json('wizard_data', './assets/animation/wizard_data.json');
-    this.load.atlas('wizard_atlas', './assets/animation/wizard_atlas.png', './assets/animation/wizard_atlas.json');
-	}
-
-	create()
-	{
-    const back = this.add.image(0,0,'lava-bg').setOrigin(0,0);
-    back.setScale(1024 / back.width, 768 / back.height);
-    this.map = this.make.tilemap({key: 'cave'});
-    const tileset = this.map.addTilesetImage('living_stone', 'tiles');
-    this.map.createLayer('ground', tileset as Phaser.Tilemaps.Tileset);
-    this.map.getObjectLayer('boxes')?.objects.forEach((obj) => Constructors.initTileBoxes(this, obj, 'ground'));
-    this.player = new Player(this, 300, 400, 'wizard');
-    this.network = this.player.network;
-    EventBus.emit('current-scene-ready', this);
-    this.network.sock.emit("requestMatches");
-    this.network.sock.once("matchList", (data: MatchData[]) => this.network.sock.emit("joinMatch", data[0].id));
-    this.network.sock.on("snapShot", (tick: number, states: ObjectState[])=>{
-      console.log("snapshot", states);
-      console.log("local bods", this.matter.world.getAllBodies());
-      this.matter.body.setPosition(this.player.body, {x:states[states.length - 1].x, y: states[states.length - 1].y}, false);
+  create()
+  {
+    this.sim = new PlayerSimulation(this.mapConfig, this.config, this.events);
+    this.constructTilemap(this.mapConfig);
+    this.player = new PlayerClient(this);
+    this.events.once("worldConstructed", () => {
+      this.network.sock.once("playerReady", (snap: Snapshot, id: number) => {
+        this.sim.importSnapshot(0, snap);
+        this.player.localId = id;
+        this.player.player = this.sim.getObjectMap().get(id) as Player;
+        this.network.sock.emit("playerReady");
+        this.addListeners();
+      })
+      this.expectUpdates();
+      this.selectHero();
     })
-
-	}
+  }
 
 	update(time: number, delta: number): void
   {
@@ -62,4 +65,87 @@ export class GameScene extends Scene
     this.scene.start('GameOver');
   }
 
+  selectHero()
+  {
+    //should be a selection menu in UI
+    this.network.sock.emit("selectHero", "wizard");
+  }
+
+  reconcileSprites()
+  {
+    const gameObjects = this.sim.getObjectMap();
+    gameObjects.forEach((obj:GameObject) => {
+      let sprite = obj.sprite;
+      if (!sprite)
+        sprite = this.addSprite(obj);
+      this.updateSprite(obj);
+    })
+    const objectMap = this.sim.getObjectMap();
+    this.factory.getSpriteMap().forEach((sprite: Phaser.GameObjects.Sprite, key: number) => {
+      if (!objectMap.has(key))
+        this.removeSprite(sprite);
+    })
+  }
+
+  updateSprite(obj: GameObject)
+  {
+    const sprite = obj.sprite as Phaser.GameObjects.Sprite;
+    if (!sprite)
+      return ;
+    if (obj.body)
+      sprite.setPosition(obj.body.position.x, obj.body.position.y);
+    //animations here too
+  }
+
+  private expectUpdates()
+  {
+    this.network.sock.once("gameReady", () => {
+      this.network.sock.on("snapShot", (tick: number, snapshot: Snapshot) => this.sim.reconcile(tick, snapshot));
+      this.network.sock.on("gamePause", (tick: number, isPaused: boolean) => {
+        if (isPaused)
+          this.sim.pause();
+        else
+          this.sim.unpause()});
+    })
+  }
+
+  private constructTilemap(mapConfig: GameMap)
+  {
+    const back = this.add.image(0, 0, mapConfig.background.label).setOrigin(0,0);
+    back.setScale(this.game.canvas.width / back.width, this.game.canvas.height / back.height);
+    this.map = this.make.tilemap({key: mapConfig.label});
+    const tileset = this.map.addTilesetImage('tileset', mapConfig.tileSet.label);
+    this.map.createLayer('ground', tileset as Phaser.Tilemaps.Tileset);
+  }
+
+  private addListeners()
+  {
+    this.events.on("move", (dir: number) => this.executeInput({id: this.player.localId, x: dir}));
+    this.events.on("jump", () => this.executeInput({id: this.player.localId, jump: true}));
+    this.events.on("attack", (type: number) => this.executeInput({id: this.player.localId, action: type}));
+  }
+
+  private executeInput(input: PlayerInput)
+  {
+    this.sim.applyInput(input);
+    this.network.sock.emit("input", this.sim.getTick(), input);
+  }
+
+  private addSprite(obj: GameObject): Phaser.GameObjects.Sprite
+  {
+    const sprite = this.factory.insert(obj.id, obj.type, obj.label);
+    this.spriteObj.set(sprite, obj.id);
+    obj.sprite = sprite;
+    return sprite;
+  }
+
+  private removeSprite(sprite: Phaser.GameObjects.Sprite)
+  {
+    const obj = this.spriteObj.get(sprite);
+    if (!obj)
+      return ;
+    obj.sprite = undefined;
+    this.spriteObj.delete(sprite);
+    this.factory.remove(obj.id);
+  }
 }

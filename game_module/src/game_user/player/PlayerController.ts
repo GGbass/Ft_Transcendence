@@ -23,13 +23,13 @@ export class PlayerController extends Phaser.Events.EventEmitter
 {
   private keyMap: KeyMap;
   private scene: Phaser.Scene;
-  private player: Phaser.Events.EventEmitter;
+  private events: Phaser.Events.EventEmitter;
 
-  constructor (scene: Phaser.Scene, player: Phaser.Events.EventEmitter, keyMapName: string)
+  constructor (scene: Phaser.Scene, keyMapName: string)
   {
     super();
     this.scene = scene;
-    this.player = player;
+    this.events = scene.events;
     const keyConfig = this.scene.cache.json.get(keyMapName);
     this.convertKeys(keyConfig);
     this.setUpListen();
@@ -52,7 +52,7 @@ export class PlayerController extends Phaser.Events.EventEmitter
     this.keyMap.LEFT?.on('down', this.handleMoveKeyDown, this);
     this.keyMap.RIGHT?.on('down', this.handleMoveKeyDown, this);
     this.keyMap.JUMP?.on('down', this.handleMoveKeyDown, this);
-    this.keyMap.ATTACK?.on('down', () => {this.player.emit("attack", 1);});
+    this.keyMap.ATTACK?.on('down', () => this.events.emit("attack", 1));
     this.keyMap.LEFT?.on('up', this.handleMoveKeyUp, this);
     this.keyMap.RIGHT?.on('up', this.handleMoveKeyUp, this);
   }
@@ -61,13 +61,13 @@ export class PlayerController extends Phaser.Events.EventEmitter
   {
     switch (keyPressed){
       case this.keyMap.LEFT:
-        this.player.emit('move', -1);
+        this.events.emit('move', -1);
         break;
       case this.keyMap.RIGHT:
-        this.player.emit('move', 1);
+        this.events.emit('move', 1);
         break;
       case this.keyMap.JUMP:
-        this.player.emit('jump');
+        this.events.emit('jump');
         break;
     }
   };
@@ -80,7 +80,7 @@ export class PlayerController extends Phaser.Events.EventEmitter
       vector = -1;
     if (this.keyMap.RIGHT?.isDown)
       vector = 1;
-    this.player.emit('move', vector);
+    this.events.emit('move', vector);
   }
 
   destroy ()

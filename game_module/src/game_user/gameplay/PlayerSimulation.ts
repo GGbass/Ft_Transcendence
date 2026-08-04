@@ -42,7 +42,7 @@ export class PlayerSimulation extends Simulation
 
   reconcile(tick: number, snapshot: Snapshot)
   {
-    if (this.lastReconciled > tick)
+    if (this.lastReconciled > tick || !this.matter.isActive)
       return ;
     this.lastReconciled = tick;
     this.importSnapshot(tick, snapshot);
@@ -56,7 +56,7 @@ export class PlayerSimulation extends Simulation
     }
   }
 
-  private importSnapshot(tick: number, snapshot: Snapshot)
+  importSnapshot(tick: number, snapshot: Snapshot)
   {
     for (const item of snapshot)
     {
@@ -76,7 +76,7 @@ export class PlayerSimulation extends Simulation
     }
   }
 
-  applySnap(obj: GameObject, snap: SnapObject)
+  private applySnap(obj: GameObject, snap: SnapObject)
   {
     if (obj.body)
     {

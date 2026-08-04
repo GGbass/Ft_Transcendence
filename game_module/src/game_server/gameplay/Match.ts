@@ -49,15 +49,13 @@ export class Match {
     const socket = this.network.getSock(playerId);
     if (!socket)
       return ;
-    socket.emit("requestHero");
+    socket.emit("joinStatus", 0);
     socket.once("selectHero", (label: string) =>
     {
       const localId = this.game.addPlayer(label);
       this.playersMap.set(playerId, localId);
       this.addPlayerListen(socket, localId);
-      socket.emit("playerReady", localId);
-      if (this.state.isStarted)
-        socket.emit("gameReady", this.game.getTick());
+      socket.emit("playerReady", this.game.exportState(), localId);
     })
   };
 

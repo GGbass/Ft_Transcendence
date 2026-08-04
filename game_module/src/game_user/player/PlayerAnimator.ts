@@ -1,7 +1,7 @@
-import { AnimationModes, Animator } from "./Animator";
+import { IAnimationModes, Animator } from "./Animator";
 import * as Phaser from 'phaser';
 
-const PlayerMovements =  new Set<keyof AnimationModes>(['idle', 'walk', 'jump', 'fall']);
+const PlayerMovements =  new Set<keyof IAnimationModes>(['idle', 'walk', 'jump', 'fall']);
 
 export class CharacterAnimator extends Animator
 {
@@ -53,7 +53,7 @@ export class CharacterAnimator extends Animator
   playAttack(mode: number): boolean
   {
     var isRecognized: boolean = true;
-    var key: keyof AnimationModes = 'attack1';
+    var key: keyof IAnimationModes = 'attack1';
 
     switch (mode){
       case 1:

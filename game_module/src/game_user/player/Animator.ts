@@ -1,15 +1,14 @@
-
-interface FrameData
+export interface IFrameData
 {
   label: string,
   numberFrames: number,
-  type: keyof AnimationModes,
+  type: keyof IAnimationModes,
   prefix: string,
   frameRate?: number,
   repeat?: number
 }
 
-export interface AnimationModes
+export interface IAnimationModes
 {
   idle: string,
   walk?: string,
@@ -21,20 +20,27 @@ export interface AnimationModes
   dead?: string
 }
 
+export interface IAnimationState
+{
+  type: keyof IAnimationModes,
+  end: number,
+  repeat: boolean
+}
+
 
 export class Animator
 {
   scene: Phaser.Scene;
   anims: Phaser.Animations.AnimationState;
-  modes: AnimationModes = {idle: ''};
-  modeCurrent: keyof AnimationModes;
+  modes: IAnimationModes = {idle: ''};
+  modeCurrent: keyof IAnimationModes;
 
   constructor (scene: Phaser.Scene, anims: Phaser.Animations.AnimationState, label: string)
   {
     this.scene = scene;
     this.anims = anims;
     const metaData = this.scene.cache.json.get(`${label}_data`);
-    const frames = metaData.frames as FrameData[];
+    const frames = metaData.frames as IFrameData[];
     for (const frame of frames)
     {
       this.scene.anims.create({
@@ -53,7 +59,7 @@ export class Animator
     this.playAnim('idle');
   }
 
-  playAnim(type: keyof AnimationModes, ignoreIfPlaying?: boolean): boolean
+  playAnim(type: keyof IAnimationModes, ignoreIfPlaying?: boolean): boolean
   {
     if (this.modes[type])
     {

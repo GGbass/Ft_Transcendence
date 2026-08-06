@@ -26,20 +26,21 @@
       "data":
       {
         "label": "wizard_data",
-        "fileName": "/assets/animation/wizard_data.json"
+        "fileName": "/assets/animation/wizard/wizard_data.json"
       },
       "atlas":
       {
         "label": "wizard_atlas",
-        "fileName": "/assets/animation/wizard_atlas.json"
+        "fileName": "/assets/animation/wizard/wizard_atlas.json"
       },
       "image":
       {
         "label": "wizard_image",
-        "fileName":"/assets/animation/wizard_atlas.png"
+        "fileName":"/assets/animation/wizard/wizard_atlas.png"
       }
     }
   ],
+  "gameObjects":[],
   "server":{
     "port": 3000,
     "fps": 60,

@@ -1,7 +1,7 @@
 import { CollisionTypes, Constructors, ObjectConstructData} from "../../game_common/utility/Constructors";
 import { Engine, World, Bodies, Body, Composite } from "matter-js";
 import { Timer } from "@/game_common/gameplay/Timer";
-import { DF_FPS, DF_LOOKAHEAD, GameConstructData } from "../network/MatchManager";
+import { DF_FPS, DF_LOOKAHEAD, GameConstructData } from "../../game_common/utility/SharedConfig";
 import { GameObject, GameObjectType } from "@/game_common/gameplay/GameObject";
 
 export interface MatterData

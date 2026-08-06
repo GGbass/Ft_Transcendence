@@ -30,6 +30,13 @@ export class SpriteFactory
 
   insert(id: number, type: GameObjectType, label: string): Phaser.GameObjects.Sprite
   {
+    if (type === GameObjectType.player)
+    {
+      const playerData = this.config.characters.find((player: PlayerConfig) => player.label === label) as PlayerConfig;
+      const sprite = this.scene.add.sprite(-100, -100, playerData.image.label);
+      sprite.anims.play(playerData.animModes.idle);
+      return sprite;
+    }
     const objData = this.constructors.get(type)?.get(label);
     const sprite = this.scene.add.sprite(-100, -100, objData!.image.label);
     this.spriteMap.set(id, sprite);
@@ -58,6 +65,7 @@ export class SpriteFactory
   private createFrames()
   {
     this.config.characters.forEach((player: PlayerConfig) => {
+      player.animModes = {idle:''};
       for (const frame of player.frames)
       {
         this.cutFrames(player.atlas.label, frame);

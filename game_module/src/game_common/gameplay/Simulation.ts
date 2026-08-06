@@ -1,4 +1,4 @@
-import { GameConstructData } from "@/game_server/network/MatchManager";
+import { GameConstructData, GameMap } from "../utility/SharedConfig";
 import { constructWorld, MatterData } from "@/game_server/utils/WorldConstructor";
 import { PlayerInput } from "../network/Interfaces";
 import { Body, Composite} from "matter-js";
@@ -20,23 +20,25 @@ export interface SnapObject
   stats?: IEntityStats;
 }
 
-
 export type Snapshot = SnapObject[];
 
 export class Simulation
 {
   protected matter: MatterData;
   protected factory: GameObjectFactory;
+  private isConstructed: boolean;
   readonly config: GameConstructData;
-  readonly mapConfig: any;
+  readonly mapConfig: GameMap;
 
-  constructor (mapConfig: any, config: GameConstructData)
+  constructor (mapConfig: GameMap, config: GameConstructData)
   {
+    this.isConstructed = false;
     this.mapConfig = mapConfig;
     this.config = config;
-    constructWorld(mapConfig, config).then((value: MatterData) => {
+    constructWorld(mapConfig.worldConfig, config).then((value: MatterData) => {
       this.matter = value;
       this.factory = new GameObjectFactory(this.matter, config);
+      this.isConstructed = true;
       this.onConstructed();
     }).catch((reason: any) => console.log("failed to create match:", reason));
   }
@@ -73,6 +75,7 @@ export class Simulation
   start()
   {
     this.unpause();
+    console.log("sim started");
   }
 
   pause()
@@ -92,7 +95,7 @@ export class Simulation
 
   isActive(): boolean
   {
-    return this.matter.isActive;
+    return this.isConstructed && this.matter.isActive;
   }
 
   exportState(): SnapObject[]

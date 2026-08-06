@@ -1,11 +1,15 @@
-import { Simulation } from "@/game_common/gameplay/Simulation";
+import { Simulation } from "../../game_common/gameplay/Simulation";
 import { Queue } from "../../game_common/utility/Queue";
 import EventEmitter from "eventemitter3";
 import { ManagerEvents, PlayerInput } from "@/game_common/network/Interfaces";
-import { DF_LOOKAHEAD, GameConstructData } from "../network/MatchManager";
-import { Engine } from "matter";
+import { DF_LOOKAHEAD, GameConstructData, GameMap } from "../../game_common/utility/SharedConfig";
+import { Engine } from "matter-js";
 import { GameObject, GameObjectType } from "@/game_common/gameplay/GameObject";
 import { Player } from "@/game_common/gameplay/Player";
+import path from 'path';
+
+
+export const PUBLIC_FOLDER = path.resolve("./public");
 
 type EventInput =
 {
@@ -27,8 +31,6 @@ type EventLeave =
 
 type TickEvents = EventInput | EventJoin | EventLeave;
 
-
-
 export class ServerSimulation extends Simulation
 {
   private queue: Queue<TickEvents>;
@@ -36,13 +38,13 @@ export class ServerSimulation extends Simulation
   readonly id: string;
   events: EventEmitter<ManagerEvents>;
 
-  constructor(id: string, mapConfig: any, config: GameConstructData, events: EventEmitter<ManagerEvents>)
+  constructor(id: string, mapConfig: GameMap, config: GameConstructData, events: EventEmitter<ManagerEvents>)
   {
     super(mapConfig, config);
     this.events = events;
     this.id = id;
     this.players = new Set<Player>();
-    this.queue = new Queue(config.server.lookahead ?? DF_LOOKAHEAD);
+    this.queue = new Queue<TickEvents>(config.server.lookahead ?? DF_LOOKAHEAD);
   }
 
   override onConstructed(): void {

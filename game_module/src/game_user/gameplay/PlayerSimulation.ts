@@ -2,7 +2,7 @@ import { Simulation, SnapObject, Snapshot } from "@/game_common/gameplay/Simulat
 import { PlayerInput } from "@/game_common/network/Interfaces";
 import { Queue } from "@/game_common/utility/Queue";
 import { GameObject } from "@/game_common/gameplay/GameObject";
-import {  DF_LOOKBACK, GameConstructData } from "@/game_server/network/MatchManager";
+import {  DF_LOOKBACK, GameConstructData } from "../../game_common/utility/SharedConfig";
 import { Body, Engine } from "matter-js";
 
 
@@ -15,6 +15,7 @@ export class PlayerSimulation extends Simulation
   constructor(mapConfig: any, config: GameConstructData, events: Phaser.Events.EventEmitter)
   {
     super(mapConfig, config);
+    this.isConstructed = false;
     this.events = events;
     const size = config.server.lookback ?? DF_LOOKBACK + 1;
     this.queue = new Queue(size);
@@ -23,10 +24,13 @@ export class PlayerSimulation extends Simulation
 
   override onConstructed(): void {
     this.events.emit("worldConstructed");
+    console.log("world constructed");
   }
 
   update()
   {
+    if (!this.isConstructed || !this.matter.isActive)
+      return ;
     this.matter.timer.updateDeltaTime();
     while (this.matter.timer.checkTick())
     {
@@ -91,5 +95,10 @@ export class PlayerSimulation extends Simulation
   getObjectMap(): Map<number, GameObject>
   {
     return this.matter.dynamics;
+  }
+
+  setTick(tick: number)
+  {
+    this.matter.tick = tick;
   }
 }

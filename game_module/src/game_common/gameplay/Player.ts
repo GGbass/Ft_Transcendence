@@ -5,7 +5,7 @@ import { MoverSimple } from "./Mover";
 import { MatterData } from "../../game_server/utils/WorldConstructor";
 import { PlayerInput } from "../network/Interfaces";
 import { GameObject, GameObjectType } from "./GameObject";
-import { IFile } from "@/game_server/network/MatchManager";
+import { IFile } from "../utility/SharedConfig";
 import { IAnimationModes, IFrameData } from "@/game_user/player/Animator";
 
 export interface PlayerConfig
@@ -41,7 +41,6 @@ export class Player extends GameObject
 
   applyInput(input: PlayerInput)
   {
-    console.log("input recieved", input);
     if (input.x !== undefined)
       this.controller.movePlayer(input.x);
     if (input.jump)
@@ -62,6 +61,7 @@ export class Player extends GameObject
 
   destroy()
   {
-    this.events.removeAllListeners();
+    if (this.events)
+      this.events.removeAllListeners();
   }
 }

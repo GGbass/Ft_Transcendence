@@ -1,7 +1,7 @@
 import { MatterData } from "@/game_server/utils/WorldConstructor";
 import { ObjectConstructData } from "../utility/Constructors";
 import { GameObject, GameObjectType } from "./GameObject";
-import { GameConstructData } from "@/game_server/network/MatchManager";
+import { GameConstructData } from "../utility/SharedConfig";
 import { Player, PlayerConfig } from "./Player";
 import { Composite } from "matter-js";
 
@@ -28,7 +28,7 @@ export class GameObjectFactory
   {
     if (this.matter.idObjectMap.get(id))
       return ;
-    const constructorFunc = this.constructorMap.get(type);
+    const constructorFunc = this.constructorMap.get(type)?.bind(this);
     if (!constructorFunc)
       return ;
     const gameObject = constructorFunc(id, label);
@@ -42,7 +42,7 @@ export class GameObjectFactory
 
   create(type: GameObjectType, label: string): GameObject | undefined
   {
-    const constructorFunc = this.constructorMap.get(type);
+    const constructorFunc = this.constructorMap.get(type)?.bind(this);
     if (!constructorFunc)
       return ;
     const gameObject = constructorFunc(this.matter.idLast, label);
@@ -64,7 +64,7 @@ export class GameObjectFactory
       gameObject = id;
     if (!gameObject)
       return ;
-    const destroy = this.destructorMap.get(gameObject.type);
+    const destroy = this.destructorMap.get(gameObject.type)?.bind(this);
     if (!destroy)
       return ;
     destroy(gameObject);
@@ -74,11 +74,11 @@ export class GameObjectFactory
 
   private defineMaps()
   {
-    this.constructorMap = new Map<GameObjectType, (id:number, label: string) => GameObject>;
+    this.constructorMap = new Map<GameObjectType, (this: any, id:number, label: string) => GameObject>;
     this.constructorMap.set(GameObjectType.player, this.constructPlayer);
     //this.constructorMap.set(GameObjectType.projectile, this.constructPojectile);
     //this.constructorMap.set(GameObjectType.spawnPoint, this.constructSpawn);
-    this.destructorMap = new Map<GameObjectType, (obj: GameObject) => void>;
+    this.destructorMap = new Map<GameObjectType, (this: any, obj: GameObject) => void>;
     this.destructorMap.set(GameObjectType.player, this.destroyPlayer);
     //this.destructorMap.set(GameObjectType.projectile, this.destroyPojectile);
     //this.destructorMap.set(GameObjectType.spawnPoint, this.destroySpawn);

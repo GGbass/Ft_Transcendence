@@ -26,7 +26,6 @@ export class MoverSimple
   movePlayer (velocityFactor: number)
   {
     this.stats.InputVelocity = velocityFactor;
-    console.log("new speed", this.stats.InputVelocity);
   }
 
   jumpPlayer()

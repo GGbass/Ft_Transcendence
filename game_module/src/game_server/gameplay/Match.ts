@@ -3,6 +3,7 @@ import { ManagerEvents, PlayerInput, ServerSocket } from "../../game_common/netw
 import EventEmitter from "eventemitter3";
 import { GameConstructData } from "../network/MatchManager";
 import { ServerSimulation } from "./ServerSimulation";
+import { GameMap } from "@/game_common/utility/SharedConfig";
 
 interface MatchStatus
 {
@@ -18,9 +19,11 @@ export class Match {
   events: EventEmitter<ManagerEvents>;
   state: MatchStatus;
   playersMap: Map<string, number>;
+  config: GameConstructData;
 
-  constructor(id: string, mapConfig: any, config: GameConstructData, network: GameNetwork, events: EventEmitter<ManagerEvents>) {
+  constructor(id: string, mapConfig: GameMap, config: GameConstructData, network: GameNetwork, events: EventEmitter<ManagerEvents>) {
     this.id = id;
+    this.config = config;
     this.state = {readyPlayers: 0, isConstructed: false, isStarted: false} as MatchStatus;
     this.network = network;
     this.events = events;
@@ -33,7 +36,7 @@ export class Match {
     this.state.isStarted = true;
     this.game.start();
     console.log("match started");
-    this.network.ioSock.to(this.id).emit("gameReady", this.game.getTick());
+    this.network.ioSock.to(this.id).emit("gameReady", this.game.getTick() + this.config.server.lookahead - 1);
   }
 
   update(){
@@ -75,6 +78,7 @@ export class Match {
       this.game.spawnPlayer(localId);
       socket.on("input", (tick: number, data: PlayerInput) => {
         data.id = localId;
+        console.log("input received on tick", this.game.getTick(), tick, data);
         this.game.addEvent(tick, {type:"input", input: data});
       });
       socket.on("disconnect", () => {
@@ -90,7 +94,7 @@ export class Match {
       return ;
     //placeholder, should probably start on some command
     let numReady = this.game.countReadyPlayers();
-    if (numReady >= this.game.mapConfig.minPlayers)
+    if (numReady >= this.game.mapConfig.worldConfig.minPlayers)
       this.startMatch();
   }
 

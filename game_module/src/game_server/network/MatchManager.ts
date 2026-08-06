@@ -3,39 +3,11 @@ import { Match } from '../gameplay/Match';
 import { PlayerConfig } from '../../game_common/gameplay/Player';
 import { existsSync, readFileSync } from 'fs';
 import { GameNetwork } from './Network';
-import path from 'path';
 import EventEmitter from 'eventemitter3';
 import { ManagerEvents, MatchData, ServerSocket } from '../../game_common/network/Interfaces';
-import { Hitbox, ObjectConstructData } from '@/game_common/utility/Constructors';
-
-export const DF_PORT: number = 3000;
-export const DF_FPS: number = 60;
-export const DF_LOOKAHEAD: number = 10;
-export const DF_LOOKBACK: number = 60;
-export const PUBLIC_FOLDER = path.resolve("./public");
-
-export interface GameConstructData
-{
-  maps: GameMap[],
-  characters:PlayerConfig[],
-  gameObjects: ObjectConstructData[],
-  server: any
-}
-
-export interface IFile
-{
-  label: string,
-  fileName: string
-}
-
-export interface GameMap
-{
-  label:string,
-  tileMap: IFile,
-  tileSet: IFile,
-  background: IFile,
-  worldConfig: any
-}
+import { Hitbox} from '@/game_common/utility/Constructors';
+import { DF_PORT, GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
+import { PUBLIC_FOLDER } from '../gameplay/ServerSimulation';
 
 export class MatchManager{
   private network: GameNetwork;
@@ -70,7 +42,7 @@ export class MatchManager{
     if (!mapConfig)
       return false;
     const matchId: string = randomUUID();
-    const match = new Match(matchId, mapConfig.worldConfig, this.config, this.network, this.events);
+    const match = new Match(matchId, mapConfig, this.config, this.network, this.events);
     this.matches.set(matchId, match);
   }
 
@@ -141,16 +113,16 @@ export class MatchManager{
     this.config = JSON.parse(confString) as GameConstructData;
     this.config.maps.forEach((map: GameMap) =>
     {
-      if (!existsSync(PUBLIC_FOLDER + map.fileName))
+      if (!existsSync(PUBLIC_FOLDER + map.tileMap.fileName))
         return ;
-      confString = readFileSync(PUBLIC_FOLDER + map.fileName, "utf-8");
+      confString = readFileSync(PUBLIC_FOLDER + map.tileMap.fileName, "utf-8");
       map.worldConfig = JSON.parse(confString);
     })
     this.config.characters.forEach((char: PlayerConfig) =>
     {
-      if (!existsSync(PUBLIC_FOLDER + char.fileName))
+      if (!existsSync(PUBLIC_FOLDER + char.data.fileName))
         return ;
-      confString = readFileSync(PUBLIC_FOLDER + char.fileName, "utf-8");
+      confString = readFileSync(PUBLIC_FOLDER + char.data.fileName, "utf-8");
       const charConf = JSON.parse(confString);
       char.frames = charConf.frames;
       char.hitbox = charConf.gameplay.hitbox as Hitbox;

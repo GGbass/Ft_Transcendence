@@ -1,11 +1,9 @@
 import { PlayerClient } from '../player/PlayerClient';
 import { Scene } from 'phaser';
-import { Constructors } from '../../game_common/utility/Constructors';
-import { EventBus } from '../../game_common/main/EventBus';
 import { PlayerNetwork } from '../player/PlayerNetwork';
-import { MatchData, ObjectState, PlayerInput } from '../../game_common/network/Interfaces';
+import { PlayerInput } from '../../game_common/network/Interfaces';
 import { PlayerSimulation } from '../gameplay/PlayerSimulation';
-import { GameConstructData, GameMap } from '@/game_server/network/MatchManager';
+import { GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
 import { Snapshot } from '@/game_common/gameplay/Simulation';
 import { Player } from '@/game_common/gameplay/Player';
 import { GameObject } from '@/game_common/gameplay/GameObject';
@@ -22,19 +20,23 @@ export class GameScene extends Scene
   sim:        PlayerSimulation;
   factory:    SpriteFactory;
   spriteObj:  Map<Phaser.GameObjects.Sprite, number>;
-  readonly config:     GameConstructData;
-  readonly mapConfig:  GameMap;
+  private config:     GameConstructData;
+  private mapConfig:  GameMap;
 
   constructor (mapConfig: GameMap)
   {
     super('GameScene');
-    this.network = this.registry.get("g_network");
-    this.network.setEvents(this.events);
-    this.config = this.registry.get("g_config");
+    //some loading screen probably
+  }
+
+  init(mapConfig: GameMap)
+  {
     this.mapConfig = mapConfig;
+    this.network = this.registry.get("g_network");
+    this.config = this.registry.get("g_config");
+    this.network.setEvents(this.events);
     this.factory = new SpriteFactory(this, this.config);
     this.spriteObj = new Map<Phaser.GameObjects.Sprite, number>();
-    //some loading screen probably
   }
 
   create()
@@ -57,7 +59,9 @@ export class GameScene extends Scene
 
 	update(time: number, delta: number): void
   {
-    this.player.update();
+    this.sim.update();
+    if (this.sim.isActive())
+      this.reconcileSprites();
   }
 
   changeScene ()
@@ -99,7 +103,10 @@ export class GameScene extends Scene
 
   private expectUpdates()
   {
-    this.network.sock.once("gameReady", () => {
+    this.network.sock.once("gameReady", (tick: number) => {
+      this.sim.setTick(tick);
+      console.log("game ready received");
+      this.sim.start();
       this.network.sock.on("snapShot", (tick: number, snapshot: Snapshot) => this.sim.reconcile(tick, snapshot));
       this.network.sock.on("gamePause", (tick: number, isPaused: boolean) => {
         if (isPaused)
@@ -113,7 +120,7 @@ export class GameScene extends Scene
   {
     const back = this.add.image(0, 0, mapConfig.background.label).setOrigin(0,0);
     back.setScale(this.game.canvas.width / back.width, this.game.canvas.height / back.height);
-    this.map = this.make.tilemap({key: mapConfig.label});
+    this.map = this.make.tilemap({key: mapConfig.tileMap.label});
     const tileset = this.map.addTilesetImage('tileset', mapConfig.tileSet.label);
     this.map.createLayer('ground', tileset as Phaser.Tilemaps.Tileset);
   }

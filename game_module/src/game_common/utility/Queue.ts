@@ -11,8 +11,9 @@ export class Queue <T>
     this.size = size;
     this.index = 0;
     this.tick = 0;
-    this.cells = new Array<T[]>(this.size);
-    this.cells.forEach((element: T[]) => element = new Array<T>);
+    this.cells = new Array<Array<T>>(this.size);
+    for (let i = 0; i < this.size; i++)
+      this.cells[i] = new Array<T>();
   }
 
   private convertTick(tick: number): number
@@ -42,6 +43,7 @@ export class Queue <T>
     tick = this.convertTick(tick);
     if (tick < 0)
       return ;
+    console.log("tick:", tick);
     this.cells[tick].push(element);
   }
 

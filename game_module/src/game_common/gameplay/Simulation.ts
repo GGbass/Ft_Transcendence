@@ -26,7 +26,7 @@ export class Simulation
 {
   protected matter: MatterData;
   protected factory: GameObjectFactory;
-  private isConstructed: boolean;
+  protected isConstructed: boolean;
   readonly config: GameConstructData;
   readonly mapConfig: GameMap;
 
@@ -111,6 +111,7 @@ export class Simulation
         y: obj.body?.position.y,
         velX: obj.body?.velocity.x,
         velY: obj.body?.velocity.y,
+        angle: obj.body?.angle,
         stats: obj.stats
       } as SnapObject)
     })

@@ -22,7 +22,7 @@ export class Queue <T>
     if (tick >= this.size || tick < 0)
       return -1;
     tick += this.index;
-    if (tick > this.size)
+    if (tick >= this.size)
       tick -= this.size;
     return tick;
   }
@@ -43,7 +43,6 @@ export class Queue <T>
     tick = this.convertTick(tick);
     if (tick < 0)
       return ;
-    console.log("tick:", tick);
     this.cells[tick].push(element);
   }
 

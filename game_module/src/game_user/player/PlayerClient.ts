@@ -1,7 +1,6 @@
 import * as Phaser from 'phaser';
 import { PlayerController } from "./PlayerController";
 import { CameraController } from './CameraFollower';
-import { PlayerNetwork } from './PlayerNetwork';
 import { Player } from '@/game_common/gameplay/Player';
 
 export interface IEntityStats

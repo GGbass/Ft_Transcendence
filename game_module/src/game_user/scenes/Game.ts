@@ -105,7 +105,6 @@ export class GameScene extends Scene
   {
     this.network.sock.once("gameReady", (tick: number) => {
       this.sim.setTick(tick);
-      console.log("game ready received");
       this.sim.start();
       this.network.sock.on("snapShot", (tick: number, snapshot: Snapshot) => this.sim.reconcile(tick, snapshot));
       this.network.sock.on("gamePause", (tick: number, isPaused: boolean) => {
@@ -148,11 +147,9 @@ export class GameScene extends Scene
 
   private removeSprite(sprite: Phaser.GameObjects.Sprite)
   {
-    const obj = this.spriteObj.get(sprite);
-    if (!obj)
-      return ;
-    obj.sprite = undefined;
     this.spriteObj.delete(sprite);
-    this.factory.remove(obj.id);
+    const objId = this.spriteObj.get(sprite);
+    if (objId !== undefined)
+      this.factory.remove(objId);
   }
 }

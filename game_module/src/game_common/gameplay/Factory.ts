@@ -36,6 +36,7 @@ export class GameObjectFactory
     {
       this.matter.dynamics.set(id, gameObject);
       this.matter.idObjectMap.set(id, gameObject);
+      this.addToWorld(gameObject);
     }
     return gameObject;
   };
@@ -50,10 +51,20 @@ export class GameObjectFactory
     {
       this.matter.dynamics.set(this.matter.idLast, gameObject);
       this.matter.idObjectMap.set(this.matter.idLast, gameObject);
+      this.addToWorld(gameObject);
       this.matter.idLast++;
     }
     return gameObject;
   };
+
+  private addToWorld(gameObject: GameObject)
+  {
+    if (!gameObject.body)
+      return ;
+    const bodies = Composite.allBodies(this.matter.world);
+    if (!bodies.includes(gameObject.body))
+      Composite.add(this.matter.world, gameObject.body);
+  }
 
   remove(id: number | GameObject)
   {

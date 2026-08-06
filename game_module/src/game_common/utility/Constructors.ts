@@ -48,11 +48,9 @@ export namespace Constructors
   export function constructBodyWithFeet(hitbox: Hitbox): Body
   {
     const collisionOpts = hitbox.options?.collisionFilter ?? {category: CollisionTypes.player, mask: CollisionTypes.solid};
-    const body = Bodies.rectangle(0, 0, hitbox.width, hitbox.height, {...hitbox.options, render:{fillStyle: "#c2bd30",strokeStyle: "#211cb7"}});
+    const body = Bodies.rectangle(0, 0, hitbox.width, hitbox.height, {...hitbox.options, render:{fillStyle: "#c2bd30",strokeStyle: "#211cb7"}, collisionFilter: collisionOpts});
     const size = {x: body.bounds.max.x - body.bounds.min.x, y: body.bounds.max.y - body.bounds.min.y};
-    const feet = Bodies.rectangle(0, size.y / 2 + hitbox.feetHeight / 2 - 2, size.x - 2, hitbox.feetHeight, {isSensor: true, label: 'feet', render:{fillStyle: "#E53935",strokeStyle: "#1cb748"}});
-    body.collisionFilter = collisionOpts;
-    feet.collisionFilter = collisionOpts;
+    const feet = Bodies.rectangle(0, size.y / 2 + hitbox.feetHeight / 2 - 2, size.x - 2, hitbox.feetHeight, {isSensor: true, label: 'feet', render:{fillStyle: "#E53935",strokeStyle: "#1cb748"}, collisionFilter: collisionOpts});
     const compound = Body.create({ parts: [body, feet], ...hitbox.options });
     return compound;
   }

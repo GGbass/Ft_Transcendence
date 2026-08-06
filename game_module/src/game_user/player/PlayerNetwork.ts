@@ -30,16 +30,8 @@ export class PlayerNetwork
 
   private setUpListen()
   {
-    this.sock.on("requestHero", () => {
-      this.sock.emit("selectHero", "wizard"); //placeholder
-      this.sock.emit("playerReady");
-    });
     this.sock.on("gameReady", () => {
       console.log("Starting game");
     })
-    this.events.on('move', (dir: number) => {console.log('move'); this.sock.emit("input", {x: dir});});
-    this.events.on('jump', () => this.sock.emit("input", {jump: true}));
-    this.events.on('attack', (type: number) => this.sock.emit("input", {action: type}));
   }
-
 }

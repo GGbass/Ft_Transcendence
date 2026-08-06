@@ -43,8 +43,11 @@ export class Match {
     if (!this.state.isConstructed || !this.game.isActive())
       return ;
     this.game.update();
-    const snapshot = this.game.exportState();
-    this.network.ioSock.to(this.id).emit("snapShot", this.game.getTick(), snapshot);
+    if (this.game.getTick() % 2 === 0)
+    {
+      const snapshot = this.game.exportState();
+      this.network.ioSock.to(this.id).emit("snapShot", this.game.getTick(), snapshot);
+    }
   }
 
   addPlayer(playerId: string)
@@ -57,6 +60,7 @@ export class Match {
     {
       const localId = this.game.addPlayer(label);
       this.playersMap.set(playerId, localId);
+      this.game.spawnPlayer(localId);
       this.addPlayerListen(socket, localId);
       socket.emit("playerReady", this.game.exportState(), localId);
     })

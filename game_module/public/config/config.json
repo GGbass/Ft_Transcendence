@@ -44,7 +44,7 @@
   "server":{
     "port": 3000,
     "fps": 60,
-    "lookahead": 10,
+    "lookahead": 4,
     "lookback": 60
   }
 }

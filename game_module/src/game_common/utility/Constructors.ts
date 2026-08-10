@@ -29,22 +29,6 @@ export enum CollisionTypes
 
 export namespace Constructors
 {
-  export function initTileBoxes(scene: Phaser.Scene, obj: any, label_: string): void
-  {
-    const x = obj.x + obj.width / 2
-    const y = obj.y + obj.height / 2
-    scene.matter.add.rectangle(
-      x,
-      y,
-      obj.width,
-      obj.height,
-      {
-        isStatic: true,
-        label: label_
-      },
-    )
-  }
-
   export function constructBodyWithFeet(hitbox: Hitbox): Body
   {
     const collisionOpts = hitbox.options?.collisionFilter ?? {category: CollisionTypes.player, mask: CollisionTypes.solid};
@@ -52,15 +36,6 @@ export namespace Constructors
     const size = {x: body.bounds.max.x - body.bounds.min.x, y: body.bounds.max.y - body.bounds.min.y};
     const feet = Bodies.rectangle(0, size.y / 2 + hitbox.feetHeight / 2 - 2, size.x - 2, hitbox.feetHeight, {isSensor: true, label: 'feet', render:{fillStyle: "#E53935",strokeStyle: "#1cb748"}, collisionFilter: collisionOpts});
     const compound = Body.create({ parts: [body, feet], ...hitbox.options });
-    return compound;
-  }
-
-  export function constructPhaserBody(scene: Phaser.Scene, hitbox: Hitbox): MatterJS.BodyType
-  {
-    const body = scene.matter.bodies.rectangle(0, 0, hitbox.width, hitbox.height, hitbox.options)
-    const size = {x: body.bounds.max.x - body.bounds.min.x, y: body.bounds.max.y - body.bounds.min.y};
-    const feet = scene.matter.bodies.rectangle(0, size.y / 2 + hitbox.feetHeight / 2, size.x - 2, hitbox.feetHeight, {isSensor: true, label: 'feet'});
-    const compound = scene.matter.body.create({ parts: [body, feet], ...hitbox.options});
     return compound;
   }
 

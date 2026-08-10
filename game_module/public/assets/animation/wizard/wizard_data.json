@@ -59,7 +59,7 @@
         "width": 57,
         "xOffset": -4,
         "yOffset": 10,
-        "feetHeight": 2,
+        "feetHeight": 4,
         "options":{
           "friction": 0,
           "restitution": 0,

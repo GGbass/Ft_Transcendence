@@ -3,7 +3,7 @@ export class Timer
   private lastUpdateTime: number;
   private currentTime: number;
   private accumulated: number;
-  readonly fixedDelta: number;
+  public fixedDelta: number;
 
   constructor (fixedDelta: number)
   {
@@ -31,5 +31,10 @@ export class Timer
       return false;
     this.accumulated -= this.fixedDelta;
     return true;
+  }
+
+  setDelay(delay: number)
+  {
+    this.fixedDelta = delay;
   }
 }

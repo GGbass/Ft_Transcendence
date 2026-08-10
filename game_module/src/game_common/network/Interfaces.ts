@@ -31,7 +31,7 @@ export interface GameServerEvents
   playerReady: (snap: Snapshot, id: number) => void,
   playerDied: (playerId: string) => void,
   playerSpawn: (playerId: string, data: any) => void,
-  snapShot: (tick: number, snapshot: Snapshot) => void,
+  snapShot: (tick: number, snapshot: Snapshot, debugtime: number) => void,
   matchList: (matches: MatchData[]) => void,
   gamePause: (tick: number, isPaused: boolean) => void
 }

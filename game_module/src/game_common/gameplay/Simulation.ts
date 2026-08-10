@@ -1,7 +1,7 @@
 import { GameConstructData, GameMap } from "../utility/SharedConfig";
 import { constructWorld, MatterData } from "@/game_server/utils/WorldConstructor";
 import { PlayerInput } from "../network/Interfaces";
-import { Body, Composite} from "matter-js";
+import { Body, Composite, Engine} from "matter-js";
 import { GameObject, GameObjectType } from "./GameObject";
 import { GameObjectFactory } from "./Factory";
 import { IEntityStats } from "@/game_user/player/PlayerClient";
@@ -29,6 +29,7 @@ export class Simulation
   protected isConstructed: boolean;
   readonly config: GameConstructData;
   readonly mapConfig: GameMap;
+  debugTimer: number;
 
   constructor (mapConfig: GameMap, config: GameConstructData)
   {
@@ -37,6 +38,7 @@ export class Simulation
     this.config = config;
     constructWorld(mapConfig.worldConfig, config).then((value: MatterData) => {
       this.matter = value;
+      console.log("gravity", this.matter.engine.gravity);
       this.factory = new GameObjectFactory(this.matter, config);
       this.isConstructed = true;
       this.onConstructed();
@@ -44,6 +46,14 @@ export class Simulation
   }
 
   onConstructed(){};
+
+  protected step()
+  {
+    this.matter.dynamics.forEach((obj: GameObject) => {if (obj.update) obj.update();})
+    console.log("on tick, position", this.matter.tick, this.matter.dynamics.get(6)!.body.position);
+    Engine.update(this.matter.engine, this.matter.timer.fixedDelta);
+    this.matter.tick++;
+  }
 
   spawnPlayer(id: number)
   {
@@ -74,6 +84,7 @@ export class Simulation
 
   start()
   {
+    this.debugTimer = performance.now();
     this.unpause();
     console.log("sim started");
   }

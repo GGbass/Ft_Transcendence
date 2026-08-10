@@ -27,17 +27,6 @@ export class Queue <T>
     return tick;
   }
 
-  private convertReverseTick(tick: number): number
-  {
-    tick = this.tick - tick;
-    if (tick >= this.size || tick < 0)
-      return -1;
-    tick += this.index;
-    if (tick > this.size)
-      tick -= this.size;
-    return tick;
-  }
-
   push(tick: number, element: T)
   {
     tick = this.convertTick(tick);
@@ -55,22 +44,6 @@ export class Queue <T>
       this.index -= this.size;
     this.tick++;
     return elements;
-  }
-
-  setReverse(tick: number, element: T[])
-  {
-    tick = this.convertReverseTick(tick);
-    if (tick < 0)
-      return ;
-    this.cells[tick] = element;
-  }
-
-  getReverse(tick: number): T[]
-  {
-    tick = this.convertReverseTick(tick);
-    if (tick < 0)
-      return [];
-    return this.cells[tick];
   }
 
   getElement(tick: number): T[]

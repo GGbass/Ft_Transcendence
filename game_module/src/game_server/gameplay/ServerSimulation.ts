@@ -80,10 +80,10 @@ export class ServerSimulation extends Simulation
     while (this.matter.timer.checkTick())
     {
       const events = this.queue.pop();
-      events.forEach((event: TickEvents) => this.executeEvent(event));
-      this.matter.dynamics.forEach((obj: GameObject) => {if (obj.update) obj.update();})
-      Engine.update(this.matter.engine, this.matter.timer.fixedDelta);
-      this.matter.tick++;
+      events.forEach((event: TickEvents) => {
+        this.executeEvent(event);
+      });
+      this.step();
     }
   }
 

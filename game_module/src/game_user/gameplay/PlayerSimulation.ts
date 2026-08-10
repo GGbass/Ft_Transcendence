@@ -1,65 +1,96 @@
 import { Simulation, SnapObject, Snapshot } from "@/game_common/gameplay/Simulation";
 import { PlayerInput } from "@/game_common/network/Interfaces";
-import { Queue } from "@/game_common/utility/Queue";
 import { GameObject } from "@/game_common/gameplay/GameObject";
-import {  DF_LOOKBACK, GameConstructData } from "../../game_common/utility/SharedConfig";
-import Matter, { Body, Engine } from "matter-js";
+import { DF_FPS, GameConstructData, GameMap } from "../../game_common/utility/SharedConfig";
+import { Body} from "matter-js";
+import { RetroQueue } from "@/game_common/utility/RetroQueue";
+
+interface SnapState
+{
+  snapTick: number,
+  lookahead: number,
+  isApplied: boolean,
+  snap: Snapshot,
+  tickTimes: RetroQueue<number>
+}
 
 
 export class PlayerSimulation extends Simulation
 {
-  private queue: Queue<PlayerInput>;
-  private events: Phaser.Events.EventEmitter;
-  lastReconciled: number;
+  private input: RetroQueue<PlayerInput>;
+  private events?: Phaser.Events.EventEmitter;
+  private snaps: SnapState;
 
-  constructor(mapConfig: any, config: GameConstructData, events: Phaser.Events.EventEmitter)
+  constructor(mapConfig: GameMap, config: GameConstructData, events?: Phaser.Events.EventEmitter)
   {
     super(mapConfig, config);
     this.events = events;
-    const size = config.server.lookback ?? DF_LOOKBACK + 1;
-    this.queue = new Queue(size);
-    this.lastReconciled = 0;
+    const size = config.server.lookback;
+    this.input = new RetroQueue(size);
+    this.snaps = {isApplied: false, lookahead: this.config.server.lookahead / 2, snapTick: 0, snap: [], tickTimes: new RetroQueue<number>(size)};
   }
 
   override onConstructed(): void {
-    this.events.emit("worldConstructed");
+    this.matter.timer.setDelay(1000 / (this.config.server.fps ?? DF_FPS));
+    this.events?.emit("worldConstructed");
   }
 
   update()
   {
     if (!this.isConstructed || !this.matter.isActive)
       return ;
+    this.matter.isActive = false;
     this.matter.timer.updateDeltaTime();
     while (this.matter.timer.checkTick())
-    {
-      this.matter.dynamics.forEach((obj: GameObject) => { if (obj.update) obj.update(); })
-      Engine.update(this.matter.engine, this.matter.timer.fixedDelta);
-      this.matter.tick++;
-    }
+      this.step();
+    this.matter.isActive = true;
   }
 
   saveInput(tick: number, input: PlayerInput)
   {
-    this.queue.setReverse(tick, [input]);
+    const oldInput = this.input.get(tick);
+    if (oldInput === undefined)
+    {
+      this.input.push(tick, input);
+      return ;
+    }
+    if (input.x !== undefined)
+      oldInput.x = input.x;
+    if (input.jump !== undefined)
+      oldInput.jump = input.jump;
+    if (input.action !== undefined)
+      oldInput.action = input.action;
+    this.input.push(tick, oldInput);
   }
 
-  reconcile(tick: number, snapshot: Snapshot)
+  setLastSnap(tick: number, snapshot: Snapshot)
   {
-    if (this.lastReconciled >= tick || !this.matter.isActive)
+    this.snaps.snapTick = tick;
+    this.snaps.snap = snapshot;
+    this.snaps.tickTimes.push(tick, performance.now());
+    this.snaps.isApplied = false;
+  }
+
+  reconcile()
+  {
+    if (!this.matter.isActive || this.snaps.isApplied)
       return ;
-    this.matter.isActive = false;
-    this.lastReconciled = tick;
-    this.importSnapshot(tick, snapshot);
-    while (tick < this.matter.tick)
+    this.importSnapshot(this.snaps.snapTick, this.snaps.snap);
+    this.input.clearBefore(this.snaps.snapTick);
+    let targetTick = this.snaps.snapTick + this.snaps.lookahead;
+    for (let tick = this.snaps.snapTick; tick < targetTick; tick++)
     {
-      // const input = this.queue.getReverse(tick);
-      // if (input.length > 0)
-      //   this.applyInput(input[0]);
-      this.matter.dynamics.forEach((obj: GameObject) => { if (obj.update) obj.update(); })
-      Engine.update(this.matter.engine, this.matter.timer.fixedDelta);
-      tick++;
+      const input = this.input.get(tick);
+      if (input)
+      {
+        this.applyInput(input);
+        console.log("recon input", tick, input); //debug
+      }
+      this.step();
     }
-    this.matter.isActive = true;
+    this.matter.timer.refresh();
+    this.snaps.isApplied = true;
+    this.matter.tick = targetTick;
   }
 
   importSnapshot(tick: number, snapshot: Snapshot)
@@ -102,5 +133,10 @@ export class PlayerSimulation extends Simulation
   setTick(tick: number)
   {
     this.matter.tick = tick;
+  }
+
+  debugMatter()
+  {
+    return this.matter;
   }
 }

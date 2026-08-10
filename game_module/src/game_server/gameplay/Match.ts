@@ -43,10 +43,10 @@ export class Match {
     if (!this.state.isConstructed || !this.game.isActive())
       return ;
     this.game.update();
-    if (this.game.getTick() % 2 === 0)
+    if (this.game.getTick() % 1 === 0)
     {
       const snapshot = this.game.exportState();
-      this.network.ioSock.to(this.id).emit("snapShot", this.game.getTick(), snapshot);
+      this.network.ioSock.to(this.id).emit("snapShot", this.game.getTick(), snapshot, performance.now() - this.game.debugTimer);
     }
   }
 

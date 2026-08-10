@@ -59,9 +59,12 @@ export class GameScene extends Scene
 
 	update(time: number, delta: number): void
   {
-    this.sim.update();
     if (this.sim.isActive())
+    {
+      this.sim.reconcile();
+      this.sim.update();
       this.reconcileSprites();
+    }
   }
 
   changeScene ()
@@ -106,7 +109,7 @@ export class GameScene extends Scene
     this.network.sock.once("gameReady", (tick: number) => {
       this.sim.setTick(tick);
       this.sim.start();
-      this.network.sock.on("snapShot", (tick: number, snapshot: Snapshot) => this.sim.reconcile(tick, snapshot));
+      this.network.sock.on("snapShot", (tick: number, snapshot: Snapshot) => this.sim.setLastSnap(tick, snapshot));
       this.network.sock.on("gamePause", (tick: number, isPaused: boolean) => {
         if (isPaused)
           this.sim.pause();
@@ -133,8 +136,10 @@ export class GameScene extends Scene
 
   private executeInput(input: PlayerInput)
   {
+    const tick = this.sim.getTick();
+    this.sim.saveInput(tick, input);
     this.sim.applyInput(input);
-    this.network.sock.emit("input", this.sim.getTick(), input);
+    this.network.sock.emit("input", tick, input);
   }
 
   private addSprite(obj: GameObject): Phaser.GameObjects.Sprite

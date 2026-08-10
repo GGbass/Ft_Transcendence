@@ -35,8 +35,7 @@ export async function constructWorld(worldConfig: any, config: GameConstructData
       Composite.add(matter.world, newObject.body);
     matter.idObjectMap.set(matter.idLast, newObject);
     matter.idLast++;
-  })
-  console.log("match created");
+  });
   return matter;
 }
 

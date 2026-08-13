@@ -19,8 +19,11 @@ export class MoverSimple
 
   private setListeners()
   {
-    Colliders.onCollisionCallback('collisionStart', this.engine, this.body.parts[1], this.feetHit.bind(this));
-    Colliders.onCollisionCallback('collisionEnd', this.engine, this.body.parts[1], this.feetEndContact.bind(this));
+    const feet = this.body.parts.filter((body: Body) => body.label === 'feet');
+    if (feet.length !== 1)
+      return ;
+    Colliders.onCollisionCallback('collisionStart', this.engine, feet[0], this.feetHit.bind(this));
+    Colliders.onCollisionCallback('collisionEnd', this.engine, feet[0], this.feetEndContact.bind(this));
   }
 
   movePlayer (velocityFactor: number)
@@ -31,7 +34,7 @@ export class MoverSimple
   jumpPlayer()
   {
     if (this.stats.isOnGround)
-      Body.applyForce(this.body, this.body.position, {x: 0, y: -this.stats.jumpForce});
+      Body.setVelocity(this.body, {x: 0, y: -this.stats.jumpForce});
   }
 
   actionPlayer(type: number)
@@ -59,7 +62,7 @@ export class MoverSimple
   private feetHit(body: Body)
   {
     //save who is in contact with, as a set
-    Body.setVelocity(this.body, {x: this.stats.InputVelocity * this.stats.speedCurrent, y: this.body.velocity.y});
+    // Body.setVelocity(this.body, {x: this.stats.InputVelocity * this.stats.speedCurrent, y: this.body.velocity.y});
     if (body.label === 'ground')
     {
       this.stats.groundContacts++;

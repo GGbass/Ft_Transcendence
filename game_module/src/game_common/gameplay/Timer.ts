@@ -3,11 +3,13 @@ export class Timer
   private lastUpdateTime: number;
   private currentTime: number;
   private accumulated: number;
-  public fixedDelta: number;
+  readonly fixedDelta: number;
+  public delta: number;
 
   constructor (fixedDelta: number)
   {
     this.fixedDelta = fixedDelta;
+    this.delta = fixedDelta;
     this.refresh();
   }
 
@@ -27,14 +29,14 @@ export class Timer
 
   checkTick(): boolean
   {
-    if (this.fixedDelta > this.accumulated)
+    if (this.delta > this.accumulated)
       return false;
-    this.accumulated -= this.fixedDelta;
+    this.accumulated -= this.delta;
     return true;
   }
 
   setDelay(delay: number)
   {
-    this.fixedDelta = delay;
+    this.delta = delay;
   }
 }

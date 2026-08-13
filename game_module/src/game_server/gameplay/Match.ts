@@ -60,7 +60,6 @@ export class Match {
     {
       const localId = this.game.addPlayer(label);
       this.playersMap.set(playerId, localId);
-      this.game.spawnPlayer(localId);
       this.addPlayerListen(socket, localId);
       socket.emit("playerReady", this.game.exportState(), localId);
     })

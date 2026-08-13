@@ -31,7 +31,6 @@ export class PlayerSimulation extends Simulation
   }
 
   override onConstructed(): void {
-    this.matter.timer.setDelay(1000 / (this.config.server.fps ?? DF_FPS));
     this.events?.emit("worldConstructed");
   }
 
@@ -67,8 +66,9 @@ export class PlayerSimulation extends Simulation
   {
     this.snaps.snapTick = tick;
     this.snaps.snap = snapshot;
-    this.snaps.tickTimes.push(tick, performance.now());
     this.snaps.isApplied = false;
+    this.snaps.tickTimes.push(tick, performance.now());
+    this.updateDelta();
   }
 
   reconcile()
@@ -76,7 +76,6 @@ export class PlayerSimulation extends Simulation
     if (!this.matter.isActive || this.snaps.isApplied)
       return ;
     this.importSnapshot(this.snaps.snapTick, this.snaps.snap);
-    this.input.clearBefore(this.snaps.snapTick);
     let targetTick = this.snaps.snapTick + this.snaps.lookahead;
     for (let tick = this.snaps.snapTick; tick < targetTick; tick++)
     {
@@ -88,9 +87,10 @@ export class PlayerSimulation extends Simulation
       }
       this.step();
     }
+    this.input.clearBefore(this.snaps.snapTick);
     this.matter.timer.refresh();
-    this.snaps.isApplied = true;
     this.matter.tick = targetTick;
+    this.snaps.isApplied = true;
   }
 
   importSnapshot(tick: number, snapshot: Snapshot)
@@ -125,6 +125,17 @@ export class PlayerSimulation extends Simulation
       obj.stats = snap.stats;
   }
 
+  updateDelta()
+  {
+    const front = this.snaps.tickTimes.front();
+    const back = this.snaps.tickTimes.back();
+    if (front && back && front[0] > back[0])
+    {
+      let averageDelta = (front[1] - back[1]) / (front[0] - back[0]);
+      this.matter.timer.setDelay(averageDelta);
+    }
+  }
+
   getObjectMap(): Map<number, GameObject>
   {
     return this.matter.dynamics;
@@ -138,5 +149,10 @@ export class PlayerSimulation extends Simulation
   debugMatter()
   {
     return this.matter;
+  }
+
+  getInputCurrent(): PlayerInput | undefined
+  {
+    return this.input.get(this.matter.tick);
   }
 }

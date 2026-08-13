@@ -23,7 +23,7 @@ export class GameScene extends Scene
   private config:     GameConstructData;
   private mapConfig:  GameMap;
 
-  constructor (mapConfig: GameMap)
+  constructor ()
   {
     super('GameScene');
     //some loading screen probably
@@ -62,6 +62,9 @@ export class GameScene extends Scene
     if (this.sim.isActive())
     {
       this.sim.reconcile();
+      const currentInput = this.sim.getInputCurrent();
+      if (currentInput)
+        this.sim.applyInput(currentInput);
       this.sim.update();
       this.reconcileSprites();
     }

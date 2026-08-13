@@ -49,6 +49,7 @@ export class ServerSimulation extends Simulation
 
   override onConstructed(): void {
     this.events.emit("worldConstructed", this.id);
+    console.log("fixed delta", this.matter.timer.fixedDelta);
   }
 
   addPlayer(label: string): number

@@ -50,7 +50,7 @@ export class Simulation
   protected step()
   {
     this.matter.dynamics.forEach((obj: GameObject) => {if (obj.update) obj.update();})
-    console.log("on tick, position", this.matter.tick, this.matter.dynamics.get(6)!.body.position);
+    //console.log("on tick, position", this.matter.tick, this.matter.dynamics.get(6)!.body.position);
     Engine.update(this.matter.engine, this.matter.timer.fixedDelta);
     this.matter.tick++;
   }
@@ -62,7 +62,6 @@ export class Simulation
       return ;
     //some game logic here
     Body.setPosition(player.body, {x: 300, y: 400});
-    Composite.add(this.matter.world, player.body);
     player.stats.isReady = true;
   }
 
@@ -71,7 +70,7 @@ export class Simulation
     const player = this.matter.dynamics.get(id) as Player;
     if (!player)
       return ;
-    Composite.remove(this.matter.world, player.body);
+    this.factory.remove(player);
     player.stats.isReady = false;
   }
 
@@ -127,4 +126,48 @@ export class Simulation
       } as SnapObject)
     })
   }
+
+  async debugData(){ //debug
+    const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+    while (true){
+      await sleep(1000);
+      console.log(
+        "tick", this.matter.tick,
+        "elapsed", performance.now() - this.debugTimer
+      );
+    }
+  }
+
+  debugPlayerState()
+  {
+    const player = this.matter.dynamics.get(6) as Player;
+    // if (!player.stats.isOnGround)
+    // console.log("state at tick, pos, vel:", this.matter.tick, player.body.position, player.body.velocity);
+    player.body.parts.forEach((part, i) => {
+      console.log("part", i, {
+            label: part.label,
+            isSensor: part.isSensor,
+            position: {...part.position},
+            angle: part.angle,
+            bounds: {
+                min: {...part.bounds.min},
+                max: {...part.bounds.max},
+            },
+            inertia: part.inertia,
+            inverseInertia: part.inverseInertia,
+            collisionFilter: {...part.collisionFilter},
+        });
+      });
+
+  }
+
+  debugJump()
+  {
+    const player = this.matter.dynamics.get(6) as Player;
+    if (player.body.velocity.y === -20)
+    {
+      this.debugPlayerState();
+    }
+  }
 }
+

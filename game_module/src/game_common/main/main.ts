@@ -1,6 +1,7 @@
 import { GameOver } from '../../game_user/scenes/GameOver.ts';
 import { GameScene } from '../../game_user/scenes/Game';
 import { MainMenu } from '../../game_user/scenes/MainMenu';
+import { OfflinePreview } from '../../game_user/scenes/OfflinePreview';
 import { AUTO, Game } from 'phaser';
 import { Preloader } from '../../game_user/scenes/Preloader';
 
@@ -20,6 +21,7 @@ const config: Phaser.Types.Core.GameConfig = {
     Preloader,
     MainMenu,
     GameScene,
+    OfflinePreview,
     GameOver
   ],
   physics: {

@@ -1,7 +1,7 @@
 import "./HomePage.css";
 import { useEffect, useState } from "react";
-import backgroundImage from "../../../images/background.jpg";
 import { translations } from "../../lib/translations";
+import PageBackground from "../../components/PageBackground/PageBackground.jsx";
 
 
 function ToolsToggleButton({ showFeatures, onToggle, label, openLabel })
@@ -86,11 +86,7 @@ export default function HomePage({ selectedLanguage })
 	}, [currentTranslations.backendChecking, currentTranslations.backendFailed]);
 
 	return (
-		<div
-			className="background-image"
-			style={{
-				backgroundImage: `url(${backgroundImage})`,
-			}}>
+		<PageBackground>
 			<ToolsToggleButton
 				showFeatures={showFeatures}
 				onToggle={() => setShowFeatures((prev) => !prev)}
@@ -120,6 +116,6 @@ export default function HomePage({ selectedLanguage })
 
 					{checkBackendConnection(currentTranslations, isBackendConnected, backendStatus)}
 			</section>
-		</div>
+		</PageBackground>
 	);
 }

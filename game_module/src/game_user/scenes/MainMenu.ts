@@ -12,6 +12,7 @@ export class MainMenu extends Scene
     title:      GameObjects.Text;
     config:     GameConstructData;
     network:    PlayerNetwork;
+    offlineMode: boolean;
 
     constructor ()
     {
@@ -35,9 +36,17 @@ export class MainMenu extends Scene
           align: 'center'
       }).setOrigin(0.5).setDepth(100);
       this.parseConfig();
+      this.registry.set("g_config", this.config);
+
+      this.offlineMode = new URLSearchParams(window.location.search).get("mode") === "offline";
+      if (this.offlineMode)
+      {
+        this.scene.start('OfflinePreview');
+        return;
+      }
+
       this.network = new PlayerNetwork(this.events);
       this.setNetwork(); //placeholder starting match with index 0
-      this.registry.set("g_config", this.config);
       this.registry.set("g_network", this.network);
       EventBus.emit('current-scene-ready', this);
     }

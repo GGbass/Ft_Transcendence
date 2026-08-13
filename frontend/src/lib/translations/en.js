@@ -1,0 +1,22 @@
+export default {
+	navHome: "Home",
+	navRegister: "Register",
+	navAbout: "About",
+	navTesting: "Testing",
+	navPlay: "Play",
+	currentRoute: "Current route:",
+	languageButtonLabel: "Languages",
+	toolsButton: "Tools we used",
+	toolsButtonOpen: "Hide tools we used",
+	registerTitle: "Create your account",
+	registerDescription: "This is your register page route. Add your signup form here.",
+	backendTitle: "Backend connection test",
+	backendChecking: "checking backend connection...",
+	backendFailed: "backend connection failed",
+	features: [
+		{ title: "Laravel route", text: "The controller sends data into the view and keeps the page logic organized." },
+		{ title: "React component", text: "This part of the page is now rendered by React instead of Blade." },
+		{ title: "Tailwind styling", text: "The layout stays clean and fast using utility classes directly in the markup." },
+		{ title: "MySQL database", text: "Data is stored and managed efficiently using a MySQL database." },
+	],
+};

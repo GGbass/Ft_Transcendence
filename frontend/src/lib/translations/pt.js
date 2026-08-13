@@ -1,0 +1,22 @@
+export default {
+	navHome: "Início",
+	navRegister: "Registrar-se",
+	navAbout: "Sobre",
+	navTesting: "Testes",
+	navPlay: "Jogar",
+	currentRoute: "Rota atual:",
+	languageButtonLabel: "Idiomas",
+	toolsButton: "Ferramentas que usamos",
+	toolsButtonOpen: "Ocultar ferramentas",
+	registerTitle: "Crie sua conta",
+	registerDescription: "Esta e a sua rota de cadastro. Adicione aqui seu formulario de cadastro.",
+	backendTitle: "Teste de conexão com o backend",
+	backendChecking: "verificando a conexão com o backend...",
+	backendFailed: "a conexão com o backend falhou",
+	features: [
+		{ title: "Rota do Laravel", text: "O controlador envia dados para a visualização e mantém a lógica da página organizada." },
+		{ title: "Componente React", text: "Essa parte da página agora é renderizada por React em vez de Blade." },
+		{ title: "Estilos com Tailwind", text: "O layout permanece limpo e rápido usando classes utilitárias diretamente na marcação." },
+		{ title: "Banco de dados MySQL", text: "Os dados são armazenados e gerenciados com eficiência usando um banco de dados MySQL." },
+	],
+};

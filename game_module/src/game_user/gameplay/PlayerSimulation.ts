@@ -9,11 +9,15 @@ interface SnapState
 {
   snapTick: number,
   lookahead: number,
+  lastCorrected: number,
+  speedFactor: number,
   isApplied: boolean,
   snap: Snapshot,
   tickTimes: RetroQueue<number>
 }
 
+const DF_CORRECTION_FRAMES = 10;
+const DF_CORRECTION_FACTOR = 0.1 / DF_CORRECTION_FRAMES;
 
 export class PlayerSimulation extends Simulation
 {
@@ -26,8 +30,8 @@ export class PlayerSimulation extends Simulation
     super(mapConfig, config);
     this.events = events;
     const size = config.server.lookback;
-    this.input = new RetroQueue(size);
-    this.snaps = {isApplied: false, lookahead: this.config.server.lookahead / 2, snapTick: 0, snap: [], tickTimes: new RetroQueue<number>(size)};
+    this.input = new RetroQueue<PlayerInput>(size);
+    this.snaps = {isApplied: false, lookahead: this.config.server.lookahead / 2, snapTick: 0, snap: [], tickTimes: new RetroQueue<number>(size), lastCorrected: 0, speedFactor: 1};
   }
 
   override onConstructed(): void {
@@ -38,11 +42,14 @@ export class PlayerSimulation extends Simulation
   {
     if (!this.isConstructed || !this.matter.isActive)
       return ;
-    this.matter.isActive = false;
     this.matter.timer.updateDeltaTime();
     while (this.matter.timer.checkTick())
+    {
+      const currentInput = this.input.get(this.matter.tick);
+      if (currentInput)
+        this.applyInput(currentInput);
       this.step();
-    this.matter.isActive = true;
+    }
   }
 
   saveInput(tick: number, input: PlayerInput)
@@ -64,33 +71,31 @@ export class PlayerSimulation extends Simulation
 
   setLastSnap(tick: number, snapshot: Snapshot)
   {
+    this.snaps.tickTimes.push(tick, performance.now());
+    if (this.snaps.snapTick > tick)
+      return ;
     this.snaps.snapTick = tick;
     this.snaps.snap = snapshot;
     this.snaps.isApplied = false;
-    this.snaps.tickTimes.push(tick, performance.now());
-    this.updateDelta();
   }
 
   reconcile()
   {
     if (!this.matter.isActive || this.snaps.isApplied)
       return ;
-    this.importSnapshot(this.snaps.snapTick, this.snaps.snap);
-    let targetTick = this.snaps.snapTick + this.snaps.lookahead;
-    for (let tick = this.snaps.snapTick; tick < targetTick; tick++)
+    let currentTick = this.matter.tick;
+    this.importSnapshot(this.snaps.snapTick, this.snaps.snap);    this.debugPlayerState();
+    for (let tick = this.snaps.snapTick + 1; tick < currentTick; tick++)
     {
       const input = this.input.get(tick);
-      if (input)
-      {
+      if (input !== undefined)
         this.applyInput(input);
-        console.log("recon input", tick, input); //debug
-      }
+      this.debugPlayerState();
       this.step();
     }
-    this.input.clearBefore(this.snaps.snapTick);
-    this.matter.timer.refresh();
-    this.matter.tick = targetTick;
     this.snaps.isApplied = true;
+    this.matter.tick = currentTick;
+    this.updateDelta(this.snaps.snapTick + this.snaps.lookahead);
   }
 
   importSnapshot(tick: number, snapshot: Snapshot)
@@ -122,18 +127,22 @@ export class PlayerSimulation extends Simulation
       Body.setAngle(obj.body, snap.angle!);
     }
     if (obj.stats)
-      obj.stats = snap.stats;
+      Object.assign(obj.stats, snap.stats);
   }
 
-  updateDelta()
+  private updateDelta(targetTick: number)
   {
-    const front = this.snaps.tickTimes.front();
-    const back = this.snaps.tickTimes.back();
-    if (front && back && front[0] > back[0])
+    let delta = this.matter.timer.delta;
+    if (this.snaps.lastCorrected + DF_CORRECTION_FRAMES < targetTick)
     {
-      let averageDelta = (front[1] - back[1]) / (front[0] - back[0]);
-      this.matter.timer.setDelay(averageDelta);
+      const front = this.snaps.tickTimes.front();
+      const back  = this.snaps.tickTimes.back();
+      delta = (front![1] - back![1]) / (front![0] - back![0]);
+      const error = this.matter.tick - targetTick;
+      this.snaps.speedFactor = 1 + Math.max(-0.02, Math.min(0.02, error * DF_CORRECTION_FACTOR));
+      this.snaps.lastCorrected = this.matter.tick;
     }
+    this.matter.timer.setDelay(delta * this.snaps.speedFactor);
   }
 
   getObjectMap(): Map<number, GameObject>
@@ -151,8 +160,8 @@ export class PlayerSimulation extends Simulation
     return this.matter;
   }
 
-  getInputCurrent(): PlayerInput | undefined
-  {
-    return this.input.get(this.matter.tick);
-  }
+  // getInputCurrent(): PlayerInput | undefined
+  // {
+  //   return this.input.get(this.matter.tick);
+  // }
 }

@@ -45,7 +45,7 @@ export class Player extends GameObject
       this.controller.movePlayer(input.x);
     if (input.jump)
       this.controller.jumpPlayer();
-    if (input.action)
+    if (input.action !== undefined)
       this.controller.actionPlayer(input.action);
   }
 

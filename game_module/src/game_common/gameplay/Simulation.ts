@@ -38,7 +38,6 @@ export class Simulation
     this.config = config;
     constructWorld(mapConfig.worldConfig, config).then((value: MatterData) => {
       this.matter = value;
-      console.log("gravity", this.matter.engine.gravity);
       this.factory = new GameObjectFactory(this.matter, config);
       this.isConstructed = true;
       this.onConstructed();
@@ -113,15 +112,16 @@ export class Simulation
     return Array.from(this.matter.dynamics, (pair:[number, GameObject]) =>
     {
       const obj = pair[1];
+      const body: Body | undefined = obj.body;
       return ({
         id: obj.id,
         type: obj.type,
         label: obj.label,
-        x: obj.body?.position.x,
-        y: obj.body?.position.y,
-        velX: obj.body?.velocity.x,
-        velY: obj.body?.velocity.y,
-        angle: obj.body?.angle,
+        x: body?.position.x,
+        y: body?.position.y,
+        velX: body?.velocity.x,
+        velY: body?.velocity.y,
+        angle: body?.angle,
         stats: obj.stats
       } as SnapObject)
     })
@@ -143,22 +143,7 @@ export class Simulation
     const player = this.matter.dynamics.get(6) as Player;
     // if (!player.stats.isOnGround)
     // console.log("state at tick, pos, vel:", this.matter.tick, player.body.position, player.body.velocity);
-    player.body.parts.forEach((part, i) => {
-      console.log("part", i, {
-            label: part.label,
-            isSensor: part.isSensor,
-            position: {...part.position},
-            angle: part.angle,
-            bounds: {
-                min: {...part.bounds.min},
-                max: {...part.bounds.max},
-            },
-            inertia: part.inertia,
-            inverseInertia: part.inverseInertia,
-            collisionFilter: {...part.collisionFilter},
-        });
-      });
-
+    console.log("player", player.stats, player.body.position, player.body.velocity);
   }
 
   debugJump()

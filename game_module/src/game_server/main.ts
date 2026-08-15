@@ -9,7 +9,7 @@ export async function StartServer(): Promise<void>
   while (42 === 42)
   {
     manager.runMatches();
-    await sleep(3);
+    await sleep(0);
   }
 }
 

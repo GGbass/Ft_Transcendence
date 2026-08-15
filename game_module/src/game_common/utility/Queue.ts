@@ -54,4 +54,8 @@ export class Queue <T>
     return this.cells[tick];
   }
 
+  debugTick()
+  {
+    return this.tick;
+  }
 }

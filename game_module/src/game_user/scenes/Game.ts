@@ -18,7 +18,7 @@ export class GameScene extends Scene
   map:        Phaser.Tilemaps.Tilemap;
   network:    PlayerNetwork;
   sim:        PlayerSimulation;
-  factory:    SpriteFactory;
+  spriteFactory:    SpriteFactory;
   spriteObj:  Map<Phaser.GameObjects.Sprite, number>;
   private config:     GameConstructData;
   private mapConfig:  GameMap;
@@ -35,7 +35,7 @@ export class GameScene extends Scene
     this.network = this.registry.get("g_network");
     this.config = this.registry.get("g_config");
     this.network.setEvents(this.events);
-    this.factory = new SpriteFactory(this, this.config);
+    this.spriteFactory = new SpriteFactory(this, this.config);
     this.spriteObj = new Map<Phaser.GameObjects.Sprite, number>();
   }
 
@@ -62,9 +62,6 @@ export class GameScene extends Scene
     if (this.sim.isActive())
     {
       this.sim.reconcile();
-      const currentInput = this.sim.getInputCurrent();
-      if (currentInput)
-        this.sim.applyInput(currentInput);
       this.sim.update();
       this.reconcileSprites();
     }
@@ -91,7 +88,7 @@ export class GameScene extends Scene
       this.updateSprite(obj);
     })
     const objectMap = this.sim.getObjectMap();
-    this.factory.getSpriteMap().forEach((sprite: Phaser.GameObjects.Sprite, key: number) => {
+    this.spriteFactory.getSpriteMap().forEach((sprite: Phaser.GameObjects.Sprite, key: number) => {
       if (!objectMap.has(key))
         this.removeSprite(sprite);
     })
@@ -110,7 +107,7 @@ export class GameScene extends Scene
   private expectUpdates()
   {
     this.network.sock.once("gameReady", (tick: number) => {
-      this.sim.setTick(tick);
+      this.sim.setTick(tick + 1);
       this.sim.start();
       this.network.sock.on("snapShot", (tick: number, snapshot: Snapshot) => this.sim.setLastSnap(tick, snapshot));
       this.network.sock.on("gamePause", (tick: number, isPaused: boolean) => {
@@ -139,15 +136,14 @@ export class GameScene extends Scene
 
   private executeInput(input: PlayerInput)
   {
-    const tick = this.sim.getTick();
+    const tick = this.sim.getTick() + 1;
     this.sim.saveInput(tick, input);
-    this.sim.applyInput(input);
     this.network.sock.emit("input", tick, input);
   }
 
   private addSprite(obj: GameObject): Phaser.GameObjects.Sprite
   {
-    const sprite = this.factory.insert(obj.id, obj.type, obj.label);
+    const sprite = this.spriteFactory.insert(obj.id, obj.type, obj.label);
     this.spriteObj.set(sprite, obj.id);
     obj.sprite = sprite;
     return sprite;
@@ -158,6 +154,6 @@ export class GameScene extends Scene
     this.spriteObj.delete(sprite);
     const objId = this.spriteObj.get(sprite);
     if (objId !== undefined)
-      this.factory.remove(objId);
+      this.spriteFactory.remove(objId);
   }
 }

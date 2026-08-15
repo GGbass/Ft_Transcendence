@@ -1,7 +1,6 @@
-import { Body } from "matter-js";
+import { Body, Engine } from "matter-js";
 import { IPlayerStats } from "../../game_user/player/PlayerClient";
 import * as Colliders from "../utility/Collision";
-import { Engine } from "matter-js";
 
 export class MoverSimple
 {

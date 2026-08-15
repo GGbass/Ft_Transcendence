@@ -1,9 +1,8 @@
 import { GameNetwork } from "../network/Network";
 import { ManagerEvents, PlayerInput, ServerSocket } from "../../game_common/network/Interfaces";
 import EventEmitter from "eventemitter3";
-import { GameConstructData } from "../network/MatchManager";
+import { GameConstructData, GameMap } from "@/game_common/utility/SharedConfig";
 import { ServerSimulation } from "./ServerSimulation";
-import { GameMap } from "@/game_common/utility/SharedConfig";
 
 interface MatchStatus
 {
@@ -42,8 +41,8 @@ export class Match {
   update(){
     if (!this.state.isConstructed || !this.game.isActive())
       return ;
-    this.game.update();
-    if (this.game.getTick() % 1 === 0)
+    let isUpdated = this.game.update();
+    if (isUpdated && (this.game.getTick() % 1 === 0))
     {
       const snapshot = this.game.exportState();
       this.network.ioSock.to(this.id).emit("snapShot", this.game.getTick(), snapshot, performance.now() - this.game.debugTimer);

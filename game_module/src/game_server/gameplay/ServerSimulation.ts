@@ -44,12 +44,12 @@ export class ServerSimulation extends Simulation
     this.events = events;
     this.id = id;
     this.players = new Set<Player>();
-    this.queue = new Queue<TickEvents>(config.server.lookahead ?? DF_LOOKAHEAD);
+    this.queue = new Queue<TickEvents>(2 * config.server.lookahead);
   }
 
   override onConstructed(): void {
     this.events.emit("worldConstructed", this.id);
-    console.log("fixed delta", this.matter.timer.fixedDelta);
+    this.queue.pop();
   }
 
   addPlayer(label: string): number
@@ -75,17 +75,21 @@ export class ServerSimulation extends Simulation
     this.queue.push(tick, event);
   }
 
-  update()
+  update(): boolean
   {
+    let isUpdated = false;
     this.matter.timer.updateDeltaTime();
     while (this.matter.timer.checkTick())
     {
       const events = this.queue.pop();
       events.forEach((event: TickEvents) => {
         this.executeEvent(event);
+        // console.log("executing event", this.matter.tick, event);
       });
       this.step();
+      isUpdated = true;
     }
+    return isUpdated;
   }
 
   countReadyPlayers()

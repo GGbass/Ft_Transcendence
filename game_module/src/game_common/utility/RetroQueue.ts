@@ -56,6 +56,11 @@ export class RetroQueue<T>
     return this.keyArray.length;
   }
 
+  debugArray()
+  {
+    return [this.keyArray[0], this.data];
+  }
+
   private clearLast()
   {
     if (this.keyArray.length === 0)

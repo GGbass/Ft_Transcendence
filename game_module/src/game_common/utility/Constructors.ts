@@ -1,6 +1,5 @@
-import { IPlayerStats } from "../../game_user/player/PlayerClient";
 import { Bodies, Body } from "matter-js";
-import { GameObjectType } from "../gameplay/GameObject";
+import { GameObjectType } from "../gameobjects/GameObject";
 
 export interface ObjectConstructData
 {
@@ -36,25 +35,6 @@ export namespace Constructors
     const feet = Bodies.rectangle(0, hitbox.height / 2 + hitbox.feetHeight / 2 + 2, hitbox.width - 2, hitbox.feetHeight, {...hitbox.options, isSensor: true, label: 'feet', render:{fillStyle: "#E53935",strokeStyle: "#1cb748"}, collisionFilter: collisionOpts});
     const compound = Body.create({ parts: [body, feet], ...hitbox.options, collisionFilter: collisionOpts });
     return compound;
-  }
-
-  export function getPlaceholderStats (): IPlayerStats
-  {
-    let stats: IPlayerStats = {
-      speedBase: 5,
-      canMove: true,
-      canFly: true,
-      airDamping: 0.7,
-      InputVelocity: 0,
-      speedCurrent: 7,
-      hp: 10,
-      jumpForce: 20,
-      isOnGround: false,
-      groundContacts: 0,
-      facing: 1,
-      isReady: false
-    }
-    return stats;
   }
 
   export function getWolrdObjects(worldConfig: any): ObjectConstructData[]

@@ -1,11 +1,10 @@
 import { GameConstructData, GameMap } from "../utility/SharedConfig";
 import { constructWorld, MatterData } from "@/game_server/utils/WorldConstructor";
 import { PlayerInput } from "../network/Interfaces";
-import { Body, Composite, Engine} from "matter-js";
-import { GameObject, GameObjectType } from "./GameObject";
+import { Body, Engine} from "matter-js";
+import { GameObject, GameObjectType, IObjectState } from "../gameobjects/GameObject";
 import { GameObjectFactory } from "./Factory";
-import { IEntityStats } from "@/game_user/player/PlayerClient";
-import { Player } from "./Player";
+import { Player } from "../gameobjects/Player";
 
 export interface SnapObject
 {
@@ -17,7 +16,7 @@ export interface SnapObject
   velX?: number,
   velY?: number,
   angle?: number,
-  stats?: IEntityStats;
+  state?: IObjectState;
 }
 
 export type Snapshot = SnapObject[];
@@ -61,7 +60,7 @@ export class Simulation
       return ;
     //some game logic here
     Body.setPosition(player.body, {x: 300, y: 400});
-    player.stats.isReady = true;
+    player.state.isReady = true;
   }
 
   despawnPlayer(id: number)
@@ -70,7 +69,7 @@ export class Simulation
     if (!player)
       return ;
     this.factory.remove(player);
-    player.stats.isReady = false;
+    player.state.isReady = false;
   }
 
   applyInput(input: PlayerInput){
@@ -122,7 +121,7 @@ export class Simulation
         velX: body?.velocity.x,
         velY: body?.velocity.y,
         angle: body?.angle,
-        stats: obj.stats
+        state: obj.state
       } as SnapObject)
     })
   }
@@ -143,7 +142,7 @@ export class Simulation
     const player = this.matter.dynamics.get(6) as Player;
     // if (!player.stats.isOnGround)
     // console.log("state at tick, pos, vel:", this.matter.tick, player.body.position, player.body.velocity);
-    console.log("player", player.stats, player.body.position, player.body.velocity);
+    console.log("player", player.state, player.body.position, player.body.velocity);
   }
 
   debugJump()
@@ -153,6 +152,12 @@ export class Simulation
     {
       this.debugPlayerState();
     }
+  }
+
+  debugAnimator(id: number)
+  {
+    const player = this.matter.dynamics.get(id) as Player;
+    console.log("anim", player.animator.debugGetState());
   }
 }
 

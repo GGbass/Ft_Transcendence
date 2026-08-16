@@ -1,7 +1,7 @@
 import { Simulation, SnapObject, Snapshot } from "@/game_common/gameplay/Simulation";
 import { PlayerInput } from "@/game_common/network/Interfaces";
-import { GameObject } from "@/game_common/gameplay/GameObject";
-import { DF_FPS, GameConstructData, GameMap } from "../../game_common/utility/SharedConfig";
+import { GameObject } from "@/game_common/gameobjects/GameObject";
+import { GameConstructData, GameMap } from "../../game_common/utility/SharedConfig";
 import { Body} from "matter-js";
 import { RetroQueue } from "@/game_common/utility/RetroQueue";
 
@@ -84,13 +84,12 @@ export class PlayerSimulation extends Simulation
     if (!this.matter.isActive || this.snaps.isApplied)
       return ;
     let currentTick = this.matter.tick;
-    this.importSnapshot(this.snaps.snapTick, this.snaps.snap);    this.debugPlayerState();
+    this.importSnapshot(this.snaps.snapTick, this.snaps.snap);
     for (let tick = this.snaps.snapTick + 1; tick < currentTick; tick++)
     {
       const input = this.input.get(tick);
       if (input !== undefined)
         this.applyInput(input);
-      this.debugPlayerState();
       this.step();
     }
     this.snaps.isApplied = true;
@@ -126,8 +125,7 @@ export class PlayerSimulation extends Simulation
       Body.setVelocity(obj.body, {x: snap.velX!, y: snap.velY!});
       Body.setAngle(obj.body, snap.angle!);
     }
-    if (obj.stats)
-      Object.assign(obj.stats, snap.stats);
+    Object.assign(obj.state, snap.state);
   }
 
   private updateDelta(targetTick: number)

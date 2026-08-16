@@ -3,8 +3,9 @@ import { EventBus } from '../../game_common/main/EventBus';
 import { GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
 import { PlayerNetwork } from '../player/PlayerNetwork';
 import { MatchData } from '@/game_common/network/Interfaces';
-import { PlayerConfig } from '@/game_common/gameplay/Player';
+import { PlayerConfig } from '@/game_common/gameobjects/Player';
 import { ObjectConstructData } from '@/game_common/utility/Constructors';
+import { IPlayerParams } from '@/game_common/gameobjects/Player';
 
 export class MainMenu extends Scene
 {
@@ -26,7 +27,7 @@ export class MainMenu extends Scene
 
     create ()
     {
-      //some menu thing here, needs to see a list of possible games to join
+      //some menu thing here, needs to show a list of possible games to join
       //once chosen loads GameScene with its config
       this.background = this.add.image(512, 384, 'background');
       this.title = this.add.text(512, 460, 'Main Menu', {
@@ -82,8 +83,8 @@ export class MainMenu extends Scene
     this.config.characters.forEach((player: PlayerConfig) => {
       const playerConfig = this.cache.json.get(player.data.label);
       player.hitbox = playerConfig.gameplay.hitbox;
-      player.stats = playerConfig.gameplay.stats;
       player.frames = playerConfig.frames;
+      player.params = playerConfig.gameplay.params as IPlayerParams;
     });
     this.config.gameObjects.forEach((obj: ObjectConstructData) => {
       obj = this.cache.json.get(obj.data.label);

@@ -1,27 +1,7 @@
 import * as Phaser from 'phaser';
 import { PlayerController } from "./PlayerController";
 import { CameraController } from './CameraFollower';
-import { Player } from '@/game_common/gameplay/Player';
-
-export interface IEntityStats
-{
-  speedBase: number,
-  hp: number,
-  canMove: boolean,
-  facing: number
-}
-
-export interface IPlayerStats extends IEntityStats
-{
-  speedCurrent: number,
-  isOnGround: boolean,
-  groundContacts: number,
-  jumpForce: number,
-  canFly: boolean,
-  airDamping: number,
-  InputVelocity: number,
-  isReady: boolean
-}
+import { Player } from '@/game_common/gameobjects/Player';
 
 export class PlayerClient
 {

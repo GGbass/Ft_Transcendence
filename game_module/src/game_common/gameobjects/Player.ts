@@ -1,12 +1,12 @@
 import { Body } from "matter-js";
-import { IPlayerStats } from "../../game_user/player/PlayerClient";
 import { Constructors, Hitbox } from "../utility/Constructors";
-import { MoverSimple } from "./Mover";
+import { MoverPlayer } from "../gameplay/MoverSimple";
 import { MatterData } from "../../game_server/utils/WorldConstructor";
 import { PlayerInput } from "../network/Interfaces";
-import { GameObject, GameObjectType } from "./GameObject";
+import { GameObject, GameObjectType, IObjectState } from "../gameobjects/GameObject";
 import { IFile } from "../utility/SharedConfig";
-import { IAnimationModes, IFrameData } from "@/game_user/player/Animator";
+import { IAnimationModes, IFrameData } from "../animation/Animator";
+import { AnimatorPlayer } from "../animation/AnimatorPlayer";
 
 export interface PlayerConfig
 {
@@ -17,26 +17,49 @@ export interface PlayerConfig
   frames: IFrameData[],
   animModes: IAnimationModes,
   hitbox: Hitbox,
-  stats?: IPlayerStats
+  params: IPlayerParams
+}
+
+export interface IPlayerParams
+{
+  speedBase: number,
+  jumpForce: number,
+  maxHP: number,
+  airDamping: number
+}
+
+export interface IPlayerState extends IObjectState
+{
+  groundContacts: number,
+  InputVelocity: number,
+  isOnGround: boolean,
+  isMoving: boolean,
+  isReady: boolean
 }
 
 export class Player extends GameObject
 {
   //events: EventEmitter;
-  stats: IPlayerStats;
+  state: IPlayerState;
+  params: IPlayerParams;
   body: Body;
   matter: MatterData;
-  controller: MoverSimple; //playermover class
+  controller: MoverPlayer;
+  animator: AnimatorPlayer;
+  animModes: IAnimationModes;
 
   constructor(id:number, matter: MatterData, config: PlayerConfig)
   {
     super(id, GameObjectType.player, config.label);
-    this.stats = config.stats ?? Constructors.getPlaceholderStats();
+    this.params = config.params;
+    this.state = {groundContacts: 0, InputVelocity: 0, isOnGround: false, isMoving: true, isReady: false, facing: true, hp: this.params.maxHP}
     this.matter = matter;
     //this.events = new EventEmitter;
     this.body = Constructors.constructBodyWithFeet(config.hitbox);
     this.body.plugin.gameObject = this;
-    this.controller = new MoverSimple(this.body, this.stats, this.matter.engine);
+    this.animModes = config.animModes;
+    this.controller = new MoverPlayer(this, this.matter.engine);
+    this.animator = new AnimatorPlayer(this, this.body, this.state);
   }
 
   applyInput(input: PlayerInput)
@@ -49,14 +72,10 @@ export class Player extends GameObject
       this.controller.actionPlayer(input.action);
   }
 
-  setListen()
-  {
-
-  }
-
   update()
   {
     this.controller.update();
+    this.animator.update();
   }
 
   destroy()

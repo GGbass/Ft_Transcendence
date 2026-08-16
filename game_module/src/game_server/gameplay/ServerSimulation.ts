@@ -2,11 +2,10 @@ import { Simulation } from "../../game_common/gameplay/Simulation";
 import { Queue } from "../../game_common/utility/Queue";
 import EventEmitter from "eventemitter3";
 import { ManagerEvents, PlayerInput } from "@/game_common/network/Interfaces";
-import { DF_LOOKAHEAD, GameConstructData, GameMap } from "../../game_common/utility/SharedConfig";
-import { Engine } from "matter-js";
-import { GameObject, GameObjectType } from "@/game_common/gameplay/GameObject";
-import { Player } from "@/game_common/gameplay/Player";
+import { GameConstructData, GameMap } from "../../game_common/utility/SharedConfig";
+import { GameObjectType } from "@/game_common/gameobjects/GameObject";
 import path from 'path';
+import { Player } from "@/game_common/gameobjects/Player";
 
 
 export const PUBLIC_FOLDER = path.resolve("./public");
@@ -84,7 +83,6 @@ export class ServerSimulation extends Simulation
       const events = this.queue.pop();
       events.forEach((event: TickEvents) => {
         this.executeEvent(event);
-        // console.log("executing event", this.matter.tick, event);
       });
       this.step();
       isUpdated = true;
@@ -96,7 +94,7 @@ export class ServerSimulation extends Simulation
   {
     let result = 0;
     this.players.forEach((player: Player) => {
-      if (player.stats.isReady)
+      if (player.state.isReady)
         result++;
     });
     return result;

@@ -1,4 +1,4 @@
-import type { PlayerConfig } from "../gameplay/Player";
+import type { PlayerConfig } from "../gameobjects/Player";
 import type { ObjectConstructData } from "./Constructors";
 
 export const DF_PORT: number = 3000;

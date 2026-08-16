@@ -1,8 +1,8 @@
 import { MatterData } from "@/game_server/utils/WorldConstructor";
 import { ObjectConstructData } from "../utility/Constructors";
-import { GameObject, GameObjectType } from "./GameObject";
+import { GameObject, GameObjectType } from "../gameobjects/GameObject";
 import { GameConstructData } from "../utility/SharedConfig";
-import { Player, PlayerConfig } from "./Player";
+import { Player, PlayerConfig } from "../gameobjects/Player";
 import { Composite } from "matter-js";
 
 export class GameObjectFactory

@@ -34,7 +34,7 @@ export class Match {
   {
     this.state.isStarted = true;
     this.game.start();
-    console.log("match started");
+    console.log("match started", this.id);
     this.network.ioSock.to(this.id).emit("gameReady", this.game.getTick() + this.config.server.lookahead - 1);
   }
 
@@ -42,7 +42,7 @@ export class Match {
     if (!this.state.isConstructed || !this.game.isActive())
       return ;
     let isUpdated = this.game.update();
-    if (isUpdated && (this.game.getTick() % 1 === 0))
+    if (isUpdated && (this.game.getTick() % 2 === 0))
     {
       const snapshot = this.game.exportState();
       this.network.ioSock.to(this.id).emit("snapShot", this.game.getTick(), snapshot, performance.now() - this.game.debugTimer);
@@ -76,11 +76,11 @@ export class Match {
   private addPlayerListen(socket: ServerSocket, localId: number)
   {
     socket.once("playerReady", () => {
-      console.log("player ready recieved"); //debug
       this.game.spawnPlayer(localId);
       socket.on("input", (tick: number, data: PlayerInput) => {
         data.id = localId;
-        console.log("input received on tick", this.game.getTick(), tick, data);
+        console.log("input received on tick", this.game.getTick()); //debug
+        this.game.debugAnimator(localId); //debug
         this.game.addEvent(tick, {type:"input", input: data});
       });
       socket.on("disconnect", () => {

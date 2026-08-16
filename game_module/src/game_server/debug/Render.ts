@@ -36,7 +36,6 @@ export class DebugRender
     this.sim = new PlayerSimulation(this.config.maps[0], this.config);
     const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
     await sleep(1000);
-    console.log("matter", this.sim.debugMatter());
     this.sock = io("http://localhost:3000");
 
     this.render = Render.create({
@@ -90,7 +89,6 @@ export class DebugRender
       value.frames = result.frames;
       value.hitbox = result.gameplay?.hitbox;
     }));
-    console.log("config", this.config);
   }
 
   destroy()

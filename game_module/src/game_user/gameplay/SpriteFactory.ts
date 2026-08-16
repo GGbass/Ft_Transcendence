@@ -1,9 +1,8 @@
-import { GameObject, GameObjectType, GameObjectTypesArray } from "@/game_common/gameplay/GameObject";
-import { PlayerConfig } from "@/game_common/gameplay/Player";
+import { GameObjectType, GameObjectTypesArray } from "@/game_common/gameobjects/GameObject";
+import { PlayerConfig } from "@/game_common/gameobjects/Player";
 import { ObjectConstructData } from "@/game_common/utility/Constructors";
-import { GameConstructData } from "@/game_server/network/MatchManager";
-import { useInsertionEffect } from "react";
-import { IAnimationModes } from "../player/Animator";
+import { GameConstructData } from "@/game_common/utility/SharedConfig";
+import { IAnimationData, IFrameData, IAnimationModes } from "@/game_common/animation/Animator";
 
 type Sprite = Phaser.GameObjects.Sprite;
 
@@ -34,7 +33,7 @@ export class SpriteFactory
     {
       const playerData = this.config.characters.find((player: PlayerConfig) => player.label === label) as PlayerConfig;
       const sprite = this.scene.add.sprite(-100, -100, playerData.image.label);
-      sprite.anims.play(playerData.animModes.idle);
+      sprite.anims.play(playerData.animModes.idle.label);
       return sprite;
     }
     const objData = this.constructors.get(type)?.get(label);
@@ -65,28 +64,29 @@ export class SpriteFactory
   private createFrames()
   {
     this.config.characters.forEach((player: PlayerConfig) => {
-      player.animModes = {idle:''};
+      player.animModes = {idle:{label: '', numFrames: 0, duration: 0, ticksPerFrame: 1, inverseTPF: 1}};
       for (const frame of player.frames)
       {
-        this.cutFrames(player.atlas.label, frame);
-        player.animModes[frame.type as keyof IAnimationModes] = frame.label;
+        var animData = this.cutFrames(player.atlas.label, frame);
+        player.animModes[frame.type as keyof IAnimationModes] = animData;
       }
     })
     this.config.gameObjects.forEach((objData: ObjectConstructData) => {
       if (objData.atlas && objData.frames)
       {
-        for (const frame of objData.frames)
+        objData.animModes = {idle:{label: '', numFrames: 0, duration: 0, ticksPerFrame: 1, inverseTPF: 1}};
+        for (const frame of objData.frames as IFrameData[])
         {
-          this.cutFrames(objData.atlas.label, frame);
-          objData.animModes[frame.type as keyof IAnimationModes] = frame.label;
+          var animData = this.cutFrames(objData.atlas.label, frame);
+          objData.animModes[frame.type as keyof IAnimationModes] = animData;
         }
       }
     })
   }
 
-  private cutFrames(label: string, frame: any)
+  private cutFrames(label: string, frame: IFrameData): IAnimationData
   {
-    this.scene.anims.create({
+      this.scene.anims.create({
       key: frame.label,
       frames: this.scene.anims.generateFrameNames(label,{
           prefix: frame.prefix,
@@ -94,9 +94,17 @@ export class SpriteFactory
           start: 0,
           end: frame.numberFrames - 1
         }),
-      frameRate: (frame.frameRate ?? 10),
-      repeat: (frame.repeat ?? -1)
+      frameRate: 1,
+      repeat: -1
     });
+    const animData: IAnimationData = {
+      label: frame.label,
+      numFrames: frame.numberFrames,
+      duration: frame.duration,
+      ticksPerFrame: frame.duration / frame.numberFrames,
+      inverseTPF: frame.numberFrames / frame.duration
+    }
+    return animData;
   }
 
 }

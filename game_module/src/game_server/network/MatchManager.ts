@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import { Match } from '../gameplay/Match';
-import { PlayerConfig } from '../../game_common/gameplay/Player';
+import { IPlayerParams, PlayerConfig } from '@/game_common/gameobjects/Player';
 import { existsSync, readFileSync } from 'fs';
 import { GameNetwork } from './Network';
 import EventEmitter from 'eventemitter3';
@@ -8,6 +8,7 @@ import { ManagerEvents, MatchData, ServerSocket } from '../../game_common/networ
 import { Hitbox} from '@/game_common/utility/Constructors';
 import { DF_PORT, GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
 import { PUBLIC_FOLDER } from '../gameplay/ServerSimulation';
+import { IAnimationData, IFrameData } from '@/game_common/animation/Animator';
 
 export class MatchManager{
   private network: GameNetwork;
@@ -96,7 +97,7 @@ export class MatchManager{
       return {
         id: match.id,
         plCur: match.playersMap.size,
-        plMax: match.game.mapConfig.playerMax ?? 10,
+        plMax: match.game.mapConfig.worldConfig.playerMax ?? 10,
         isReady: match.state.isConstructed
       }
     }
@@ -123,11 +124,28 @@ export class MatchManager{
       if (!existsSync(PUBLIC_FOLDER + char.data.fileName))
         return ;
       confString = readFileSync(PUBLIC_FOLDER + char.data.fileName, "utf-8");
-      const charConf = JSON.parse(confString);
-      char.frames = charConf.frames;
-      char.hitbox = charConf.gameplay.hitbox as Hitbox;
+      this.parseCharacter(char, confString);
     })
     this.config.server = this.config.server;
     this.config.server.frameTime = 1000 / (this.config.server.fps ?? 60);
+  }
+
+  private parseCharacter(config: PlayerConfig, confString: string)
+  {
+      const charConf = JSON.parse(confString);
+      config.frames = charConf.frames;
+      config.hitbox = charConf.gameplay.hitbox as Hitbox;
+      config.params = charConf.gameplay.params as IPlayerParams;
+      config.animModes = {idle:{label: '', numFrames: 0, duration: 0, ticksPerFrame: 1, inverseTPF: 1}};
+      config.frames.forEach((frame: IFrameData) => {
+        const animData: IAnimationData = {
+          label: frame.label,
+          numFrames: frame.numberFrames,
+          duration: frame.duration,
+          ticksPerFrame: frame.duration / frame.numberFrames,
+          inverseTPF: frame.numberFrames / frame.duration
+        }
+        config.animModes[frame.type] = animData;
+      })
   }
 }

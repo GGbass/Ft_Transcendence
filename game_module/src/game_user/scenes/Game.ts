@@ -5,9 +5,10 @@ import { PlayerInput } from '../../game_common/network/Interfaces';
 import { PlayerSimulation } from '../gameplay/PlayerSimulation';
 import { GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
 import { Snapshot } from '@/game_common/gameplay/Simulation';
-import { Player } from '@/game_common/gameplay/Player';
-import { GameObject } from '@/game_common/gameplay/GameObject';
+import { Player } from '@/game_common/gameobjects/Player';
+import { GameObject } from '@/game_common/gameobjects/GameObject';
 import { SpriteFactory } from '../gameplay/SpriteFactory';
+import { IAnimationModes } from '@/game_common/animation/Animator';
 
 
 
@@ -96,11 +97,21 @@ export class GameScene extends Scene
 
   updateSprite(obj: GameObject)
   {
+    console.log("upd sprite", this.sim.getTick(), obj);
     const sprite = obj.sprite as Phaser.GameObjects.Sprite;
     if (!sprite)
       return ;
     if (obj.body)
       sprite.setPosition(obj.body.position.x, obj.body.position.y);
+    if ((sprite.scaleX === 1) !== obj.state.facing)
+      sprite.setScale(obj.state.facing ? 1 : -1 , sprite.scaleY);
+    if (obj.animator)
+    {
+      const state: {label: string, frame: number} = obj.animator.getState();
+      console.log("got state", state);
+      const frame = this.anims.get(state.label).getFrameAt(state.frame);
+      sprite.setFrame(frame.frame);
+    }
     //animations here too
   }
 
@@ -151,9 +162,9 @@ export class GameScene extends Scene
 
   private removeSprite(sprite: Phaser.GameObjects.Sprite)
   {
-    this.spriteObj.delete(sprite);
     const objId = this.spriteObj.get(sprite);
     if (objId !== undefined)
       this.spriteFactory.remove(objId);
+    this.spriteObj.delete(sprite);
   }
 }

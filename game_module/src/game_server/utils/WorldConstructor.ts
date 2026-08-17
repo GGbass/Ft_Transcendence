@@ -1,4 +1,4 @@
-import { CollisionTypes, Constructors, ObjectConstructData} from "../../game_common/utility/Constructors";
+import { CollisionMasks, CollisionTypes, Constructors, ObjectConstructData} from "../../game_common/utility/Constructors";
 import { Engine, World, Bodies, Body, Composite } from "matter-js";
 import { Timer } from "@/game_common/gameplay/Timer";
 import { DF_FPS, DF_LOOKAHEAD, GameConstructData } from "../../game_common/utility/SharedConfig";
@@ -69,7 +69,7 @@ export function addStaticObject(config: ObjectConstructData, id: number)
   {
     gameobject.body = body;
     body.plugin.gameObject = gameobject;
-    body.collisionFilter = {category: CollisionTypes.solid, mask: CollisionTypes.player};
+    body.collisionFilter = {category: CollisionTypes.solid, mask: CollisionMasks.solid};
     body.label = 'ground';
   }
   return gameobject;

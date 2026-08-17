@@ -18,7 +18,7 @@ export const enum GameObjectType
 export interface IObjectState
 {
   hp: number,
-  facing: boolean
+  facing: number
 }
 
 export const GameObjectTypesArray: Array<number> = [
@@ -44,7 +44,7 @@ export class GameObject
     this.type = type;
     this.label = label;
     this.lastTick = 0;
-    this.state = {hp: 100, facing: true};
+    this.state = {hp: 100, facing: 1};
   }
 
 }

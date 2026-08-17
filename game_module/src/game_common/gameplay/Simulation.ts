@@ -5,6 +5,7 @@ import { Body, Engine} from "matter-js";
 import { GameObject, GameObjectType, IObjectState } from "../gameobjects/GameObject";
 import { GameObjectFactory } from "./Factory";
 import { Player } from "../gameobjects/Player";
+import { IAnimationModes } from "../animation/Animator";
 
 export interface SnapObject
 {
@@ -16,7 +17,8 @@ export interface SnapObject
   velX?: number,
   velY?: number,
   angle?: number,
-  state?: IObjectState;
+  state?: IObjectState,
+  anim?: {type: keyof IAnimationModes, now: number}
 }
 
 export type Snapshot = SnapObject[];
@@ -112,6 +114,7 @@ export class Simulation
     {
       const obj = pair[1];
       const body: Body | undefined = obj.body;
+      const anim: {type: keyof IAnimationModes, now: number} | undefined = obj.animator ? obj.animator.getSnap() : undefined;
       return ({
         id: obj.id,
         type: obj.type,
@@ -121,7 +124,8 @@ export class Simulation
         velX: body?.velocity.x,
         velY: body?.velocity.y,
         angle: body?.angle,
-        state: obj.state
+        state: obj.state,
+        anim: anim
       } as SnapObject)
     })
   }

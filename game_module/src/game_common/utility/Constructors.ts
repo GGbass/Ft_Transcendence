@@ -23,14 +23,22 @@ export interface Hitbox
 export enum CollisionTypes
 {
   player = 0x0001,
-  solid = 0x0002
+  solid = 0x0002,
+  attack = 0x0004
+}
+
+export enum CollisionMasks
+{
+  player = CollisionTypes.solid | CollisionTypes.attack,
+  solid = CollisionTypes.player,
+  attack = CollisionTypes.player
 }
 
 export namespace Constructors
 {
   export function constructBodyWithFeet(hitbox: Hitbox): Body
   {
-    const collisionOpts = hitbox.options?.collisionFilter ?? {category: CollisionTypes.player, mask: CollisionTypes.solid};
+    const collisionOpts = hitbox.options?.collisionFilter ?? {category: CollisionTypes.player, mask: CollisionMasks.player};
     const body = Bodies.rectangle(0, 0, hitbox.width, hitbox.height, {...hitbox.options, render:{fillStyle: "#c2bd30",strokeStyle: "#211cb7"}, collisionFilter: collisionOpts, label: 'torso'});
     const feet = Bodies.rectangle(0, hitbox.height / 2 + hitbox.feetHeight / 2 + 2, hitbox.width - 2, hitbox.feetHeight, {...hitbox.options, isSensor: true, label: 'feet', render:{fillStyle: "#E53935",strokeStyle: "#1cb748"}, collisionFilter: collisionOpts});
     const compound = Body.create({ parts: [body, feet], ...hitbox.options, collisionFilter: collisionOpts });

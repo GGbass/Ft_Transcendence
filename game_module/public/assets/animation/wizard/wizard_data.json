@@ -7,7 +7,7 @@
             "type": "attack1",
             "prefix": "wizard_attack1_",
             "numberFrames": 8,
-            "duration": 48
+            "duration": 24
           },
           {
             "label": "wizard_fall",
@@ -21,7 +21,7 @@
             "type": "hit",
             "prefix": "wizard_hit_",
             "numberFrames": 4,
-            "duration": 60
+            "duration": 30
           },
           {
             "label": "wizard_idle",
@@ -65,7 +65,9 @@
         "speedBase": 6,
         "maxHP": 100,
         "jumpForce": 20,
-        "airDamping": 0.7
+        "airDamping": 0.7,
+        "meleeDamage": 20,
+        "poise": 0.5
       }
     },
   "camera":

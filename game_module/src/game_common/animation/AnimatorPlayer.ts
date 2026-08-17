@@ -1,5 +1,5 @@
 import { Body } from "matter-js";
-import { IPlayerState, Player } from "../gameobjects/Player";
+import { EPlayerActionTypes, IPlayerState, Player } from "../gameobjects/Player";
 import { Animator } from "./Animator";
 import { IsZero } from "../utility/Maths";
 
@@ -18,7 +18,7 @@ export class AnimatorPlayer extends Animator
 
   override update()
   {
-    if (!this.playerState.isMoving)
+    if (this.playerState.action !== EPlayerActionTypes.move)
     {
       this.step();
       return ;

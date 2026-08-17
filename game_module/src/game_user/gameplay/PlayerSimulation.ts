@@ -4,6 +4,7 @@ import { GameObject } from "@/game_common/gameobjects/GameObject";
 import { GameConstructData, GameMap } from "../../game_common/utility/SharedConfig";
 import { Body} from "matter-js";
 import { RetroQueue } from "@/game_common/utility/RetroQueue";
+import { Animator } from "@/game_common/animation/Animator";
 
 interface SnapState
 {
@@ -31,7 +32,7 @@ export class PlayerSimulation extends Simulation
     this.events = events;
     const size = config.server.lookback;
     this.input = new RetroQueue<PlayerInput>(size);
-    this.snaps = {isApplied: false, lookahead: this.config.server.lookahead / 2, snapTick: 0, snap: [], tickTimes: new RetroQueue<number>(size), lastCorrected: 0, speedFactor: 1};
+    this.snaps = {isApplied: true, lookahead: this.config.server.lookahead / 2, snapTick: 0, snap: [], tickTimes: new RetroQueue<number>(size), lastCorrected: 0, speedFactor: 1};
   }
 
   override onConstructed(): void {
@@ -126,6 +127,8 @@ export class PlayerSimulation extends Simulation
       Body.setAngle(obj.body, snap.angle!);
     }
     Object.assign(obj.state, snap.state);
+    if (snap.anim)
+      (obj.animator as Animator).setAnim(snap.anim.type, snap.anim.now);
   }
 
   private updateDelta(targetTick: number)
@@ -151,6 +154,7 @@ export class PlayerSimulation extends Simulation
   setTick(tick: number)
   {
     this.matter.tick = tick;
+    this.snaps.lastCorrected = tick;
   }
 
   debugMatter()

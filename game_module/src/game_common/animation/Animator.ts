@@ -52,7 +52,6 @@ export class Animator
   {
     this.obj = obj;
     this.modes = obj.animModes;
-    console.log("anim modes", this.modes);
     this.state = {type: 'idle', now: 0, duration: 0, frame: 0, nextFrameTick: 1, tpf: 1, inverseTPF: 1, isDirty: false};
     this.playAnim('idle');
   }
@@ -77,18 +76,33 @@ export class Animator
     return true;
   }
 
-  setAnim(type: keyof IAnimationModes, tick: number)
+  setAnim(type: keyof IAnimationModes, now: number)
   {
     if (this.state.type !== type)
       this.playAnim(type);
-    this.state.now = tick;
-    this.state.frame = Math.trunc(tick * this.state.inverseTPF);
+    this.state.now = now;
+    this.state.frame = Math.trunc(now * this.state.inverseTPF);
     this.state.nextFrameTick = (this.state.frame + 1) * this.state.tpf;
   }
 
   getState(): {label: string, frame: number}
   {
     return {label: this.modes[this.state.type]!.label, frame: this.state.frame};
+  }
+
+  getSnap(): {now: number, type: keyof IAnimationModes}
+  {
+    return {now: this.state.now, type: this.state.type};
+  }
+
+  isDirty(): boolean
+  {
+    return this.state.isDirty;
+  }
+
+  getType()
+  {
+    return this.state.type;
   }
 
   protected step()
@@ -116,5 +130,10 @@ export class Animator
   debugGetState(): IAnimationState
   {
     return this.state;
+  }
+
+  isLastTick(): boolean
+  {
+    return this.state.now === (this.state.duration - 1);
   }
 }

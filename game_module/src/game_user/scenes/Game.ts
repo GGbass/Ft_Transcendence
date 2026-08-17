@@ -97,27 +97,25 @@ export class GameScene extends Scene
 
   updateSprite(obj: GameObject)
   {
-    console.log("upd sprite", this.sim.getTick(), obj);
     const sprite = obj.sprite as Phaser.GameObjects.Sprite;
     if (!sprite)
       return ;
     if (obj.body)
       sprite.setPosition(obj.body.position.x, obj.body.position.y);
-    if ((sprite.scaleX === 1) !== obj.state.facing)
-      sprite.setScale(obj.state.facing ? 1 : -1 , sprite.scaleY);
+    if (sprite.scaleX !== obj.state.facing)
+      sprite.setScale(obj.state.facing, sprite.scaleY);
     if (obj.animator)
     {
       const state: {label: string, frame: number} = obj.animator.getState();
-      console.log("got state", state);
       const frame = this.anims.get(state.label).getFrameAt(state.frame);
       sprite.setFrame(frame.frame);
     }
-    //animations here too
   }
 
   private expectUpdates()
   {
     this.network.sock.once("gameReady", (tick: number) => {
+      console.log("game ready received", tick);
       this.sim.setTick(tick + 1);
       this.sim.start();
       this.network.sock.on("snapShot", (tick: number, snapshot: Snapshot) => this.sim.setLastSnap(tick, snapshot));

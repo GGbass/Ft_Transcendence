@@ -79,21 +79,23 @@ export class Match {
       this.game.spawnPlayer(localId);
       socket.on("input", (tick: number, data: PlayerInput) => {
         data.id = localId;
-        console.log("input received on tick", this.game.getTick()); //debug
-        this.game.debugAnimator(localId); //debug
+        console.log("input received on tick", this.game.getTick(), data); //debug
         this.game.addEvent(tick, {type:"input", input: data});
       });
       socket.on("disconnect", () => {
         this.removePlayer(socket.id);
       })
-      this.checkStartMatch();
+      this.checkStartMatch(socket);
     })
   }
 
-  private checkStartMatch()
+  private checkStartMatch(socket: ServerSocket)
   {
     if (this.state.isStarted)
+    {
+      socket.emit("gameReady", this.game.getTick());
       return ;
+    }
     //placeholder, should probably start on some command
     let numReady = this.game.countReadyPlayers();
     if (numReady >= this.game.mapConfig.worldConfig.minPlayers)

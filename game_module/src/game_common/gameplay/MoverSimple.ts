@@ -1,13 +1,16 @@
-import { Body, Engine } from "matter-js";
+import Matter, { Bodies, Body, Composite, Engine, Query } from "matter-js";
 import * as Colliders from "../utility/Collision";
-import { IPlayerParams, IPlayerState, Player } from "../gameobjects/Player";
+import { EPlayerActionTypes, IPlayerParams, IPlayerState, Player } from "../gameobjects/Player";
 import { IsZero } from "../utility/Maths";
+import { GameObject, GameObjectType } from "../gameobjects/GameObject";
+import { CollisionMasks, CollisionTypes } from "../utility/Constructors";
 
 export class MoverPlayer
 {
   state: IPlayerState;
   params: IPlayerParams;
   body: Body;
+  meleeSensor: Body;
   engine: Engine;
 
   constructor(player: Player, engine: Engine)
@@ -16,6 +19,8 @@ export class MoverPlayer
     this.state = player.state;
     this.params = player.params;
     this.engine = engine; //should be done separately in the collision manager
+    this.meleeSensor = Bodies.circle(-100, -100, 20, {isSensor: true, label: "attack", collisionFilter: {category: CollisionTypes.attack, mask: CollisionMasks.attack}}); //test
+    Composite.add(this.engine.world, this.meleeSensor);
     this.setListeners();
   }
 
@@ -35,19 +40,27 @@ export class MoverPlayer
 
   jumpPlayer()
   {
-    if (this.state.isOnGround)
+    if (this.state.isOnGround && this.state.action === EPlayerActionTypes.move)
       Body.setVelocity(this.body, {x: 0, y: -this.params.jumpForce});
   }
 
-  actionPlayer(type: number)
+  actionPlayer(type: EPlayerActionTypes)
   {
     console.log("Action: ", type);
+    switch (type)
+    {
+      case EPlayerActionTypes.melee:
+        this.meleeAttack(this.params.meleeDamage);
+    }
+    this.state.action = EPlayerActionTypes.dead;
   }
 
   update()
   {
+    if (this.state.action !== EPlayerActionTypes.move)
+      return ;
     const velocity = this.body.velocity;
-    if (this.state.InputVelocity === 0 && this.state.isOnGround)
+    if (this.state.isOnGround && this.state.InputVelocity === 0)
     {
       Body.setVelocity(this.body, {x: 0, y: velocity.y});
       return ;
@@ -57,7 +70,7 @@ export class MoverPlayer
       targetVelocity *= this.params.airDamping;
     Body.setVelocity(this.body, {x: targetVelocity, y: velocity.y});
     if (!IsZero(velocity.x))
-      this.state.facing = velocity.x > 0;
+      this.state.facing = velocity.x > 0 ? 1: -1;
   }
 
   private feetHit(body: Body)
@@ -75,11 +88,29 @@ export class MoverPlayer
     if (body.label === 'ground')
     {
       this.state.groundContacts--;
-      if (this.state.groundContacts <= 0)
+      if (this.state.groundContacts < 1)
       {
         this.state.isOnGround = false;
         this.state.groundContacts = 0;
       }
     }
+  }
+
+  private meleeAttack(damage: number)
+  {
+    const pos = this.body.position;
+    Body.setPosition(this.meleeSensor, {x: pos.x + this.state.facing * 45, y: pos.y});
+    const collisions = Query.collides(this.meleeSensor, this.engine.world.bodies);
+    collisions.forEach((collision: Matter.Collision) => {
+      const otherBody = collision.bodyA === this.meleeSensor ? collision.bodyB : collision.bodyA;
+      if (otherBody.parent === this.body)
+        return ;
+      const otherObject = otherBody.parent.plugin.gameObject as GameObject | undefined;
+      if (!otherObject)
+        return ;
+      if (otherObject.type === GameObjectType.player)
+        (otherObject as Player).beHit(damage, pos);
+    })
+    Body.setPosition(this.meleeSensor, {x: -100, y: -100});
   }
 }

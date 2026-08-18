@@ -63,7 +63,15 @@ export class GameScene extends Scene
     if (this.sim.isActive())
     {
       this.sim.reconcile();
-      this.sim.update();
+      if (this.sim.update())
+      {
+        const input = this.sim.getInput();
+        if (input)
+        {
+          this.network.sock.emit("input", this.sim.getTick(), input);
+          this.sim.addEvent(this.sim.getTick(), {type:"input", input: input});
+        }
+      }
       this.reconcileSprites();
     }
   }
@@ -116,14 +124,14 @@ export class GameScene extends Scene
   {
     this.network.sock.once("gameReady", (tick: number) => {
       console.log("game ready received", tick);
-      this.sim.setTick(tick + 1);
+      this.sim.setTick(tick);
       this.sim.start();
       this.network.sock.on("snapShot", (tick: number, snapshot: Snapshot) => this.sim.setLastSnap(tick, snapshot));
-      this.network.sock.on("gamePause", (tick: number, isPaused: boolean) => {
-        if (isPaused)
-          this.sim.pause();
-        else
-          this.sim.unpause()});
+      // this.network.sock.on("gamePause", (tick: number, isPaused: boolean) => {
+      //   if (isPaused)
+      //     this.sim.pause();
+      //   else
+      //     this.sim.unpause()});
     })
   }
 
@@ -138,16 +146,9 @@ export class GameScene extends Scene
 
   private addListeners()
   {
-    this.events.on("move", (dir: number) => this.executeInput({id: this.player.localId, x: dir}));
-    this.events.on("jump", () => this.executeInput({id: this.player.localId, jump: true}));
-    this.events.on("attack", (type: number) => this.executeInput({id: this.player.localId, action: type}));
-  }
-
-  private executeInput(input: PlayerInput)
-  {
-    const tick = this.sim.getTick() + 1;
-    this.sim.saveInput(tick, input);
-    this.network.sock.emit("input", tick, input);
+    this.events.on("move", (dir: number) => this.sim.addInput({id: this.player.localId, x: dir}));
+    this.events.on("jump", () => this.sim.addInput({id: this.player.localId, jump: true}));
+    this.events.on("attack", (type: number) => this.sim.addInput({id: this.player.localId, action: type}));
   }
 
   private addSprite(obj: GameObject): Phaser.GameObjects.Sprite

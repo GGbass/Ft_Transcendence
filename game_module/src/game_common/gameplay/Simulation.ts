@@ -6,6 +6,27 @@ import { GameObject, GameObjectType, IObjectState } from "../gameobjects/GameObj
 import { GameObjectFactory } from "./Factory";
 import { Player } from "../gameobjects/Player";
 import { IAnimationModes } from "../animation/Animator";
+import { EventQueue } from "../utility/EventQueue";
+
+type EventInput =
+{
+  type: "input",
+  input: PlayerInput
+};
+
+type EventSpawn =
+{
+  type: "spawn",
+  id: number
+}
+
+type EventDespawn =
+{
+  type: "despawn",
+  id: number
+}
+
+type TickEvents = EventInput | EventSpawn | EventDespawn;
 
 export interface SnapObject
 {
@@ -27,6 +48,7 @@ export class Simulation
 {
   protected matter: MatterData;
   protected factory: GameObjectFactory;
+  protected eventQueue: EventQueue<TickEvents>;
   protected isConstructed: boolean;
   readonly config: GameConstructData;
   readonly mapConfig: GameMap;
@@ -37,6 +59,7 @@ export class Simulation
     this.isConstructed = false;
     this.mapConfig = mapConfig;
     this.config = config;
+    this.eventQueue= new EventQueue<TickEvents>(config.server.lookback);
     constructWorld(mapConfig.worldConfig, config).then((value: MatterData) => {
       this.matter = value;
       this.factory = new GameObjectFactory(this.matter, config);
@@ -47,12 +70,38 @@ export class Simulation
 
   onConstructed(){};
 
+  update(): boolean
+  {
+    if (!this.isActive())
+      return false;
+    this.matter.timer.updateDeltaTime();
+    let isReady = this.matter.timer.checkTick();
+    let isUpdated = isReady;
+    while (isReady)
+    {
+      this.step();
+      isReady = this.matter.timer.checkTick();
+    }
+    return isUpdated;
+  }
+
   protected step()
   {
+    const events = this.eventQueue.get(this.matter.tick);
+    events?.forEach((event: TickEvents) => this.executeEvent(event));
     this.matter.dynamics.forEach((obj: GameObject) => {if (obj.update) obj.update();})
-    //console.log("on tick, position", this.matter.tick, this.matter.dynamics.get(6)!.body.position);
     Engine.update(this.matter.engine, this.matter.timer.fixedDelta);
     this.matter.tick++;
+  }
+
+  addEvent(tick: number, event: TickEvents)
+  {
+    this.eventQueue.add(tick, event);
+  }
+
+  cleanQueue(now: number)
+  {
+    this.eventQueue.clean(now);
   }
 
   spawnPlayer(id: number)
@@ -70,7 +119,7 @@ export class Simulation
     const player = this.matter.dynamics.get(id) as Player;
     if (!player)
       return ;
-    this.factory.remove(player);
+    Body.setPosition(player.body, {x: -100, y: -100});
     player.state.isReady = false;
   }
 
@@ -106,6 +155,22 @@ export class Simulation
   isActive(): boolean
   {
     return this.isConstructed && this.matter.isActive;
+  }
+
+  private executeEvent(event: TickEvents)
+  {
+    switch (event.type)
+    {
+      case "input":
+        this.applyInput(event.input);
+        break ;
+      case "spawn":
+        this.spawnPlayer(event.id);
+        break ;
+      case "despawn":
+        this.despawnPlayer(event.id);
+        break ;
+    }
   }
 
   exportState(): SnapObject[]

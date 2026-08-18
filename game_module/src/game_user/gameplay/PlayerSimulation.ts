@@ -22,7 +22,7 @@ const DF_CORRECTION_FACTOR = 0.1 / DF_CORRECTION_FRAMES;
 
 export class PlayerSimulation extends Simulation
 {
-  private input: RetroQueue<PlayerInput>;
+  private lastInput: PlayerInput;
   private events?: Phaser.Events.EventEmitter;
   private snaps: SnapState;
 
@@ -30,8 +30,8 @@ export class PlayerSimulation extends Simulation
   {
     super(mapConfig, config);
     this.events = events;
+    this.lastInput = {id:0};
     const size = config.server.lookback;
-    this.input = new RetroQueue<PlayerInput>(size);
     this.snaps = {isApplied: true, lookahead: this.config.server.lookahead / 2, snapTick: 0, snap: [], tickTimes: new RetroQueue<number>(size), lastCorrected: 0, speedFactor: 1};
   }
 
@@ -39,35 +39,24 @@ export class PlayerSimulation extends Simulation
     this.events?.emit("worldConstructed");
   }
 
-  update()
+  addInput(input: PlayerInput)
   {
-    if (!this.isConstructed || !this.matter.isActive)
-      return ;
-    this.matter.timer.updateDeltaTime();
-    while (this.matter.timer.checkTick())
-    {
-      const currentInput = this.input.get(this.matter.tick);
-      if (currentInput)
-        this.applyInput(currentInput);
-      this.step();
-    }
+    this.lastInput.id = input.id;
+    if (input.x !== undefined)
+      this.lastInput.x = input.x;
+    if (input.jump !== undefined)
+      this.lastInput.jump = input.jump;
+    if (input.action !== undefined)
+      this.lastInput.action = input.action;
   }
 
-  saveInput(tick: number, input: PlayerInput)
+  getInput(): PlayerInput | undefined
   {
-    const oldInput = this.input.get(tick);
-    if (oldInput === undefined)
-    {
-      this.input.push(tick, input);
-      return ;
-    }
-    if (input.x !== undefined)
-      oldInput.x = input.x;
-    if (input.jump !== undefined)
-      oldInput.jump = input.jump;
-    if (input.action !== undefined)
-      oldInput.action = input.action;
-    this.input.push(tick, oldInput);
+    const input = this.lastInput;
+    this.lastInput = {id:0};
+    if (input.x !== undefined || input.jump !== undefined || input.action !== undefined)
+      return input;
+    return undefined;
   }
 
   setLastSnap(tick: number, snapshot: Snapshot)
@@ -82,19 +71,14 @@ export class PlayerSimulation extends Simulation
 
   reconcile()
   {
-    if (!this.matter.isActive || this.snaps.isApplied)
+    if (this.snaps.isApplied)
       return ;
     let currentTick = this.matter.tick;
+    this.matter.tick = this.snaps.snapTick;
     this.importSnapshot(this.snaps.snapTick, this.snaps.snap);
     for (let tick = this.snaps.snapTick + 1; tick < currentTick; tick++)
-    {
-      const input = this.input.get(tick);
-      if (input !== undefined)
-        this.applyInput(input);
       this.step();
-    }
     this.snaps.isApplied = true;
-    this.matter.tick = currentTick;
     this.updateDelta(this.snaps.snapTick + this.snaps.lookahead);
   }
 

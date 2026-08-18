@@ -79,7 +79,6 @@ export class Match {
       this.game.spawnPlayer(localId);
       socket.on("input", (tick: number, data: PlayerInput) => {
         data.id = localId;
-        console.log("input received on tick", this.game.getTick(), data); //debug
         this.game.addEvent(tick, {type:"input", input: data});
       });
       socket.on("disconnect", () => {

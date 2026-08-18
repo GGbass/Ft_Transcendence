@@ -105,7 +105,6 @@ export class Player extends GameObject
     switch (type)
     {
       case EPlayerActionTypes.melee:
-        console.log("attack start", this.matter.tick);
         this.animator.playAnim('attack1');
         break ;
       case EPlayerActionTypes.ranged:
@@ -123,7 +122,6 @@ export class Player extends GameObject
     switch (type)
     {
       case "attack1":
-        console.log("attack end", this.matter.tick);
         this.controller.actionPlayer(EPlayerActionTypes.melee);
         break ;
       case "hit":

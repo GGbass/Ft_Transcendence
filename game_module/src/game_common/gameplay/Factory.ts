@@ -4,19 +4,22 @@ import { GameObject, GameObjectType } from "../gameobjects/GameObject";
 import { GameConstructData } from "../utility/SharedConfig";
 import { Player, PlayerConfig } from "../gameobjects/Player";
 import { Composite } from "matter-js";
+import { GameEvents } from "./Simulation";
 
 export class GameObjectFactory
 {
   private matter: MatterData;
+  private events: GameEvents;
   private data: Map<GameObjectType, ObjectConstructData>;
   private constructorMap: Map<GameObjectType, (id:number, label: string) => GameObject | undefined>;
   private destructorMap: Map<GameObjectType, (obj: GameObject) => void>;
   readonly config: GameConstructData;
 
-  constructor(matter: MatterData, config: GameConstructData)
+  constructor(matter: MatterData, config: GameConstructData, events: GameEvents)
   {
     this.matter = matter;
     this.config = config;
+    this.events = events;
     this.data = new Map<GameObjectType, ObjectConstructData>;
     this.config.gameObjects.forEach((object: ObjectConstructData) =>{
       this.data.set(object.type, object);
@@ -100,7 +103,7 @@ export class GameObjectFactory
     const playerConfig = this.config.characters.find((value: PlayerConfig) => value.label === label);
     if (!playerConfig)
       return ;
-    const player = new Player(id, this.matter, playerConfig);
+    const player = new Player(id, this.matter, playerConfig, this.events);
     return player;
   }
 

@@ -23,20 +23,20 @@ const DF_CORRECTION_FACTOR = 0.1 / DF_CORRECTION_FRAMES;
 export class PlayerSimulation extends Simulation
 {
   private lastInput: PlayerInput;
-  private events?: Phaser.Events.EventEmitter;
+  private eventsScene?: Phaser.Events.EventEmitter;
   private snaps: SnapState;
 
   constructor(mapConfig: GameMap, config: GameConstructData, events?: Phaser.Events.EventEmitter)
   {
     super(mapConfig, config);
-    this.events = events;
+    this.eventsScene = events;
     this.lastInput = {id:0};
     const size = config.server.lookback;
     this.snaps = {isApplied: true, lookahead: this.config.server.lookahead / 2, snapTick: 0, snap: [], tickTimes: new RetroQueue<number>(size), lastCorrected: 0, speedFactor: 1};
   }
 
   override onConstructed(): void {
-    this.events?.emit("worldConstructed");
+    this.eventsScene?.emit("worldConstructed");
   }
 
   addInput(input: PlayerInput)

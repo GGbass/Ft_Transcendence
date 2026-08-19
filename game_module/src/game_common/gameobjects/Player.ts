@@ -8,6 +8,8 @@ import { IFile } from "../utility/SharedConfig";
 import { IAnimationModes, IFrameData } from "../animation/Animator";
 import { AnimatorPlayer } from "../animation/AnimatorPlayer";
 import { Normalize } from "../utility/Maths";
+import EventEmitter from "eventemitter3";
+import { GameEvents } from "../gameplay/Simulation";
 
 export interface PlayerConfig
 {
@@ -52,7 +54,7 @@ export enum EPlayerActionTypes
 
 export class Player extends GameObject
 {
-  //events: EventEmitter;
+  events: GameEvents;
   state: IPlayerState;
   params: IPlayerParams;
   body: Body;
@@ -61,13 +63,13 @@ export class Player extends GameObject
   animator: AnimatorPlayer;
   animModes: IAnimationModes;
 
-  constructor(id:number, matter: MatterData, config: PlayerConfig)
+  constructor(id:number, matter: MatterData, config: PlayerConfig, events: GameEvents)
   {
     super(id, GameObjectType.player, config.label);
     this.params = config.params;
     this.state = {groundContacts: 0, InputVelocity: 0, isOnGround: false, action: EPlayerActionTypes.move, isReady: false, isInvulnerable: false, facing: 1, hp: this.params.maxHP}
     this.matter = matter;
-    //this.events = new EventEmitter;
+    this.events = events;
     this.body = Constructors.constructBodyWithFeet(config.hitbox);
     this.body.plugin.gameObject = this;
     this.animModes = config.animModes;
@@ -91,6 +93,8 @@ export class Player extends GameObject
   {
     if (this.state.action < EPlayerActionTypes.move && this.animator.isLastTick())
       this.resolveAction(this.animator.getType());
+    else if (this.state.action === EPlayerActionTypes.dead && this.animator.isLastTick())
+      this.events.emit("dead", this.id);
     this.controller.update();
     this.animator.update();
   }
@@ -125,20 +129,19 @@ export class Player extends GameObject
         this.controller.actionPlayer(EPlayerActionTypes.melee);
         break ;
       case "hit":
-        console.log("resolving hit", this.state.action);
         this.state.isInvulnerable = false;
     }
     this.state.action = EPlayerActionTypes.move;
   }
 
-  beHit(damage: number, hitOrigin: Matter.Vector)
+  beHit(damage: number, hitOrigin: Matter.Vector, id: number)
   {
     if (this.state.isInvulnerable)
       return ;
     this.state.hp -= damage;
     if (this.state.hp < 1)
     {
-      this.die();
+      this.die(id);
       return ;
     }
     this.state.action = EPlayerActionTypes.move;
@@ -155,13 +158,22 @@ export class Player extends GameObject
     this.state.facing = -direction;
   }
 
-  die()
+  die(id: number)
   {
     this.state.action = EPlayerActionTypes.dead;
     this.state.isInvulnerable = true;
-    this.animator.playAnim('dead', true);
+    this.animator.playAnim('hit', true);
     Body.setVelocity(this.body, {x: 0, y:this.body.velocity.y});
-    console.log('dead', this.id);
+    this.events.emit("frag", this.id, id);
+    // console.log(this.id, "was killed by", id);
+  }
+
+  reset()
+  {
+    this.state.action = EPlayerActionTypes.move;
+    this.state.isInvulnerable = false;
+    this.state.isReady = true;
+    this.state.hp = this.params.maxHP;
   }
 
   destroy()

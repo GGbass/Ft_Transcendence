@@ -22,6 +22,7 @@ export class EventQueue<T>
     {
       this.keys.push(key);
       this.map.set(key, [value]);
+      // console.log("added event on", key, value);
     }
   }
 

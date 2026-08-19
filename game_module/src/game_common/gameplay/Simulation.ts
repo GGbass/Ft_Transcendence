@@ -4,29 +4,24 @@ import { PlayerInput } from "../network/Interfaces";
 import { Body, Engine} from "matter-js";
 import { GameObject, GameObjectType, IObjectState } from "../gameobjects/GameObject";
 import { GameObjectFactory } from "./Factory";
-import { Player } from "../gameobjects/Player";
+import { EPlayerActionTypes, Player } from "../gameobjects/Player";
 import { IAnimationModes } from "../animation/Animator";
 import { EventQueue } from "../utility/EventQueue";
+import EventEmitter from "eventemitter3";
 
-type EventInput =
-{
-  type: "input",
-  input: PlayerInput
-};
-
-type EventSpawn =
-{
-  type: "spawn",
-  id: number
-}
-
-type EventDespawn =
-{
-  type: "despawn",
-  id: number
-}
+type EventInput = { type: "input", input: PlayerInput };
+type EventSpawn = { type: "spawn", id: number };
+type EventDespawn = { type: "despawn", id: number };
 
 type TickEvents = EventInput | EventSpawn | EventDespawn;
+
+export interface IGameEventTypes
+{
+  frag: (id: number, author: number) => void,
+  dead: (id: number) => void
+}
+
+export class GameEvents extends EventEmitter<IGameEventTypes> {}
 
 export interface SnapObject
 {
@@ -49,21 +44,25 @@ export class Simulation
   protected matter: MatterData;
   protected factory: GameObjectFactory;
   protected eventQueue: EventQueue<TickEvents>;
+  protected scores: Map<number, number>;
+  protected gameEvents: GameEvents;
   protected isConstructed: boolean;
   readonly config: GameConstructData;
   readonly mapConfig: GameMap;
-  debugTimer: number;
 
   constructor (mapConfig: GameMap, config: GameConstructData)
   {
     this.isConstructed = false;
     this.mapConfig = mapConfig;
     this.config = config;
-    this.eventQueue= new EventQueue<TickEvents>(config.server.lookback);
+    this.eventQueue = new EventQueue<TickEvents>(config.server.lookback);
+    this.gameEvents = new GameEvents();
+    this.scores = new Map<number, number>();
     constructWorld(mapConfig.worldConfig, config).then((value: MatterData) => {
       this.matter = value;
-      this.factory = new GameObjectFactory(this.matter, config);
+      this.factory = new GameObjectFactory(this.matter, config, this.gameEvents);
       this.isConstructed = true;
+      this.addListeners();
       this.onConstructed();
     }).catch((reason: any) => console.log("failed to create match:", reason));
   }
@@ -82,6 +81,8 @@ export class Simulation
       this.step();
       isReady = this.matter.timer.checkTick();
     }
+    if (this.matter.tick % 30 === 0)
+      this.cleanQueue();
     return isUpdated;
   }
 
@@ -91,6 +92,8 @@ export class Simulation
     events?.forEach((event: TickEvents) => this.executeEvent(event));
     this.matter.dynamics.forEach((obj: GameObject) => {if (obj.update) obj.update();})
     Engine.update(this.matter.engine, this.matter.timer.fixedDelta);
+    if (events)
+      console.log("after move", this.matter.tick, this.matter.dynamics.get(6)?.body.position);
     this.matter.tick++;
   }
 
@@ -99,9 +102,9 @@ export class Simulation
     this.eventQueue.add(tick, event);
   }
 
-  cleanQueue(now: number)
+  cleanQueue()
   {
-    this.eventQueue.clean(now);
+    this.eventQueue.clean(this.matter.tick);
   }
 
   spawnPlayer(id: number)
@@ -109,9 +112,13 @@ export class Simulation
     const player = this.matter.dynamics.get(id) as Player;
     if (!player)
       return ;
+    if (!this.scores.has(id))
+      this.scores.set(id, 0);
+    console.log("spawning", this.matter.tick, player.id);
     //some game logic here
     Body.setPosition(player.body, {x: 300, y: 400});
-    player.state.isReady = true;
+    player.reset();
+    console.log("after spawn", player.body.position);
   }
 
   despawnPlayer(id: number)
@@ -132,7 +139,6 @@ export class Simulation
 
   start()
   {
-    this.debugTimer = performance.now();
     this.unpause();
     console.log("sim started");
   }
@@ -157,22 +163,6 @@ export class Simulation
     return this.isConstructed && this.matter.isActive;
   }
 
-  private executeEvent(event: TickEvents)
-  {
-    switch (event.type)
-    {
-      case "input":
-        this.applyInput(event.input);
-        break ;
-      case "spawn":
-        this.spawnPlayer(event.id);
-        break ;
-      case "despawn":
-        this.despawnPlayer(event.id);
-        break ;
-    }
-  }
-
   exportState(): SnapObject[]
   {
     return Array.from(this.matter.dynamics, (pair:[number, GameObject]) =>
@@ -195,14 +185,28 @@ export class Simulation
     })
   }
 
-  async debugData(){ //debug
-    const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-    while (true){
-      await sleep(1000);
-      console.log(
-        "tick", this.matter.tick,
-        "elapsed", performance.now() - this.debugTimer
-      );
+  private addListeners()
+  {
+    this.gameEvents.on("frag", (id: number, author: number) => {
+      this.eventQueue.add(this.matter.tick + 120, {type:"spawn", id: id}); //time should be in config
+      console.log(id, "'s head was pwned by", author);
+    })
+    this.gameEvents.on("dead", (id: number) => this.despawnPlayer(id));
+  };
+
+  private executeEvent(event: TickEvents)
+  {
+    switch (event.type)
+    {
+      case "input":
+        this.applyInput(event.input);
+        break ;
+      case "spawn":
+        this.spawnPlayer(event.id);
+        break ;
+      case "despawn":
+        this.despawnPlayer(event.id);
+        break ;
     }
   }
 

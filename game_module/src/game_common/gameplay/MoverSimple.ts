@@ -7,14 +7,16 @@ import { CollisionMasks, CollisionTypes } from "../utility/Constructors";
 
 export class MoverPlayer
 {
+  player: Player;
+  body: Body;
   state: IPlayerState;
   params: IPlayerParams;
-  body: Body;
   meleeSensor: Body;
   engine: Engine;
 
   constructor(player: Player, engine: Engine)
   {
+    this.player = player
     this.body = player.body;
     this.state = player.state;
     this.params = player.params;
@@ -109,7 +111,7 @@ export class MoverPlayer
       if (!otherObject)
         return ;
       if (otherObject.type === GameObjectType.player)
-        (otherObject as Player).beHit(damage, pos);
+        (otherObject as Player).beHit(damage, this.body.position, this.player.id);
     })
     Body.setPosition(this.meleeSensor, {x: -100, y: -100});
   }

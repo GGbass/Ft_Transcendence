@@ -1,7 +1,8 @@
-import "./PageBackground.css";
-import backgroundImage from "../../../images/background.jpg";
+import "./Register.css";
 
-export default function PageBackground({ children, className = "" })
+import backgroundImage from "../../../../images/RegisterPage.jpeg";
+
+export default function RegisterPageBackground({ children, className = "" })
 {
 	const classes = className ? `page-background ${className}` : "page-background";
 

@@ -4,7 +4,7 @@
 	line-height: 2.5rem;
 	font-weight: 700;
 	letter-spacing: -0.025em;
-	color: rgb(15 23 42);
+	color: rgb(199, 199, 198);
 	transition: color 150ms;
 }
 
@@ -80,11 +80,11 @@
 }
 
 .BackendStatusConnected {
-	color: rgb(22 163 74);
+	color: rgb(7, 205, 20);
 }
 
 .BackendStatusFailed {
-	color: rgb(220 38 38);
+	color: rgb(252, 252, 252);
 }
 
 @media (min-width: 640px)

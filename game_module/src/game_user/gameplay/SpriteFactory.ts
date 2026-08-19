@@ -1,8 +1,10 @@
-import { GameObjectType, GameObjectTypesArray } from "@/game_common/gameobjects/GameObject";
+import { GameObject, GameObjectType, GameObjectTypesArray } from "@/game_common/gameobjects/GameObject";
 import { PlayerConfig } from "@/game_common/gameobjects/Player";
 import { ObjectConstructData } from "@/game_common/utility/Constructors";
 import { GameConstructData } from "@/game_common/utility/SharedConfig";
 import { IAnimationData, IFrameData, IAnimationModes } from "@/game_common/animation/Animator";
+import { HealthBar } from "../ui/HealthBar";
+import { EntitySprite } from "../render/EntitySprite";
 
 type Sprite = Phaser.GameObjects.Sprite;
 
@@ -11,14 +13,14 @@ export class SpriteFactory
   private scene: Phaser.Scene;
   private config: GameConstructData;
   private constructors: Map<number, Map<string, ObjectConstructData>>;
-  private spriteMap: Map<number, Sprite>;
+  private spriteMap: Map<number, EntitySprite>;
 
   constructor(scene: Phaser.Scene, config: GameConstructData)
   {
     this.scene = scene;
     this.config = config;
     this.createFrames();
-    this.spriteMap = new Map<number, Sprite>();
+    this.spriteMap = new Map<number, EntitySprite>();
     this.constructors = new Map<number, Map<string, ObjectConstructData>>();
     for (const type of GameObjectTypesArray){
       this.constructors.set(type, new Map<string, ObjectConstructData>());
@@ -27,31 +29,37 @@ export class SpriteFactory
       this.constructors.get(objectConfig.type)?.set(objectConfig.label, objectConfig));
   }
 
-  insert(id: number, type: GameObjectType, label: string): Phaser.GameObjects.Sprite
+  insert(obj: GameObject): EntitySprite
   {
-    if (type === GameObjectType.player)
+    if (obj.type === GameObjectType.player)
     {
-      const playerData = this.config.characters.find((player: PlayerConfig) => player.label === label) as PlayerConfig;
+      const playerData = this.config.characters.find((player: PlayerConfig) => player.label === obj.label) as PlayerConfig;
       const sprite = this.scene.add.sprite(-100, -100, playerData.image.label);
-      sprite.anims.play(playerData.animModes.idle.label);
-      return sprite;
+      const health = new HealthBar(sprite, playerData.hitbox.height / 2 + 5, obj);
+      const entity = new EntitySprite(sprite, obj);
+      entity.health = health;
+      this.spriteMap.set(obj.id, entity);
+      obj.sprite = entity;
+      return entity;
     }
-    const objData = this.constructors.get(type)?.get(label);
+    const objData = this.constructors.get(obj.type)?.get(obj.label);
     const sprite = this.scene.add.sprite(-100, -100, objData!.image.label);
-    this.spriteMap.set(id, sprite);
-    return sprite;
+    const entity = new EntitySprite(sprite, obj);
+    obj.sprite = entity;
+    this.spriteMap.set(obj.id, entity);
+    return entity;
   }
 
   remove(id: number)
   {
-    const sprite = this.spriteMap.get(id);
-    if (!sprite)
+    const entity = this.spriteMap.get(id);
+    if (!entity)
       return ;
-    sprite.destroy();// should go into a pool instead
+    entity.destroy();// should go into a pool instead
     this.spriteMap.delete(id);
   }
 
-  getSprite(id: number): Sprite | undefined
+  getSprite(id: number): EntitySprite | undefined
   {
     return this.spriteMap.get(id);
   }

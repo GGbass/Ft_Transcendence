@@ -9,6 +9,7 @@ import { Player } from '@/game_common/gameobjects/Player';
 import { GameObject } from '@/game_common/gameobjects/GameObject';
 import { SpriteFactory } from '../gameplay/SpriteFactory';
 import { IAnimationModes } from '@/game_common/animation/Animator';
+import { EntitySprite } from '../render/EntitySprite';
 
 
 
@@ -20,7 +21,6 @@ export class GameScene extends Scene
   network:    PlayerNetwork;
   sim:        PlayerSimulation;
   spriteFactory:    SpriteFactory;
-  spriteObj:  Map<Phaser.GameObjects.Sprite, number>;
   private config:     GameConstructData;
   private mapConfig:  GameMap;
 
@@ -37,7 +37,6 @@ export class GameScene extends Scene
     this.config = this.registry.get("g_config");
     this.network.setEvents(this.events);
     this.spriteFactory = new SpriteFactory(this, this.config);
-    this.spriteObj = new Map<Phaser.GameObjects.Sprite, number>();
   }
 
   create()
@@ -91,33 +90,16 @@ export class GameScene extends Scene
   {
     const gameObjects = this.sim.getObjectMap();
     gameObjects.forEach((obj:GameObject) => {
-      let sprite = obj.sprite;
+      let sprite: EntitySprite | undefined = obj.sprite;
       if (!sprite)
-        sprite = this.addSprite(obj);
-      this.updateSprite(obj);
+        sprite = this.spriteFactory.insert(obj);
+      sprite.update();
     })
     const objectMap = this.sim.getObjectMap();
-    this.spriteFactory.getSpriteMap().forEach((sprite: Phaser.GameObjects.Sprite, key: number) => {
+    this.spriteFactory.getSpriteMap().forEach((entity: EntitySprite, key: number) => {
       if (!objectMap.has(key))
-        this.removeSprite(sprite);
+        this.spriteFactory.remove(key);
     })
-  }
-
-  updateSprite(obj: GameObject)
-  {
-    const sprite = obj.sprite as Phaser.GameObjects.Sprite;
-    if (!sprite)
-      return ;
-    if (obj.body)
-      sprite.setPosition(obj.body.position.x, obj.body.position.y);
-    if (sprite.scaleX !== obj.state.facing)
-      sprite.setScale(obj.state.facing, sprite.scaleY);
-    if (obj.animator)
-    {
-      const state: {label: string, frame: number} = obj.animator.getState();
-      const frame = this.anims.get(state.label).getFrameAt(state.frame);
-      sprite.setFrame(frame.frame);
-    }
   }
 
   private expectUpdates()
@@ -151,19 +133,4 @@ export class GameScene extends Scene
     this.events.on("attack", (type: number) => this.sim.addInput({id: this.player.localId, action: type}));
   }
 
-  private addSprite(obj: GameObject): Phaser.GameObjects.Sprite
-  {
-    const sprite = this.spriteFactory.insert(obj.id, obj.type, obj.label);
-    this.spriteObj.set(sprite, obj.id);
-    obj.sprite = sprite;
-    return sprite;
-  }
-
-  private removeSprite(sprite: Phaser.GameObjects.Sprite)
-  {
-    const objId = this.spriteObj.get(sprite);
-    if (objId !== undefined)
-      this.spriteFactory.remove(objId);
-    this.spriteObj.delete(sprite);
-  }
 }

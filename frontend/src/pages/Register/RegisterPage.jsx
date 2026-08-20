@@ -7,22 +7,23 @@ import RegisterPageBackground from "../../components/imgs/RegisterPage/Register.
 // Proxied by vite.config.js ("api" -> http://127.0.0.1:8000) to the backend.
 const REGISTER_ENDPOINT = "/api/register";
 
-function RegistrationForm({ currentTranslations }) {
-  const [submitStatus, setSubmitStatus] = useState(null); // "success" | "error" | null
+function RegistrationForm({ currentTranslations })
+{
+	const [submitStatus, setSubmitStatus] = useState(null); // "success" | "error" | null
 
-  const {
-    register,
-    handleSubmit,
-    watch,
-    formState: { errors, isSubmitting },
-  } = useForm({
-    defaultValues: {
-      username: "",
-      email: "",
-      password: "",
-      repeatPassword: "",
-    },
-  });
+	const {
+	register,
+	handleSubmit,
+	watch,
+	formState: { errors, isSubmitting },
+	} = useForm({
+	defaultValues: {
+		username: "",
+		email: "",
+		password: "",
+		repeatPassword: "",
+ 	},
+});
 
   // 1) Runs only after every field passes its own validation rule below.
   // 2) `data` already holds the checked, trimmed values react-hook-form collected.

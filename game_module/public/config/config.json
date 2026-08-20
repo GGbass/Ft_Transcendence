@@ -42,7 +42,7 @@
   ],
   "gameObjects":[],
   "server":{
-    "port": 3000,
+    "port": 8080,
     "fps": 60,
     "lookahead": 10,
     "lookback": 60,

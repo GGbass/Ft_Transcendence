@@ -6,8 +6,8 @@ import { languages, translations } from "../../lib/translations";
 const navLinks = [
 	{ href: "/", key: "navHome" },
 	{ href: "/register", key: "navRegister" },
-	{ href: "/about", key: "navAbout" },
-	{ href: "/testing", key: "navTesting" },
+	{ href: "/about", key: "navAbout" }, /* currently unused */
+	{ href: "/testing", key: "navTesting" }, /* should be also deleted later */
 	{ href: "/play", key: "navPlay" },
 ];
 
@@ -85,18 +85,13 @@ function LanguageSwitcher({ selectedLanguage, onSelect })
 	);
 }
 
-export default function Header({ selectedLanguage, onSelectLanguage }) {
+export default function Header({ selectedLanguage, onSelectLanguage })
+{
 	const location = useLocation();
 	const currentPath = `${location.pathname}${location.search}${location.hash}`;
 	const currentTranslations = translations[selectedLanguage.code];
 	return (
-		<header
-			className="header"
-			style={{
-				"--header-text-color": "#ffff",
-				"--nav-hover-color": "#870000",
-			}}
-		>
+		<header className="header">
 			<div className="header__inner">
 				<div>
 					<Link to="/" className="ft_transcendence">

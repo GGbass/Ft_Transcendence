@@ -17,11 +17,8 @@ function ToolsToggleButton({ showFeatures, onToggle, label, openLabel }) {
   );
 }
 
-function checkBackendConnection(
-  currentTranslations,
-  isBackendConnected,
-  backendStatus,
-) {
+function checkBackendConnection( currentTranslations, isBackendConnected, backendStatus,)
+{
   return (
     <div className="ConnectionTest">
       <p className="TextInsideConnectionTest">

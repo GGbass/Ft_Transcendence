@@ -1,5 +1,7 @@
 .header {
 	color: var(--header-text-color, #ffffff);
+	--header-text-color: #ffffff;
+	--nav-hover-color: #870000;
 }
 
 .header__inner {

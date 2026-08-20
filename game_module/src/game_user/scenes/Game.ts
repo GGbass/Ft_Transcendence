@@ -7,7 +7,7 @@ import { GameConstructData, GameMap } from '../../game_common/utility/SharedConf
 import { Snapshot } from '@/game_common/gameplay/Simulation';
 import { Player } from '@/game_common/gameobjects/Player';
 import { GameObject } from '@/game_common/gameobjects/GameObject';
-import { SpriteFactory } from '../gameplay/SpriteFactory';
+import { SpriteFactory } from '../render/SpriteFactory';
 import { IAnimationModes } from '@/game_common/animation/Animator';
 import { EntitySprite } from '../render/EntitySprite';
 
@@ -35,6 +35,7 @@ export class GameScene extends Scene
     this.mapConfig = mapConfig;
     this.network = this.registry.get("g_network");
     this.config = this.registry.get("g_config");
+    console.log("chars", this.config.characters);
     this.network.setEvents(this.events);
     this.spriteFactory = new SpriteFactory(this, this.config);
   }
@@ -83,7 +84,7 @@ export class GameScene extends Scene
   selectHero()
   {
     //should be a selection menu in UI
-    this.network.sock.emit("selectHero", "wizard");
+    this.network.sock.emit("selectHero", "crystal_mauler");
   }
 
   reconcileSprites()

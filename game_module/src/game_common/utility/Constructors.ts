@@ -24,14 +24,16 @@ export enum CollisionTypes
 {
   player = 0x0001,
   solid = 0x0002,
-  attack = 0x0004
+  attack = 0x0004,
+  projectile = 0x0008
 }
 
 export enum CollisionMasks
 {
-  player = CollisionTypes.solid | CollisionTypes.attack,
-  solid = CollisionTypes.player,
-  attack = CollisionTypes.player
+  player = CollisionTypes.solid | CollisionTypes.attack | CollisionTypes.projectile,
+  solid = CollisionTypes.player | CollisionTypes.projectile,
+  attack = CollisionTypes.player,
+  projectile = CollisionTypes.player | CollisionTypes.solid
 }
 
 export namespace Constructors

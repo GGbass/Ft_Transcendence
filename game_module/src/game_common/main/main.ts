@@ -14,6 +14,7 @@ const config: Phaser.Types.Core.GameConfig = {
   type: AUTO,
   width: GAME_WIDTH,
   height: GAME_HEIGHT,
+  pixelArt: true,
   parent: 'game-container',
   backgroundColor: '#028af8',
   scene: [

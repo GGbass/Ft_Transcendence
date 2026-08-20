@@ -26,6 +26,8 @@ export interface IAnimationModes
   fall?: IAnimationData,
   attack1?: IAnimationData,
   attack2?: IAnimationData,
+  special?: IAnimationData,
+  dodge?: IAnimationData,
   hit?: IAnimationData,
   dead?: IAnimationData
 }

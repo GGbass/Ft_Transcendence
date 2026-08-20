@@ -87,6 +87,11 @@ export class PlayerSimulation extends Simulation
     for (const item of snapshot)
     {
       let gameObject = this.matter.dynamics.get(item.id);
+      if (gameObject && (gameObject.type !== item.type || gameObject.label !== item.label))
+      {
+        this.factory.remove(item.id);
+        gameObject = undefined;
+      }
       if (!gameObject)
         gameObject = this.factory.insert(item.id, item.type, item.label);
       if (!gameObject)

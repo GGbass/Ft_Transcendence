@@ -92,8 +92,8 @@ export class Simulation
     events?.forEach((event: TickEvents) => this.executeEvent(event));
     this.matter.dynamics.forEach((obj: GameObject) => {if (obj.update) obj.update();})
     Engine.update(this.matter.engine, this.matter.timer.fixedDelta);
-    if (events)
-      console.log("after move", this.matter.tick, this.matter.dynamics.get(6)?.body.position);
+    // if (events)
+    //   console.log("after move", this.matter.tick, this.matter.dynamics.get(6)?.body.position);
     this.matter.tick++;
   }
 
@@ -114,11 +114,9 @@ export class Simulation
       return ;
     if (!this.scores.has(id))
       this.scores.set(id, 0);
-    console.log("spawning", this.matter.tick, player.id);
     //some game logic here
     Body.setPosition(player.body, {x: 300, y: 400});
     player.reset();
-    console.log("after spawn", player.body.position);
   }
 
   despawnPlayer(id: number)
@@ -140,7 +138,6 @@ export class Simulation
   start()
   {
     this.unpause();
-    console.log("sim started");
   }
 
   pause()
@@ -189,7 +186,9 @@ export class Simulation
   {
     this.gameEvents.on("frag", (id: number, author: number) => {
       this.eventQueue.add(this.matter.tick + 120, {type:"spawn", id: id}); //time should be in config
+      this.scores.set(author, (this.scores.get(author) ?? 0) + 1);
       console.log(id, "'s head was pwned by", author);
+      console.log("new scores", this.scores);
     })
     this.gameEvents.on("dead", (id: number) => this.despawnPlayer(id));
   };

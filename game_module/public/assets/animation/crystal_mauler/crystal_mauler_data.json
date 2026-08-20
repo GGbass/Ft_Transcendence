@@ -77,10 +77,10 @@
   {
     "hitbox":
     {
-      "height": 86,
-      "width": 57,
-      "xOffset": -4,
-      "yOffset": 10,
+      "height": 80,
+      "width": 50,
+      "xOffset": 0,
+      "yOffset": -87,
       "feetHeight": 10,
       "options":{
         "friction": 0,

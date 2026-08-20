@@ -9,11 +9,11 @@ export class HealthBar
 {
   private bar: Phaser.GameObjects.Graphics;
   private parent: Phaser.GameObjects.Sprite;
+  private gapY: number;
   private maxHP: number;
   private width: number;
   private halfWidth: number;
   private height: number;
-  private gapY: number;
   state: IObjectState;
 
   constructor(sprite: Phaser.GameObjects.Sprite, gapY: number, target: GameObject)
@@ -22,7 +22,7 @@ export class HealthBar
     this.state = target.state;
     this.maxHP = this.state.hp;
     this.width = this.maxHP / 2;
-    this.halfWidth = ((target.body as Body).bounds.max.x - (target.body as Body).bounds.min.x - this.width) / 2;
+    this.halfWidth = this.width / 2;
     this.height = DF_HP_BAR_HEIGHT;
     this.gapY = gapY;
     this.bar = sprite.scene.add.graphics();

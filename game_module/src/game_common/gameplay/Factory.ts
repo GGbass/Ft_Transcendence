@@ -103,7 +103,7 @@ export class GameObjectFactory
     const playerConfig = this.config.characters.find((value: PlayerConfig) => value.label === label);
     if (!playerConfig)
       return ;
-    const player = new Player(id, this.matter, playerConfig, this.events);
+    const player = new Player(id, this.matter, playerConfig, this.events, this);
     return player;
   }
 

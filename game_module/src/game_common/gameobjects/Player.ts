@@ -8,8 +8,9 @@ import { IFile } from "../utility/SharedConfig";
 import { IAnimationModes, IFrameData } from "../animation/Animator";
 import { AnimatorPlayer } from "../animation/AnimatorPlayer";
 import { Normalize } from "../utility/Maths";
-import EventEmitter from "eventemitter3";
 import { GameEvents } from "../gameplay/Simulation";
+import { IAttackProfile } from "./PlayerActions";
+import { GameObjectFactory } from "../gameplay/Factory";
 
 export interface PlayerConfig
 {
@@ -20,6 +21,7 @@ export interface PlayerConfig
   frames: IFrameData[],
   animModes: IAnimationModes,
   hitbox: Hitbox,
+  moves: IAttackProfile[],
   params: IPlayerParams
 }
 
@@ -37,6 +39,8 @@ export interface IPlayerState extends IObjectState
 {
   groundContacts: number,
   InputVelocity: number,
+  actionStep: number,
+  actionEnd: number,
   action: EPlayerActionTypes,
   isOnGround: boolean,
   isReady: boolean,
@@ -46,9 +50,12 @@ export interface IPlayerState extends IObjectState
 export enum EPlayerActionTypes
 {
   melee,
+  special,
   ranged,
-  hit,
   move,
+  block,
+  hit,
+  dodge,
   dead
 }
 
@@ -58,22 +65,23 @@ export class Player extends GameObject
   state: IPlayerState;
   params: IPlayerParams;
   body: Body;
+  config: PlayerConfig;
   matter: MatterData;
   controller: MoverPlayer;
   animator: AnimatorPlayer;
   animModes: IAnimationModes;
 
-  constructor(id:number, matter: MatterData, config: PlayerConfig, events: GameEvents)
+  constructor(id:number, matter: MatterData, config: PlayerConfig, events: GameEvents, factory: GameObjectFactory)
   {
     super(id, GameObjectType.player, config.label);
     this.params = config.params;
-    this.state = {groundContacts: 0, InputVelocity: 0, isOnGround: false, action: EPlayerActionTypes.move, isReady: false, isInvulnerable: false, facing: 1, hp: this.params.maxHP}
+    this.state = {groundContacts: 0, InputVelocity: 0, actionStep: 0, actionEnd: 1, isOnGround: false, action: EPlayerActionTypes.move, isReady: false, isInvulnerable: false, facing: 1, hp: this.params.maxHP}
     this.matter = matter;
     this.events = events;
     this.body = Constructors.constructBodyWithFeet(config.hitbox);
     this.body.plugin.gameObject = this;
     this.animModes = config.animModes;
-    this.controller = new MoverPlayer(this, this.matter.engine);
+    this.controller = new MoverPlayer(this, this.matter, factory);
     this.animator = new AnimatorPlayer(this, this.body, this.state);
   }
 
@@ -115,7 +123,6 @@ export class Player extends GameObject
         this.animator.playAnim('attack2');
         break ;
       case EPlayerActionTypes.hit:
-        console.log("playing hit", this.id);
         this.animator.playAnim('hit');
         break ;
     }
@@ -165,7 +172,6 @@ export class Player extends GameObject
     this.animator.playAnim('hit', true);
     Body.setVelocity(this.body, {x: 0, y:this.body.velocity.y});
     this.events.emit("frag", this.id, id);
-    // console.log(this.id, "was killed by", id);
   }
 
   reset()

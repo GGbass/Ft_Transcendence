@@ -46,30 +46,30 @@
           }
         ],
   "gameplay":
+  {
+    "hitbox":
     {
-      "hitbox":
-      {
-        "height": 86,
-        "width": 57,
-        "xOffset": -4,
-        "yOffset": 10,
-        "feetHeight": 10,
-        "options":{
-          "friction": 0,
-          "restitution": 0,
-          "inertia": "Infinity"
-        }
-      },
-      "params":
-      {
-        "speedBase": 6,
-        "maxHP": 100,
-        "jumpForce": 20,
-        "airDamping": 0.7,
-        "meleeDamage": 20,
-        "poise": 0.5
+      "height": 86,
+      "width": 57,
+      "xOffset": -4,
+      "yOffset": 10,
+      "feetHeight": 10,
+      "options":{
+        "friction": 0,
+        "restitution": 0,
+        "inertia": "Infinity"
       }
     },
+    "params":
+    {
+      "speedBase": 6,
+      "maxHP": 100,
+      "jumpForce": 20,
+      "airDamping": 0.7,
+      "meleeDamage": 20,
+      "poise": 0.5
+    }
+  },
   "camera":
   {
     "size": {"height": 320, "width": 240},

@@ -22,6 +22,7 @@ export interface PlayerConfig
   animModes: IAnimationModes,
   hitbox: Hitbox,
   moves: IAttackProfile[],
+  durations: Array<number>,
   params: IPlayerParams
 }
 
@@ -52,12 +53,28 @@ export enum EPlayerActionTypes
   melee,
   special,
   ranged,
-  move,
   block,
-  hit,
   dodge,
+  secondary, //either ranged or block
+  move,
+  hit,
   dead
 }
+
+export const G_ActionAnimMap = new Map<EPlayerActionTypes, keyof IAnimationModes>(
+  [
+    [EPlayerActionTypes.block, "attack2"],
+    [EPlayerActionTypes.dodge, "dodge"],
+    [EPlayerActionTypes.melee, "attack1"],
+    [EPlayerActionTypes.ranged, "attack2"],
+    [EPlayerActionTypes.special, "special"],
+    [EPlayerActionTypes.hit, "hit"],
+    [EPlayerActionTypes.dead, "dead"]
+  ]);
+
+export const G_AnimActionMap = new Map<keyof IAnimationModes, EPlayerActionTypes>(
+  Array.from(G_ActionAnimMap.entries()).map(([action, anim]) => [anim, action])
+);
 
 export class Player extends GameObject
 {
@@ -87,73 +104,36 @@ export class Player extends GameObject
 
   applyInput(input: PlayerInput)
   {
-    if (this.state.action === EPlayerActionTypes.dead)
-      return ;
     if (input.x !== undefined)
       this.controller.movePlayer(input.x);
+    if (this.state.action === EPlayerActionTypes.dead
+      || !this.isInterruptible(this.state.action))
+        return ;
     if (input.jump)
       this.controller.jumpPlayer();
     if (input.action !== undefined)
-      this.startAction(input.action);
+      this.controller.actionPlayer(input.action);
   }
 
   update()
   {
-    if (this.state.action < EPlayerActionTypes.move && this.animator.isLastTick())
-      this.resolveAction(this.animator.getType());
-    else if (this.state.action === EPlayerActionTypes.dead && this.animator.isLastTick())
-      this.events.emit("dead", this.id);
+    this.state.actionStep++;
     this.controller.update();
     this.animator.update();
-  }
-
-
-  private startAction(type: EPlayerActionTypes)
-  {
-    if (this.state.action < EPlayerActionTypes.move)
-      return ;
-    this.state.action = type;
-    Body.setVelocity(this.body, {x: 0, y: this.body.velocity.y});
-    switch (type)
-    {
-      case EPlayerActionTypes.melee:
-        this.animator.playAnim('attack1');
-        break ;
-      case EPlayerActionTypes.ranged:
-        this.animator.playAnim('attack2');
-        break ;
-      case EPlayerActionTypes.hit:
-        this.animator.playAnim('hit');
-        break ;
-    }
-  }
-
-  private resolveAction(type: keyof IAnimationModes)
-  {
-    switch (type)
-    {
-      case "attack1":
-        this.controller.actionPlayer(EPlayerActionTypes.melee);
-        break ;
-      case "hit":
-        this.state.isInvulnerable = false;
-    }
-    this.state.action = EPlayerActionTypes.move;
   }
 
   beHit(damage: number, hitOrigin: Matter.Vector, id: number)
   {
     if (this.state.isInvulnerable)
       return ;
-    this.state.hp -= damage;
+    if (this.state.action !== EPlayerActionTypes.block)
+      this.state.hp -= damage;
     if (this.state.hp < 1)
     {
       this.die(id);
       return ;
     }
-    this.state.action = EPlayerActionTypes.move;
-    this.state.isInvulnerable = true;
-    this.startAction(EPlayerActionTypes.hit);
+    this.controller.actionPlayer(EPlayerActionTypes.hit);
     const pos = this.body.position;
     const push = damage * this.params.poise;
     const direction = Normalize(pos.x - hitOrigin.x);
@@ -167,9 +147,7 @@ export class Player extends GameObject
 
   die(id: number)
   {
-    this.state.action = EPlayerActionTypes.dead;
-    this.state.isInvulnerable = true;
-    this.animator.playAnim('hit', true);
+    this.controller.actionPlayer(EPlayerActionTypes.dead);
     Body.setVelocity(this.body, {x: 0, y:this.body.velocity.y});
     this.events.emit("frag", this.id, id);
   }
@@ -186,5 +164,18 @@ export class Player extends GameObject
   {
     if (this.events)
       this.events.removeAllListeners();
+  }
+
+  private isInterruptible(type: EPlayerActionTypes): boolean
+  {
+    switch (type)
+    {
+      case EPlayerActionTypes.move:
+      case EPlayerActionTypes.block:
+      case EPlayerActionTypes.melee:
+        return true;
+      default:
+        return false;
+    }
   }
 }

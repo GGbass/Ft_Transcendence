@@ -1,5 +1,5 @@
 import { Body } from "matter-js";
-import { EPlayerActionTypes, IPlayerState, Player } from "../gameobjects/Player";
+import { EPlayerActionTypes, G_ActionAnimMap, IPlayerState, Player } from "../gameobjects/Player";
 import { Animator } from "./Animator";
 import { IsZero } from "../utility/Maths";
 
@@ -18,14 +18,11 @@ export class AnimatorPlayer extends Animator
 
   override update()
   {
-    if (this.playerState.action !== EPlayerActionTypes.move)
-    {
-      this.step();
-      return ;
-    }
-    const isDirty = this.updateMoveAnim();
-    if (!isDirty)
-      this.step();
+    const action = this.playerState.action;
+    if (action !== EPlayerActionTypes.move)
+      this.setAnim(G_ActionAnimMap.get(action)!, this.playerState.actionStep);
+    if(!this.updateMoveAnim())
+        this.step();
   }
 
   private updateMoveAnim(): boolean

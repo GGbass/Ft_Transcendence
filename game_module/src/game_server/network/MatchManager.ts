@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import { Match } from '../gameplay/Match';
-import { IPlayerParams, PlayerConfig } from '@/game_common/gameobjects/Player';
+import { EPlayerActionTypes, G_AnimActionMap, IPlayerParams, PlayerConfig } from '@/game_common/gameobjects/Player';
 import { existsSync, readFileSync } from 'fs';
 import { GameNetwork } from './Network';
 import EventEmitter from 'eventemitter3';
@@ -9,6 +9,7 @@ import { Hitbox} from '@/game_common/utility/Constructors';
 import { DF_PORT, GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
 import { PUBLIC_FOLDER } from '../gameplay/ServerSimulation';
 import { IAnimationData, IFrameData } from '@/game_common/animation/Animator';
+import { IAttackProfile } from '@/game_common/gameobjects/PlayerActions';
 
 export class MatchManager{
   private network: GameNetwork;
@@ -146,6 +147,12 @@ export class MatchManager{
           inverseTPF: frame.numberFrames / frame.duration
         }
         config.animModes[frame.type] = animData;
+      })
+      config.moves = charConf.gameplay.moves as IAttackProfile[];
+      config.durations = new Array<number>(EPlayerActionTypes.dead + 1);
+      config.frames.forEach((frame: IFrameData) => {
+        const action = G_AnimActionMap.get(frame.type) as EPlayerActionTypes;
+        config.durations[action] = frame.duration;
       })
   }
 }

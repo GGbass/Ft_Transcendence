@@ -96,7 +96,43 @@
       "airDamping": 0.7,
       "meleeDamage": 20,
       "poise": 0.5
-    }
+    },
+    "moves": [
+      {
+        "type": 0,
+        "duration":28,
+        "start": 16,
+        "end": 24,
+        "damage": 30,
+        "cost": 20,
+        "box":{"x": 20, "y": 0, "height": 30, "width": 40}
+      },
+      {
+        "type": 1,
+        "duration":60,
+        "start": 30,
+        "end": 60,
+        "damage": 50,
+        "cost": 35,
+        "box":{"x": 100, "y": 0, "height": 60, "width": 150}
+      },
+      {
+        "type": 3,
+        "duration":36,
+        "start": 0,
+        "end": 36,
+        "damage": 0,
+        "cost": 10
+      },
+      {
+        "type": 4,
+        "duration":40,
+        "start": 0,
+        "end": 40,
+        "damage": 0,
+        "cost": 20
+      }
+    ]
   },
   "meta":
   {

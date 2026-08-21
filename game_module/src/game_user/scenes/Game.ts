@@ -5,7 +5,7 @@ import { PlayerInput } from '../../game_common/network/Interfaces';
 import { PlayerSimulation } from '../gameplay/PlayerSimulation';
 import { GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
 import { Snapshot } from '@/game_common/gameplay/Simulation';
-import { Player } from '@/game_common/gameobjects/Player';
+import { EPlayerActionTypes, Player } from '@/game_common/gameobjects/Player';
 import { GameObject } from '@/game_common/gameobjects/GameObject';
 import { SpriteFactory } from '../render/SpriteFactory';
 import { IAnimationModes } from '@/game_common/animation/Animator';
@@ -131,7 +131,7 @@ export class GameScene extends Scene
   {
     this.events.on("move", (dir: number) => this.sim.addInput({id: this.player.localId, x: dir}));
     this.events.on("jump", () => this.sim.addInput({id: this.player.localId, jump: true}));
-    this.events.on("attack", (type: number) => this.sim.addInput({id: this.player.localId, action: type}));
+    this.events.on("action", (type: EPlayerActionTypes) => this.sim.addInput({id: this.player.localId, action: type}));
   }
 
 }

@@ -13,7 +13,7 @@ export class MoverPlayer
   state: IPlayerState;
   params: IPlayerParams;
   matter: MatterData;
-  attacks: PlayerAttacks;
+  attack: PlayerAttacks;
 
   constructor(player: Player, matter: MatterData, factory: GameObjectFactory)
   {
@@ -22,7 +22,7 @@ export class MoverPlayer
     this.state = player.state;
     this.params = player.params;
     this.matter = matter; //should be done separately in the collision manager
-    this.attacks = new PlayerAttacks(player, matter, factory);
+    this.attack = new PlayerAttacks(player, matter, factory);
     this.setListeners();
   }
 
@@ -42,40 +42,53 @@ export class MoverPlayer
 
   jumpPlayer()
   {
-    if (this.state.isOnGround && this.state.action === EPlayerActionTypes.move)
+    if (this.state.isOnGround)
       Body.setVelocity(this.body, {x: 0, y: -this.params.jumpForce});
   }
 
-  actionPlayer(type: EPlayerActionTypes)
+  actionPlayer(type: EPlayerActionTypes): boolean
   {
     //something about endurance here
+    if (type === EPlayerActionTypes.secondary)
+      type = this.player.config.moves[2].type; // probably can be done more elegantly
     switch (type)
     {
       case EPlayerActionTypes.melee:
         //endurance logic
-        this.state.action = EPlayerActionTypes.melee;
-        this.state.actionStep = 0;
-        break ;
+        this.setState(EPlayerActionTypes.melee);
+        return true;
       case EPlayerActionTypes.ranged:
-        //endurance logic
-        this.state.action = EPlayerActionTypes.ranged;
-        this.state.actionStep = 0;
-        break ;
       case EPlayerActionTypes.block:
-        //endurance logic?
-        this.state.action = EPlayerActionTypes.block;
-        this.state.actionStep = 0;
-        break ;
+        //endurance logic
+        this.setState(type);
+        return true;
+      case EPlayerActionTypes.special:
+        //special charged? endurance?
+        this.setState(EPlayerActionTypes.special);
+        this.state.isInvulnerable = true;
+        return true;
       case EPlayerActionTypes.dodge:
         //endurance logic
         this.dodge();
-        break ;
+        return true;
+      case EPlayerActionTypes.dead:
+      case EPlayerActionTypes.hit:
+        this.state.isInvulnerable = true;
+        this.setState(type);
+        return true;
+      default:
+        return false;
     }
-    this.state.action = EPlayerActionTypes.dead;
   }
 
   update()
   {
+    if (this.state.action === EPlayerActionTypes.dead)
+    {
+      if (this.state.actionStep > this.state.actionEnd)
+        this.state.actionStep = this.state.actionEnd;
+      return ;
+    }
     if (this.state.actionStep > this.state.actionEnd)
       this.refresh();
     switch(this.state.action)
@@ -86,7 +99,7 @@ export class MoverPlayer
       case EPlayerActionTypes.melee:
       case EPlayerActionTypes.special:
       case EPlayerActionTypes.ranged:
-        this.attacks.strike(this.state.action, this.state.actionStep);
+        this.attack.strike(this.state.action, this.state.actionStep);
         break ;
     }
   }
@@ -111,15 +124,15 @@ export class MoverPlayer
   {
     this.state.action = EPlayerActionTypes.move;
     this.state.actionStep = 0;
-    this.state.actionEnd = 1;
+    this.state.actionEnd = 1000000;
     this.state.isInvulnerable = false;
   }
   private dodge()
   {
     let target = this.state.facing * this.params.speedBase * 2;
     Body.setVelocity(this.body, {x: target, y: this.body.velocity.y});
-    this.state.action = EPlayerActionTypes.dodge;
     this.state.isInvulnerable = true;
+    this.setState(EPlayerActionTypes.dodge);
   }
 
   private feetHit(body: Body)
@@ -145,6 +158,13 @@ export class MoverPlayer
     }
   }
 
+  private setState(type: EPlayerActionTypes)
+  {
+    this.state.action = type;
+    this.state.actionStep = 0;
+    this.state.actionEnd = this.player.config.durations[type];
+    Body.setVelocity(this.body, {x: 0, y: this.body.velocity.y});
+  }
   // private meleeAttack(damage: number)
   // {
   //   const pos = this.body.position;

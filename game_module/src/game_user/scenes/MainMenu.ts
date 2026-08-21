@@ -3,9 +3,11 @@ import { EventBus } from '../../game_common/main/EventBus';
 import { GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
 import { PlayerNetwork } from '../player/PlayerNetwork';
 import { MatchData } from '@/game_common/network/Interfaces';
-import { PlayerConfig } from '@/game_common/gameobjects/Player';
+import { EPlayerActionTypes, G_ActionAnimMap, G_AnimActionMap, PlayerConfig } from '@/game_common/gameobjects/Player';
 import { ObjectConstructData } from '@/game_common/utility/Constructors';
 import { IPlayerParams } from '@/game_common/gameobjects/Player';
+import { IAttackProfile } from '@/game_common/gameobjects/PlayerActions';
+import { IFrameData } from '@/game_common/animation/Animator';
 
 export class MainMenu extends Scene
 {
@@ -85,6 +87,12 @@ export class MainMenu extends Scene
       player.hitbox = playerConfig.gameplay.hitbox;
       player.frames = playerConfig.frames;
       player.params = playerConfig.gameplay.params as IPlayerParams;
+      player.moves = playerConfig.gameplay.moves as IAttackProfile[];
+      player.durations = new Array<number>(EPlayerActionTypes.dead + 1);
+      player.frames.forEach((frame: IFrameData) => {
+        const action = G_AnimActionMap.get(frame.type) as EPlayerActionTypes;
+        player.durations[action] = frame.duration;
+      })
     });
     this.config.gameObjects.forEach((obj: ObjectConstructData) => {
       obj = this.cache.json.get(obj.data.label);

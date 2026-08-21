@@ -1,13 +1,14 @@
 import { Server, Socket } from "socket.io";
 import { Socket as ClientSocket } from "socket.io-client";
 import { Snapshot } from "../gameplay/Simulation";
+import { EPlayerActionTypes } from "../gameobjects/Player";
 
 export interface PlayerInput
 {
   id: number,
   x?: number,
   jump?: boolean,
-  action?: number
+  action?: EPlayerActionTypes
 }
 
 export interface ObjectState {

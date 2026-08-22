@@ -92,6 +92,8 @@ export class Player extends GameObject
   {
     super(id, GameObjectType.player, config.label);
     this.params = config.params;
+    this.config = config;
+    console.log("player config", config);
     this.state = {groundContacts: 0, InputVelocity: 0, actionStep: 0, actionEnd: 1, isOnGround: false, action: EPlayerActionTypes.move, isReady: false, isInvulnerable: false, facing: 1, hp: this.params.maxHP}
     this.matter = matter;
     this.events = events;

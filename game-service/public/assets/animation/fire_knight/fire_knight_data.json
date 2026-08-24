@@ -1,0 +1,105 @@
+{
+  "label": "fire_knight",
+  "fileName": "./assets/animation/fire_knight/fire_knight_data.json",
+  "frames":[
+    {
+      "label": "fire_atk",
+      "type": "attack1",
+      "prefix": "fire_atk_",
+      "numberFrames": 11,
+      "duration": 44
+    },
+    {
+      "label": "fire_death",
+      "type": "dead",
+      "prefix": "fire_death_",
+      "numberFrames": 13,
+      "duration": 39
+    },
+    {
+      "label": "fire_defend",
+      "type": "attack2",
+      "prefix": "fire_defend_",
+      "numberFrames": 10,
+      "duration": 40
+    },
+    {
+      "label": "fire_idle",
+      "type": "idle",
+      "prefix": "fire_idle_",
+      "numberFrames": 8,
+      "duration": 40
+    },
+    {
+      "label": "fire_fall",
+      "type": "fall",
+      "prefix": "fire_fall_",
+      "numberFrames": 3,
+      "duration": 18
+    },
+    {
+      "label": "fire_jump",
+      "type": "jump",
+      "prefix": "fire_jump_",
+      "numberFrames": 3,
+      "duration": 18
+    },
+    {
+      "label": "fire_roll",
+      "type": "dodge",
+      "prefix": "fire_roll_",
+      "numberFrames": 8,
+      "duration": 40
+    },
+    {
+      "label": "fire_run",
+      "type": "walk",
+      "prefix": "fire_run_",
+      "numberFrames": 8,
+      "duration": 64
+    },
+    {
+      "label": "fire_special",
+      "type": "special",
+      "prefix": "fire_special_",
+      "numberFrames": 18,
+      "duration": 72
+    },
+    {
+      "label": "fire_hit",
+      "type": "hit",
+      "prefix": "fire_hit_",
+      "numberFrames": 6,
+      "duration": 36
+    }
+  ],
+  "gameplay":
+  {
+    "hitbox":
+    {
+      "height": 86,
+      "width": 57,
+      "xOffset": -4,
+      "yOffset": 10,
+      "feetHeight": 10,
+      "options":{
+        "friction": 0,
+        "restitution": 0,
+        "inertia": "Infinity"
+      }
+    },
+    "params":
+    {
+      "speedBase": 6,
+      "maxHP": 100,
+      "jumpForce": 20,
+      "airDamping": 0.7,
+      "meleeDamage": 20,
+      "poise": 0.5
+    }
+  },
+  "meta":
+  {
+    "atlas": "fire_knight_atlas.json"
+  }
+}

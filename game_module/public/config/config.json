@@ -26,17 +26,17 @@
       "data":
       {
         "label": "wizard_data",
-        "fileName": "/assets/animation/wizard/wizard_data.json"
+        "fileName": "/assets/animation/characters/wizard/wizard_data.json"
       },
       "atlas":
       {
         "label": "wizard_atlas",
-        "fileName": "/assets/animation/wizard/wizard_atlas.json"
+        "fileName": "/assets/animation/characters/wizard/wizard_atlas.json"
       },
       "image":
       {
         "label": "wizard_image",
-        "fileName":"/assets/animation/wizard/wizard_atlas.png"
+        "fileName":"/assets/animation/characters/wizard/wizard_atlas.png"
       }
     },
     {
@@ -44,17 +44,17 @@
       "data":
       {
         "label": "crystal_mauler_data",
-        "fileName": "/assets/animation/crystal_mauler/crystal_mauler_data.json"
+        "fileName": "/assets/animation/characters/crystal_mauler/crystal_mauler_data.json"
       },
       "atlas":
       {
         "label": "crystal_mauler_atlas",
-        "fileName": "/assets/animation/crystal_mauler/crystal_mauler_atlas.json"
+        "fileName": "/assets/animation/characters/crystal_mauler/crystal_mauler_atlas.json"
       },
       "image":
       {
         "label": "crystal_mauler_image",
-        "fileName": "/assets/animation/crystal_mauler/crystal_mauler.png"
+        "fileName": "/assets/animation/characters/crystal_mauler/crystal_mauler.png"
       }
     },
     {
@@ -62,17 +62,17 @@
       "data":
       {
         "label": "fire_knight_data",
-        "fileName": "/assets/animation/fire_knight/fire_knight_data.json"
+        "fileName": "/assets/animation/characters/fire_knight/fire_knight_data.json"
       },
       "atlas":
       {
         "label": "fire_knight_atlas",
-        "fileName": "/assets/animation/fire_knight/fire_knight_atlas.json"
+        "fileName": "/assets/animation/characters/fire_knight/fire_knight_atlas.json"
       },
       "image":
       {
         "label": "fire_knight_image",
-        "fileName": "/assets/animation/fire_knight/fire_knight.png"
+        "fileName": "/assets/animation/characters/fire_knight/fire_knight.png"
       }
     },
     {
@@ -80,17 +80,17 @@
       "data":
       {
         "label": "leaf_ranger_data",
-        "fileName": "/assets/animation/leaf_ranger/leaf_ranger_data.json"
+        "fileName": "/assets/animation/characters/leaf_ranger/leaf_ranger_data.json"
       },
       "atlas":
       {
         "label": "leaf_ranger_atlas",
-        "fileName": "/assets/animation/leaf_ranger/leaf_ranger_atlas.json"
+        "fileName": "/assets/animation/characters/leaf_ranger/leaf_ranger_atlas.json"
       },
       "image":
       {
         "label": "leaf_ranger_image",
-        "fileName": "/assets/animation/leaf_ranger/leaf_ranger.png"
+        "fileName": "/assets/animation/characters/leaf_ranger/leaf_ranger.png"
       }
     },
     {
@@ -98,17 +98,17 @@
       "data":
       {
         "label": "metal_bladekeeper_data",
-        "fileName": "/assets/animation/metal_bladekeeper/metal_bladekeeper_data.json"
+        "fileName": "/assets/animation/characters/metal_bladekeeper/metal_bladekeeper_data.json"
       },
       "atlas":
       {
         "label": "metal_bladekeeper_atlas",
-        "fileName": "/assets/animation/metal_bladekeeper/metal_bladekeeper_atlas.json"
+        "fileName": "/assets/animation/characters/metal_bladekeeper/metal_bladekeeper_atlas.json"
       },
       "image":
       {
         "label": "metal_bladekeeper_image",
-        "fileName": "/assets/animation/metal_bladekeeper/metal_bladekeeper.png"
+        "fileName": "/assets/animation/characters/metal_bladekeeper/metal_bladekeeper.png"
       }
     },
     {
@@ -116,17 +116,17 @@
       "data":
       {
         "label": "water_priestess_data",
-        "fileName": "/assets/animation/water_priestess/water_priestess_data.json"
+        "fileName": "/assets/animation/characters/water_priestess/water_priestess_data.json"
       },
       "atlas":
       {
         "label": "water_priestess_atlas",
-        "fileName": "/assets/animation/water_priestess/water_priestess_atlas.json"
+        "fileName": "/assets/animation/characters/water_priestess/water_priestess_atlas.json"
       },
       "image":
       {
         "label": "water_priestess_image",
-        "fileName": "/assets/animation/water_priestess/water_priestess.png"
+        "fileName": "/assets/animation/characters/water_priestess/water_priestess.png"
       }
     },
     {
@@ -134,21 +134,22 @@
       "data":
       {
         "label": "ground_monk_data",
-        "fileName": "/assets/animation/ground_monk/ground_monk_data.json"
+        "fileName": "/assets/animation/characters/ground_monk/ground_monk_data.json"
       },
       "atlas":
       {
         "label": "ground_monk_atlas",
-        "fileName": "/assets/animation/ground_monk/ground_monk_atlas.json"
+        "fileName": "/assets/animation/characters/ground_monk/ground_monk_atlas.json"
       },
       "image":
       {
         "label": "ground_monk_image",
-        "fileName": "/assets/animation/ground_monk/ground_monk.png"
+        "fileName": "/assets/animation/characters/ground_monk/ground_monk.png"
       }
     }
   ],
-  "gameObjects":[],
+  "gameObjects":[
+  ],
   "server":{
     "port": 3000,
     "fps": 60,

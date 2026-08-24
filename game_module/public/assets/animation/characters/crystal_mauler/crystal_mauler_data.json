@@ -95,7 +95,7 @@
       "jumpForce": 20,
       "airDamping": 0.7,
       "meleeDamage": 20,
-      "poise": 0.5
+      "poise": 0.1
     },
     "moves": [
       {
@@ -105,7 +105,7 @@
         "end": 24,
         "damage": 30,
         "cost": 20,
-        "box":{"x": 20, "y": 0, "height": 30, "width": 40}
+        "box":{"x": 50, "y": -20, "height": 70, "width": 50}
       },
       {
         "type": 1,
@@ -114,7 +114,7 @@
         "end": 60,
         "damage": 50,
         "cost": 35,
-        "box":{"x": 100, "y": 0, "height": 60, "width": 150}
+        "box":{"x": 170, "y": -10, "height": 100, "width": 170}
       },
       {
         "type": 3,

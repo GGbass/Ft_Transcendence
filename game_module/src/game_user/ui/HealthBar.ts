@@ -1,5 +1,4 @@
 import { GameObject, IObjectState } from "@/game_common/gameobjects/GameObject";
-import { Body } from "matter-js";
 
 const DF_HP_BAR_WIDTH = 30;
 const DF_HP_BAR_HEIGHT = 8;

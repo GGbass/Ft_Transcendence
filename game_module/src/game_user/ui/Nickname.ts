@@ -24,6 +24,6 @@ export class NickNameBar
 
   update()
   {
-    this.bar.setPosition(this.parent.x, this.parent.y - this.gapY);
+    this.bar.setPosition(this.parent.x, this.parent.y - this.gapY); //needs to be limited in length
   }
 }

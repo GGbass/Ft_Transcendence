@@ -3,6 +3,7 @@ import { GameScene } from '../../game_user/scenes/Game';
 import { MainMenu } from '../../game_user/scenes/MainMenu';
 import { AUTO, Game } from 'phaser';
 import { Preloader } from '../../game_user/scenes/Preloader';
+import { OfflinePreview } from '@/game_user/scenes/OfflinePreview.ts';
 
 //  Find out more information about the Game Config at:
 //  https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig
@@ -21,7 +22,8 @@ const config: Phaser.Types.Core.GameConfig = {
     Preloader,
     MainMenu,
     GameScene,
-    GameOver
+    GameOver,
+    OfflinePreview
   ],
   physics: {
     default: 'matter',

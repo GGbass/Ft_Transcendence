@@ -1,14 +1,12 @@
 import { PlayerClient } from '../player/PlayerClient';
 import { Scene } from 'phaser';
 import { PlayerNetwork } from '../player/PlayerNetwork';
-import { PlayerInput } from '../../game_common/network/Interfaces';
 import { PlayerSimulation } from '../gameplay/PlayerSimulation';
 import { GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
 import { Snapshot } from '@/game_common/gameplay/Simulation';
 import { EPlayerActionTypes, Player } from '@/game_common/gameobjects/Player';
 import { GameObject } from '@/game_common/gameobjects/GameObject';
 import { SpriteFactory } from '../render/SpriteFactory';
-import { IAnimationModes } from '@/game_common/animation/Animator';
 import { EntitySprite } from '../render/EntitySprite';
 
 

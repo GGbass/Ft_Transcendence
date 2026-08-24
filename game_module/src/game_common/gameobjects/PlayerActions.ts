@@ -1,7 +1,7 @@
 import { MatterData } from "@/game_server/utils/WorldConstructor";
 import { CollisionMasks, CollisionTypes } from "../utility/Constructors";
 import Matter, { Bodies, Body, Composite, Query } from "matter-js";
-import { EPlayerActionTypes, Player, PlayerConfig } from "./Player";
+import { EPlayerActionTypes, Player } from "./Player";
 import { GameObjectFactory } from "../gameplay/Factory";
 import { GameObject, GameObjectType } from "./GameObject";
 

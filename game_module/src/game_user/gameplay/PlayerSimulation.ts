@@ -1,6 +1,6 @@
 import { Simulation, SnapObject, Snapshot } from "@/game_common/gameplay/Simulation";
 import { PlayerInput } from "@/game_common/network/Interfaces";
-import { GameObject } from "@/game_common/gameobjects/GameObject";
+import { GameObject, GameObjectType } from "@/game_common/gameobjects/GameObject";
 import { GameConstructData, GameMap } from "../../game_common/utility/SharedConfig";
 import { Body} from "matter-js";
 import { RetroQueue } from "@/game_common/utility/RetroQueue";
@@ -149,6 +149,11 @@ export class PlayerSimulation extends Simulation
   debugMatter()
   {
     return this.matter;
+  }
+
+  offlineAddPlayer(label: string): GameObject | undefined
+  {
+    return this.factory.create(GameObjectType.player, label);
   }
 
   // getInputCurrent(): PlayerInput | undefined

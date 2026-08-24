@@ -3,7 +3,7 @@ import { EventBus } from '../../game_common/main/EventBus';
 import { GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
 import { PlayerNetwork } from '../player/PlayerNetwork';
 import { MatchData } from '@/game_common/network/Interfaces';
-import { EPlayerActionTypes, G_ActionAnimMap, G_AnimActionMap, PlayerConfig } from '@/game_common/gameobjects/Player';
+import { EPlayerActionTypes, G_AnimActionMap, PlayerConfig } from '@/game_common/gameobjects/Player';
 import { ObjectConstructData } from '@/game_common/utility/Constructors';
 import { IPlayerParams } from '@/game_common/gameobjects/Player';
 import { IAttackProfile } from '@/game_common/gameobjects/PlayerActions';
@@ -39,6 +39,7 @@ export class MainMenu extends Scene
           align: 'center'
       }).setOrigin(0.5).setDepth(100);
       this.parseConfig();
+      this.registry.set("g_config", this.config);
       this.offlineMode = new URLSearchParams(window.location.search).get("mode") === "offline";
       if (this.offlineMode)
       {
@@ -47,7 +48,6 @@ export class MainMenu extends Scene
       }
       this.network = new PlayerNetwork(this.events);
       this.setNetwork(); //placeholder starting match with index 0
-      this.registry.set("g_config", this.config);
       this.registry.set("g_network", this.network);
       EventBus.emit('current-scene-ready', this);
     }

@@ -4,7 +4,7 @@ import { PlayerInput } from "../network/Interfaces";
 import { Body, Engine} from "matter-js";
 import { GameObject, GameObjectType, IObjectState } from "../gameobjects/GameObject";
 import { GameObjectFactory } from "./Factory";
-import { EPlayerActionTypes, Player } from "../gameobjects/Player";
+import { Player } from "../gameobjects/Player";
 import { IAnimationModes } from "../animation/Animator";
 import { EventQueue } from "../utility/EventQueue";
 import EventEmitter from "eventemitter3";

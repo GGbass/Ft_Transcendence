@@ -4,6 +4,7 @@ import Matter, { Body } from "matter-js";
 import { Animator } from "@/game_common/animation/Animator";
 import { NickNameBar } from "../ui/Nickname";
 import { Hitbox } from "@/game_common/utility/Constructors";
+import { Player } from "@/game_common/gameobjects/Player";
 
 
 const DF_CHAR_SCALE = 2;
@@ -21,6 +22,7 @@ export class EntitySprite
   animator?: Animator;
   nick?: NickNameBar;
   debugHitbox: Phaser.GameObjects.RenderTexture;
+  debugBoxes: Phaser.GameObjects.RenderTexture[];
 
   constructor(sprite: Phaser.GameObjects.Sprite, parent: GameObject, hitbox: Hitbox)
   {
@@ -33,18 +35,32 @@ export class EntitySprite
     this.facing = 1;
     this.sprite.setScale(DF_CHAR_SCALE, DF_CHAR_SCALE);
     this.offset = {x:hitbox.xOffset, y: hitbox.yOffset};
+    //debug
     this.debugHitbox = this.scene.add.renderTexture(0,0, hitbox.width, hitbox.height);
     this.debugHitbox.fill(0xff0000, 0.3); // Fill with red color
     this.debugHitbox.render();
+    const attackBodies = parent.controller.attack.bodies;
+    this.debugBoxes = new Array<Phaser.GameObjects.RenderTexture>();
+    this.debugBoxes.push(this.scene.add.renderTexture(0,0, parent.config.moves[0].box.width, parent.config.moves[0].box.height));
+    this.debugBoxes[0].fill(0x0000ff, 0.3);
+    this.debugBoxes[0].render();
+    this.debugBoxes.push(this.scene.add.renderTexture(0,0, parent.config.moves[1].box.width, parent.config.moves[1].box.height));
+    this.debugBoxes[1].fill(0x00ff00, 0.3);
+    this.debugBoxes[1].render();
   }
 
   update()
   {
     if (this.body)
     {
-      const pos = Matter.Vector.add(this.body.position, this.offset);
+      var pos = Matter.Vector.add(this.body.position, this.offset);
       this.sprite.setPosition(pos.x, pos.y);
+      //debug
       this.debugHitbox.setPosition(this.body.position.x, this.body.position.y);
+      pos = this.parent.controller.attack.bodies[0].position;
+      this.debugBoxes[0].setPosition(pos.x, pos.y);
+      pos = this.parent.controller.attack.bodies[1].position;
+      this.debugBoxes[1].setPosition(pos.x, pos.y);
     }
     if (this.facing !== this.parent.state.facing)
     {
@@ -58,6 +74,11 @@ export class EntitySprite
       const state: {label: string, frame: number} = this.parent.animator.getState();
       const frame = this.scene.anims.get(state.label).getFrameAt(state.frame);
       this.sprite.setFrame(frame.frame);
+    }
+    //debug
+    if (this.parent.controller)
+    {
+      (this.parent as Player).controller.attack.bodies;
     }
   }
 

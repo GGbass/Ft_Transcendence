@@ -33,7 +33,6 @@ export class GameScene extends Scene
     this.mapConfig = mapConfig;
     this.network = this.registry.get("g_network");
     this.config = this.registry.get("g_config");
-    console.log("chars", this.config.characters);
     this.network.setEvents(this.events);
     this.spriteFactory = new SpriteFactory(this, this.config);
   }

@@ -12,7 +12,12 @@ export default defineConfig({
     strictPort: true,
     proxy:
     {
-      "api": "http://127.0.0.1:8000"
+      "api": "http://127.0.0.1:8000",
+      "/game": {
+        target: "http://127.0.0.1:8080",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/game/, "")
+      }
     },
     /* watch: 
     {

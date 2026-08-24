@@ -1,0 +1,92 @@
+.header {
+	color: var(--header-text-color, #ffffff);
+}
+
+.header__inner {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	max-width: 80rem;
+	margin-left: auto;
+	margin-right: auto;
+	padding: 1rem 1.5rem;
+}
+
+@media (min-width: 640px) {
+	.header__inner {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+	}
+}
+
+.header__nav {
+	display: flex;
+	align-items: center;
+	gap: 1.5rem;
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+	color: var(--header-text-color, #f8fafc);
+}
+
+.navLink {
+	color: rgba(248, 252, 250, 0.706);
+	transition: color 150ms;
+}
+
+.navLink:hover {
+	color: var(--nav-hover-color, #ffffff);
+}
+
+.navLink--active {
+	font-weight: 600;
+	color: #ffffff;
+}
+
+.ft_transcendence {
+	font-size: 0.875rem;
+	font-weight: 600;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	text-decoration-line: underline;
+	text-decoration-color: rgba(255, 255, 255, 0.8);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 4px;
+	color: var(--header-text-color, #f8fafc);
+	transition: color 150ms, text-decoration-color 150ms;
+}
+
+.ft_transcendence:hover {
+	color: var(--nav-hover-color, #ffffff);
+	text-decoration-color: var(--nav-hover-color, #ffffff);
+}
+
+.LanguageButton {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.1rem 0.1rem;
+	border: 2;
+	border-radius: 0.5rem;
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+	color: var(--header-text-color, #f8fafc);
+	transition: background-color 150ms, color 150ms;
+	cursor: pointer;
+}
+
+.LanguageButton:hover {
+	background-color: rgba(248, 252, 250, 0.22);
+}
+
+.LanguageButton__icon {
+	width: 1.25rem;
+	height: 1.25rem;
+	flex: none;
+	stroke: currentColor;
+	stroke-width: 1.5;
+	fill: none;
+}
+
+.LanguageButton__icon path {
+	stroke-linejoin: round;
+}

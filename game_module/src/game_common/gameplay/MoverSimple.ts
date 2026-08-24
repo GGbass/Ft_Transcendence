@@ -129,10 +129,10 @@ export class MoverPlayer
   }
   private dodge()
   {
+    this.setState(EPlayerActionTypes.dodge);
     let target = this.state.facing * this.params.speedBase * 2;
     Body.setVelocity(this.body, {x: target, y: this.body.velocity.y});
     this.state.isInvulnerable = true;
-    this.setState(EPlayerActionTypes.dodge);
   }
 
   private feetHit(body: Body)

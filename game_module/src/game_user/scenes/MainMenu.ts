@@ -99,6 +99,8 @@ export class MainMenu extends Scene
       player.frames.forEach((frame: IFrameData) => {
         const action = G_AnimActionMap.get(frame.type) as EPlayerActionTypes;
         player.durations[action] = frame.duration;
+        if (action === EPlayerActionTypes.ranged)
+          player.durations[EPlayerActionTypes.block] = frame.duration;
       })
     });
     this.config.gameObjects.forEach((obj: ObjectConstructData) => {

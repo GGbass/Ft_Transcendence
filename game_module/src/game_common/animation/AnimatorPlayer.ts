@@ -21,7 +21,7 @@ export class AnimatorPlayer extends Animator
     const action = this.playerState.action;
     if (action !== EPlayerActionTypes.move)
       this.setAnim(G_ActionAnimMap.get(action)!, this.playerState.actionStep);
-    if(!this.updateMoveAnim())
+    else if(!this.updateMoveAnim())
         this.step();
   }
 

@@ -153,6 +153,8 @@ export class MatchManager{
       config.frames.forEach((frame: IFrameData) => {
         const action = G_AnimActionMap.get(frame.type) as EPlayerActionTypes;
         config.durations[action] = frame.duration;
+        if (action === EPlayerActionTypes.ranged)
+          config.durations[EPlayerActionTypes.block] = frame.duration;
       })
   }
 }

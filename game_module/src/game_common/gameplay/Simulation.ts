@@ -124,6 +124,7 @@ export class Simulation
     const player = this.matter.dynamics.get(id) as Player;
     if (!player)
       return ;
+    console.log("despawning", player.id);
     Body.setPosition(player.body, {x: -100, y: -100});
     player.state.isReady = false;
   }
@@ -185,12 +186,15 @@ export class Simulation
   private addListeners()
   {
     this.gameEvents.on("frag", (id: number, author: number) => {
-      this.eventQueue.add(this.matter.tick + 120, {type:"spawn", id: id}); //time should be in config
       this.scores.set(author, (this.scores.get(author) ?? 0) + 1);
       console.log(id, "'s head was pwned by", author);
       console.log("new scores", this.scores);
     })
-    this.gameEvents.on("dead", (id: number) => this.despawnPlayer(id));
+    this.gameEvents.on("dead", (id: number) =>
+    {
+      this.eventQueue.add(this.matter.tick + 120, {type:"spawn", id: id}); //time should be in config
+      this.despawnPlayer(id);
+    });
   };
 
   private executeEvent(event: TickEvents)

@@ -93,7 +93,6 @@ export class Player extends GameObject
     super(id, GameObjectType.player, config.label);
     this.params = config.params;
     this.config = config;
-    console.log("player config", config);
     this.state = {groundContacts: 0, InputVelocity: 0, actionStep: 0, actionEnd: 1, isOnGround: false, action: EPlayerActionTypes.move, isReady: false, isInvulnerable: false, facing: 1, hp: this.params.maxHP}
     this.matter = matter;
     this.events = events;
@@ -119,36 +118,41 @@ export class Player extends GameObject
 
   update()
   {
+    if (!this.state.isReady)
+      return ;
     this.state.actionStep++;
     this.controller.update();
     this.animator.update();
+    if (this.state.action === EPlayerActionTypes.dead && this.isLastStep() && this.state.isReady)
+    {
+      this.events.emit("dead", this.id);
+      console.log("emitting dead");
+    }
   }
 
   beHit(damage: number, hitOrigin: Matter.Vector, id: number)
   {
     if (this.state.isInvulnerable)
       return ;
-    if (this.state.action !== EPlayerActionTypes.block)
-      this.state.hp -= damage;
+    const dir = Normalize(this.body.position.x - hitOrigin.x);
+    if (this.state.action === EPlayerActionTypes.block && this.state.facing === -dir)
+    {
+      console.log("blocked");
+      return ;
+    }
+    this.state.hp -= damage;
     if (this.state.hp < 1)
     {
       this.die(id);
       return ;
     }
     this.controller.actionPlayer(EPlayerActionTypes.hit);
-    const pos = this.body.position;
-    const push = damage * this.params.poise;
-    const direction = Normalize(pos.x - hitOrigin.x);
-    const velocity = {
-      x: direction * push,
-      y: -push
-    }
-    Body.setVelocity(this.body, velocity);
-    this.state.facing = -direction;
+    this.bePushed(damage, dir);
   }
 
   die(id: number)
   {
+    this.state.hp = 0;
     this.controller.actionPlayer(EPlayerActionTypes.dead);
     Body.setVelocity(this.body, {x: 0, y:this.body.velocity.y});
     this.events.emit("frag", this.id, id);
@@ -179,5 +183,21 @@ export class Player extends GameObject
       default:
         return false;
     }
+  }
+
+  private isLastStep()
+  {
+    return this.state.actionStep >= this.state.actionEnd;
+  }
+
+  private bePushed(force: number, direction: number)
+  {
+    const push = force * this.params.poise;
+    const velocity = {
+      x: direction * push,
+      y: -push
+    }
+    Body.setVelocity(this.body, velocity);
+    this.state.facing = -direction;
   }
 }

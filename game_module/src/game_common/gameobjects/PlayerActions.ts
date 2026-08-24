@@ -45,8 +45,8 @@ export class PlayerAttacks
     this.factory = factory;
     this.attacks = player.config.moves;
     this.bodies = new Array<Body>();
-    this.bodies.push(Bodies.rectangle(-100, -100, this.attacks[0].box!.width, this.attacks[0].box!.height, {isSensor: true, collisionFilter: {category: CollisionTypes.attack, mask: CollisionMasks.attack}}));
-    this.bodies.push(Bodies.rectangle(-100, -100, this.attacks[1].box!.width, this.attacks[1].box!.height, {isSensor: true, collisionFilter: {category: CollisionTypes.attack, mask: CollisionMasks.attack}}));
+    this.bodies.push(Bodies.rectangle(-100, -100, this.attacks[0].box!.width, this.attacks[0].box!.height, {isSensor: true, isStatic: true, collisionFilter: {category: CollisionTypes.attack, mask: CollisionMasks.attack}}));
+    this.bodies.push(Bodies.rectangle(-100, -100, this.attacks[1].box!.width, this.attacks[1].box!.height, {isSensor: true, isStatic: true, collisionFilter: {category: CollisionTypes.attack, mask: CollisionMasks.attack}}));
     Composite.add(matter.world, this.bodies);
     this.state = {now: 0, type: EPlayerActionTypes.melee, isBoxHere:false, playersHit: new Set<number>()};
     this.boxCurrent = this.bodies[0];
@@ -57,14 +57,14 @@ export class PlayerAttacks
     switch(type)
     {
       case EPlayerActionTypes.melee:
-        if (step < this.attacks[0].start || step > this.attacks[0].end)
+        if (!this.checkStrike(0, step))
           return ;
         if (!this.state.isBoxHere)
           this.setBox(0);
         this.hit(0);
         break ;
       case EPlayerActionTypes.special:
-        if (step < this.attacks[1].start || step > this.attacks[1].end)
+        if (!this.checkStrike(1, step))
           return ;
         if (!this.state.isBoxHere)
           this.setBox(1);
@@ -78,11 +78,24 @@ export class PlayerAttacks
     }
   }
 
-  refresh()
+  private refresh()
   {
     this.state.playersHit.clear();
-    Body.setPosition(this.boxCurrent, {x: -100, y: -100});
+    //Body.setPosition(this.boxCurrent, {x: -100, y: -100});
     this.state.isBoxHere = false;
+  }
+
+  private checkStrike(index: number, step: number): boolean
+  {
+    if (step < this.attacks[index].start)
+      return false;
+    if (step >= this.attacks[index].end)
+    {
+      if (this.state.isBoxHere)
+        this.refresh();
+      return false;
+    }
+    return true;
   }
 
   private setBox(index: number)

@@ -4,6 +4,7 @@ import Matter, { Bodies, Body, Composite, Query } from "matter-js";
 import { EPlayerActionTypes, Player } from "./Player";
 import { GameObjectFactory } from "../gameplay/Factory";
 import { GameObject, GameObjectType } from "./GameObject";
+import { Projectile } from "./Projectile";
 
 export type AttackBox = {x: number, y: number, height: number, width: number};
 
@@ -23,8 +24,9 @@ export interface IAttackState
 {
   now: number,
   type: EPlayerActionTypes,
+  playersHit: Set<number>,
   isBoxHere: boolean,
-  playersHit: Set<number>
+  shift: Matter.Vector
 }
 
 
@@ -48,7 +50,7 @@ export class PlayerAttacks
     this.bodies.push(Bodies.rectangle(-100, -100, this.attacks[0].box!.width, this.attacks[0].box!.height, {isSensor: true, isStatic: true, collisionFilter: {category: CollisionTypes.attack, mask: CollisionMasks.attack}}));
     this.bodies.push(Bodies.rectangle(-100, -100, this.attacks[1].box!.width, this.attacks[1].box!.height, {isSensor: true, isStatic: true, collisionFilter: {category: CollisionTypes.attack, mask: CollisionMasks.attack}}));
     Composite.add(matter.world, this.bodies);
-    this.state = {now: 0, type: EPlayerActionTypes.melee, isBoxHere:false, playersHit: new Set<number>()};
+    this.state = {now: 0, type: EPlayerActionTypes.melee, isBoxHere:false, shift: {x: 0, y: 0},playersHit: new Set<number>()};
     this.boxCurrent = this.bodies[0];
   }
 
@@ -59,15 +61,13 @@ export class PlayerAttacks
       case EPlayerActionTypes.melee:
         if (!this.checkStrike(0, step))
           return ;
-        if (!this.state.isBoxHere)
-          this.setBox(0);
+        this.setBox(0);
         this.hit(0);
         break ;
       case EPlayerActionTypes.special:
         if (!this.checkStrike(1, step))
           return ;
-        if (!this.state.isBoxHere)
-          this.setBox(1);
+        this.setBox(1);
         this.hit(1);
         break ;
       case EPlayerActionTypes.ranged:
@@ -100,14 +100,14 @@ export class PlayerAttacks
 
   private setBox(index: number)
   {
-    if (index < 0 || index >= this.bodies.length)
-      return ;
-    if (this.boxCurrent !== this.bodies[index])
+    if (this.boxCurrent !== this.bodies[index] || !this.state.isBoxHere)
+    {
       Body.setPosition(this.boxCurrent, {x:-100, y:-100});
-    this.boxCurrent = this.bodies[index];
-    const shift = {x: this.attacks[index].box!.x * this.player.state.facing, y: this.attacks[index].box!.y};
-    Body.setPosition(this.boxCurrent, Matter.Vector.add(this.player.body.position, shift));
-    this.state.isBoxHere = true;
+      this.boxCurrent = this.bodies[index];
+      this.state.shift = {x: this.attacks[index].box!.x * this.player.state.facing, y: this.attacks[index].box!.y};
+      this.state.isBoxHere = true;
+    }
+    Body.setPosition(this.boxCurrent, Matter.Vector.add(this.player.body.position, this.state.shift));
   }
 
   private hit(index: number)
@@ -134,13 +134,14 @@ export class PlayerAttacks
     const profile = this.attacks[2];
     if (profile.type !== EPlayerActionTypes.ranged)
       return ;
-    const bullet = this.factory.create(GameObjectType.projectile, profile.label!);
+    const bullet = this.factory.create(GameObjectType.projectile, profile.label!) as Projectile;
     if (!bullet)
       return ;
     bullet.owner = this.player.id;
+    bullet.damage = this.attacks[2].damage;
     const shift = {x: this.attacks[2].box!.x * this.player.state.facing, y: this.attacks[2].box!.y};
-    Body.setPosition(bullet.body, Matter.Vector.add(this.player.body.position, shift));
-    bullet.fly(this.player.state.facing); //needs to be added
+    const start = Matter.Vector.add(this.player.body.position, shift);
+    bullet.fly(start, this.player.state.facing);
   }
 
 }

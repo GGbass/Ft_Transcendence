@@ -1,4 +1,4 @@
-import Matter, { Body } from "matter-js";
+import Matter, { Body, Composite } from "matter-js";
 import { Constructors, Hitbox } from "../utility/Constructors";
 import { MoverPlayer } from "../gameplay/MoverSimple";
 import { MatterData } from "../../game_server/utils/WorldConstructor";
@@ -33,7 +33,8 @@ export interface IPlayerParams
   maxHP: number,
   airDamping: number,
   meleeDamage: number,
-  poise: number // between 0 and 1
+  poise: number, // between 0 and 1
+  gravity: number
 }
 
 export interface IPlayerState extends IObjectState
@@ -101,6 +102,7 @@ export class Player extends GameObject
     this.animModes = config.animModes;
     this.controller = new MoverPlayer(this, this.matter, factory);
     this.animator = new AnimatorPlayer(this, this.body, this.state);
+    console.log("player created", this);
   }
 
   applyInput(input: PlayerInput)
@@ -123,11 +125,9 @@ export class Player extends GameObject
     this.state.actionStep++;
     this.controller.update();
     this.animator.update();
-    if (this.state.action === EPlayerActionTypes.dead && this.isLastStep() && this.state.isReady)
-    {
-      this.events.emit("dead", this.id);
-      console.log("emitting dead");
-    }
+    //gravity, should be in params probably
+    Body.applyForce(this.body, this.body.position, {x: 0, y: this.params.gravity});
+    this.checkDead();
   }
 
   beHit(damage: number, hitOrigin: Matter.Vector, id: number)
@@ -170,6 +170,7 @@ export class Player extends GameObject
   {
     if (this.events)
       this.events.removeAllListeners();
+    Composite.remove(this.matter.world, this.body);
   }
 
   private isInterruptible(type: EPlayerActionTypes): boolean
@@ -183,6 +184,12 @@ export class Player extends GameObject
       default:
         return false;
     }
+  }
+
+  private checkDead()
+  {
+    if (this.state.action === EPlayerActionTypes.dead && this.isLastStep() && this.state.isReady)
+      this.events.emit("dead", this.id);
   }
 
   private isLastStep()

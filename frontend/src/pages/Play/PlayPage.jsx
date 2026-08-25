@@ -14,7 +14,7 @@ const GAME_HEIGHT = config.server.windowHeight;
 // (VITE_GAME_PORT) instead of guessed by probing a list of numbers.
 
 // const GAME_DEV_PORT = Number(import.meta.env.VITE_GAME_PORT ?? 8081);
-const GAME_DEV_PORT = Number(8081);
+const GAME_DEV_PORT = Number(8080);
 const GAME_ORIGIN = `${window.location.protocol}//${window.location.hostname}:${GAME_DEV_PORT}`;
 
 console.log(`Launching GAME_ORIGIN: ${GAME_ORIGIN}`);

@@ -28,6 +28,7 @@ export class SpriteFactory
     }
     this.config.gameObjects.forEach((objectConfig: ObjectConstructData) =>
       this.constructors.get(objectConfig.type)?.set(objectConfig.label, objectConfig));
+    console.log("sprite factory constructors", this.constructors);
   }
 
   insert(obj: GameObject): EntitySprite
@@ -91,6 +92,7 @@ export class SpriteFactory
           var animData = this.cutFrames(objData.atlas.label, frame);
           objData.animModes[frame.type as keyof IAnimationModes] = animData;
         }
+        console.log("objData", objData);
       }
     })
   }

@@ -5,12 +5,12 @@ import { GameConstructData } from "../utility/SharedConfig";
 import { Player, PlayerConfig } from "../gameobjects/Player";
 import { Composite } from "matter-js";
 import { GameEvents } from "./Simulation";
+import { IProjectileData, Projectile } from "../gameobjects/Projectile";
 
 export class GameObjectFactory
 {
   private matter: MatterData;
   private events: GameEvents;
-  private data: Map<GameObjectType, ObjectConstructData>;
   private constructorMap: Map<GameObjectType, (id:number, label: string) => GameObject | undefined>;
   private destructorMap: Map<GameObjectType, (obj: GameObject) => void>;
   readonly config: GameConstructData;
@@ -20,10 +20,6 @@ export class GameObjectFactory
     this.matter = matter;
     this.config = config;
     this.events = events;
-    this.data = new Map<GameObjectType, ObjectConstructData>;
-    this.config.gameObjects.forEach((object: ObjectConstructData) =>{
-      this.data.set(object.type, object);
-    })
     this.defineMaps();
   }
 
@@ -60,15 +56,6 @@ export class GameObjectFactory
     return gameObject;
   };
 
-  private addToWorld(gameObject: GameObject)
-  {
-    if (!gameObject.body)
-      return ;
-    const bodies = Composite.allBodies(this.matter.world);
-    if (!bodies.includes(gameObject.body))
-      Composite.add(this.matter.world, gameObject.body);
-  }
-
   remove(id: number | GameObject)
   {
     let gameObject: GameObject | undefined;
@@ -78,27 +65,46 @@ export class GameObjectFactory
       gameObject = id;
     if (!gameObject)
       return ;
+    this.removeFromWorld(gameObject);
     const destroy = this.destructorMap.get(gameObject.type)?.bind(this);
     if (!destroy)
       return ;
     destroy(gameObject);
   }
 
-  //maybe an object pool here for speed, probably unnecessary
+  //maybe an object pool here for speed and memory, probably unnecessary
+
+  private addToWorld(gameObject: GameObject)
+  {
+    if (!gameObject.body)
+      return ;
+    const bodies = Composite.allBodies(this.matter.world);
+    if (!bodies.includes(gameObject.body))
+      Composite.add(this.matter.world, gameObject.body);
+  }
+
+  private removeFromWorld(gameObject: GameObject)
+  {
+    if (!gameObject.body)
+      return ;
+    Composite.remove(this.matter.world, gameObject.body);
+    this.matter.dynamics.delete(gameObject.id);
+    this.matter.idObjectMap.delete(gameObject.id);
+  }
 
   private defineMaps()
   {
     this.constructorMap = new Map<GameObjectType, (this: any, id:number, label: string) => GameObject>;
     this.constructorMap.set(GameObjectType.player, this.constructPlayer);
-    //this.constructorMap.set(GameObjectType.projectile, this.constructPojectile);
+    this.constructorMap.set(GameObjectType.projectile, this.constructProjectile);
     //this.constructorMap.set(GameObjectType.spawnPoint, this.constructSpawn);
     this.destructorMap = new Map<GameObjectType, (this: any, obj: GameObject) => void>;
     this.destructorMap.set(GameObjectType.player, this.destroyPlayer);
-    //this.destructorMap.set(GameObjectType.projectile, this.destroyPojectile);
+    this.destructorMap.set(GameObjectType.projectile, this.destroyProjectile);
     //this.destructorMap.set(GameObjectType.spawnPoint, this.destroySpawn);
   }
 
-  constructPlayer(id:number, label: string): GameObject | undefined
+  private constructPlayer(id:number, label: string): GameObject | undefined
   {
     const playerConfig = this.config.characters.find((value: PlayerConfig) => value.label === label);
     if (!playerConfig)
@@ -107,12 +113,24 @@ export class GameObjectFactory
     return player;
   }
 
-  destroyPlayer(obj: GameObject)
+  private destroyPlayer(obj: GameObject)
   {
     const player = obj as Player;
     player.destroy();
-    Composite.remove(this.matter.world, player.body);
-    this.matter.dynamics.delete(player.id);
-    this.matter.idObjectMap.delete(player.id);
+  }
+
+  private constructProjectile(id: number, label: string): GameObject | undefined
+  {
+    const config = this.config.gameObjects.find((obj: ObjectConstructData) => (obj.type === GameObjectType.projectile && obj.label === label));
+    if (!config)
+      return undefined;
+    const projectile = new Projectile(id, config as IProjectileData, this.matter, this.events);
+    return projectile;
+  }
+
+  private destroyProjectile(obj: GameObject)
+  {
+    const projectile = obj as Projectile;
+    projectile.destroy();
   }
 }

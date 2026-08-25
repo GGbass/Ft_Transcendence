@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'fs';
 import { GameNetwork } from './Network';
 import EventEmitter from 'eventemitter3';
 import { ManagerEvents, MatchData, ServerSocket } from '../../game_common/network/Interfaces';
-import { Hitbox} from '@/game_common/utility/Constructors';
+import { Hitbox, ObjectConstructData} from '@/game_common/utility/Constructors';
 import { DF_PORT, GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
 import { PUBLIC_FOLDER } from '../gameplay/ServerSimulation';
 import { IAnimationData, IFrameData } from '@/game_common/animation/Animator';
@@ -115,19 +115,19 @@ export class MatchManager{
     this.config = JSON.parse(confString) as GameConstructData;
     this.config.maps.forEach((map: GameMap) =>
     {
-      if (!existsSync(PUBLIC_FOLDER + map.tileMap.fileName))
-        return ;
       confString = readFileSync(PUBLIC_FOLDER + map.tileMap.fileName, "utf-8");
       map.worldConfig = JSON.parse(confString);
     })
     this.config.characters.forEach((char: PlayerConfig) =>
     {
-      if (!existsSync(PUBLIC_FOLDER + char.data.fileName))
-        return ;
       confString = readFileSync(PUBLIC_FOLDER + char.data.fileName, "utf-8");
       this.parseCharacter(char, confString);
     })
-    this.config.server = this.config.server;
+    this.config.gameObjects.forEach((obj: ObjectConstructData) =>
+    {
+      confString = readFileSync(PUBLIC_FOLDER + obj.data.fileName, "utf-8");
+      this.parseGameObject(obj, confString);
+    });
     this.config.server.frameTime = 1000 / (this.config.server.fps ?? 60);
   }
 
@@ -139,14 +139,7 @@ export class MatchManager{
       config.params = charConf.gameplay.params as IPlayerParams;
       config.animModes = {idle:{label: '', numFrames: 0, duration: 0, ticksPerFrame: 1, inverseTPF: 1}};
       config.frames.forEach((frame: IFrameData) => {
-        const animData: IAnimationData = {
-          label: frame.label,
-          numFrames: frame.numberFrames,
-          duration: frame.duration,
-          ticksPerFrame: frame.duration / frame.numberFrames,
-          inverseTPF: frame.numberFrames / frame.duration
-        }
-        config.animModes[frame.type] = animData;
+        config.animModes[frame.type] = this.createAnimData(frame);
       })
       config.moves = charConf.gameplay.moves as IAttackProfile[];
       config.durations = new Array<number>(EPlayerActionTypes.dead + 1);
@@ -156,5 +149,28 @@ export class MatchManager{
         if (action === EPlayerActionTypes.ranged)
           config.durations[EPlayerActionTypes.block] = frame.duration;
       })
+  }
+
+  private parseGameObject(config: ObjectConstructData, confString: string)
+  {
+    const objConf = JSON.parse(confString);
+    config.frames = objConf.frames;
+    config.hitbox = objConf.hitbox as Hitbox;
+    config.speed = objConf.speed;
+    config.animModes = {idle:{label: '', numFrames: 0, duration: 0, ticksPerFrame: 1, inverseTPF: 1}};
+    config.frames.forEach((frame: IFrameData) => {
+      config.animModes[frame.type] = this.createAnimData(frame);
+    })
+  }
+
+  private createAnimData(frame: IFrameData): IAnimationData
+  {
+    return {
+      label: frame.label,
+      numFrames: frame.numberFrames,
+      duration: frame.duration,
+      ticksPerFrame: frame.duration / frame.numberFrames,
+      inverseTPF: frame.numberFrames / frame.duration
+    }
   }
 }

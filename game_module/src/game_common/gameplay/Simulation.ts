@@ -18,7 +18,8 @@ type TickEvents = EventInput | EventSpawn | EventDespawn;
 export interface IGameEventTypes
 {
   frag: (id: number, author: number) => void,
-  dead: (id: number) => void
+  dead: (id: number) => void,
+  destroy: (id: number) => void
 }
 
 export class GameEvents extends EventEmitter<IGameEventTypes> {}
@@ -92,8 +93,6 @@ export class Simulation
     events?.forEach((event: TickEvents) => this.executeEvent(event));
     this.matter.dynamics.forEach((obj: GameObject) => {if (obj.update) obj.update();})
     Engine.update(this.matter.engine, this.matter.timer.fixedDelta);
-    // if (events)
-    //   console.log("after move", this.matter.tick, this.matter.dynamics.get(6)?.body.position);
     this.matter.tick++;
   }
 
@@ -195,6 +194,7 @@ export class Simulation
       this.eventQueue.add(this.matter.tick + 120, {type:"spawn", id: id}); //time should be in config
       this.despawnPlayer(id);
     });
+    this.gameEvents.on("destroy", (id: number) => this.factory.remove(id));
   };
 
   private executeEvent(event: TickEvents)

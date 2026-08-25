@@ -81,7 +81,7 @@ export class GameScene extends Scene
   selectHero()
   {
     //should be a selection menu in UI
-    this.network.sock.emit("selectHero", "crystal_mauler");
+    this.network.sock.emit("selectHero", "metal_bladekeeper");
   }
 
   reconcileSprites()

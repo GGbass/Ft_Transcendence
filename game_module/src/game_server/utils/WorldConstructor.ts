@@ -42,6 +42,7 @@ export async function constructWorld(worldConfig: any, config: GameConstructData
 export function initializeMatter(worldConfig: any, config: GameConstructData): MatterData
 {
   const partMatter: Partial<MatterData> = {};
+  console.log("worldconfig", worldConfig);
   partMatter.engine = Engine.create(worldConfig.physics ?? { gravity: { y: 3, x: 0 } });
   partMatter.world = partMatter.engine.world;
   partMatter.tick = 0;

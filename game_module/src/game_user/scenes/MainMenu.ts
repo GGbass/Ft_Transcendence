@@ -104,7 +104,10 @@ export class MainMenu extends Scene
       })
     });
     this.config.gameObjects.forEach((obj: ObjectConstructData) => {
-      obj = this.cache.json.get(obj.data.label);
+      const objConfig = this.cache.json.get(obj.data.label);
+      obj.frames = objConfig.frames;
+      obj.hitbox = objConfig.hitbox;
+      obj.speed = objConfig.speed;
     });
   }
 

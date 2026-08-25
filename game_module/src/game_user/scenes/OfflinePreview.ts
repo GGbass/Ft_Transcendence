@@ -36,12 +36,13 @@ export class OfflinePreview extends Scene
     this.constructTilemap(this.mapConfig);
     this.player = new PlayerClient(this);
     this.events.once("worldConstructed", () => {
-      const id = this.sim.offlineAddPlayer("crystal_mauler")!.id;
+      const id = this.sim.offlineAddPlayer("metal_bladekeeper")!.id;
       this.player.localId = id;
       this.player.player = this.sim.getObjectMap().get(id) as Player;
       this.addListeners();
       this.sim.spawnPlayer(id);
       this.sim.start();
+      this.sim.debugPlayerState();
     })
   }
 
@@ -54,7 +55,10 @@ export class OfflinePreview extends Scene
       {
         const input = this.sim.getInput();
         if (input)
+        {
           this.sim.addEvent(this.sim.getTick(), {type:"input", input: input});
+          this.sim.debugPlayerState();
+        }
       }
       this.reconcileSprites();
     }

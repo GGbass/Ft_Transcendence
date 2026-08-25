@@ -2,107 +2,95 @@
 
 .ToolsUsed 
 {
-  @apply items-center
-		gap-4
-		text-2xl
-		p-2
-		text-red-200
-		transition-colors
+	@apply items-center
+		gap-6
+		text-4xl
+		p-12
+		text-red-300
 		duration-500
 		cursor-pointer;
 }
 
 .ToolsUsed:hover 
 {
-  @apply text-red-900
+	@apply text-red-900
 		text-shadow-lg
 		text-shadow-blue-300;
+		transition: color 2.5s;
 }
 
-.FeaturesSection
-{
-	@apply mt-20
-		px-4
-		sm:px-6
-		lg:px-8;
+.FeaturesSection {
+	@apply 	mt-20
+			px-4
+			sm:px-6 
+			lg:px-8;
 }
-
-/* .FeaturesSection {
-  margin-left: 1px;
-  margin-right: auto;
-  max-width: 80rem;
-padding: 0.75rem 1rem;
-  box-sizing: content-box;
-} */
 
 .FeaturesGrid {
-  /* margin-top: 20.0rem; */
-  /* gap: 5rem; */
-  display: grid;
-  /* height: 50px;
-	width: 25%; */
+	@apply	grid
+			sm:grid-cols-3;
 }
 
 .FeatureCard {
-  /* border-inline-end: 4px; */
-  border-radius: 5rem;
-  border: 0px solid rgb(226 232 240);
-  /* background-color: rgb(255 255 255); */
-  background: transparent;
-  padding: 2.25rem;
-  box-shadow: 0 1px 2px 0 rgb(255, 255, 255);
-  margin-right: 5rem;
-  padding-bottom: 1.25px;
-  transition: box-shadow 150ms;
+  @apply 	rounded-[5rem]
+  			border-0
+			border-slate-200
+			bg-transparent
+			p-9
+			pb-[1.25px]
+			mr-20
+			shadow-[0_1px_2px_0_rgb(255,255,255)]
+			transition-shadow
+			duration-150;
 }
 
 .FeatureTitle {
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  font-weight: 600;
-  color: rgb(231, 234, 240);
+  @apply 	text-sm
+  			font-semibold
+			text-[#e7eaf0];
 }
 
 .FeatureText {
-  margin-top: 0.5rem;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  color: rgb(255, 255, 255);
+  @apply 	mt-2
+			text-sm
+			text-white;
 }
 
 .ConnectionTest {
-  margin-top: 25.5rem;
-  border: 1px solid transparent;
-  background-color: transparent;
-  padding: 0.25rem;
+  @apply 	mt-[25.5rem]
+  			border
+			border-transparent
+			bg-transparent
+			p-1;
 }
 
 .TextInsideConnectionTest {
-  font-size: 1.5rem;
-  line-height: 1.75rem;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  color: rgb(255 255 255);
-  transition: color 150ms;
+  @apply 	text-2xl
+			font-semibold
+			tracking-tight
+			text-white
+			transition-colors
+			duration-150;
 }
 
 .BackendStatusText {
-  margin-top: 0.25rem;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  color: rgb(71 85 105);
+  @apply 	mt-1
+  			text-sm
+			text-slate-600;
 }
 
 .BackendStatusConnected {
-  color: rgb(7, 205, 20);
+  @apply text-[#07cd14];
 }
 
 .BackendStatusFailed {
-  color: rgb(252, 252, 252);
+  @apply text-[#fcfcfc];
 }
 
-@media (min-width: 640px) {
-  .FeaturesGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+@media (min-width: 640px)
+{
+	.FeaturesGrid
+	{
+		grid-template-columns: repeat(3, minmax(4, 1fr));
+	}
 }

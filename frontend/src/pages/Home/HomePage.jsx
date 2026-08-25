@@ -4,39 +4,39 @@ import { translations } from "../../lib/translations";
 import PageBackground from "../../components/imgs/PageBackground/HomeBackground.jsx";
 
 function ToolsToggleButton({ showFeatures, onToggle, label, openLabel }) {
-  return (
-    <button
-      className="ToolsUsed"
-      type="button"
-      onClick={onToggle}
-      aria-expanded={showFeatures}
-      aria-controls="features-list"
-    >
-      {showFeatures ? openLabel : label}
-    </button>
-  );
+	return (
+	<button
+		className="ToolsUsed"
+		type="button"
+		onClick={onToggle}
+		aria-expanded={showFeatures}
+		aria-controls="features-list"
+	>
+	{showFeatures ? openLabel : label}
+	</button>
+	);
 }
 
 function checkBackendConnection( currentTranslations, isBackendConnected, backendStatus,)
 {
-  return (
-    <div className="ConnectionTest">
-      <p className="TextInsideConnectionTest">
-        {currentTranslations.backendTitle}
-      </p>
-      <p
-        className={`BackendStatusText ${
-          isBackendConnected === true
-            ? "BackendStatusConnected"
-            : isBackendConnected === false
-              ? "BackendStatusFailed"
-              : ""
-        }`}
-      >
-        {backendStatus}
-      </p>
-    </div>
-  );
+	return (
+	<div className="ConnectionTest">
+		<p className="TextInsideConnectionTest">
+			{currentTranslations.backendTitle}
+		</p>
+		<p
+		className={`BackendStatusText ${
+			isBackendConnected === true
+				? "BackendStatusConnected"
+			: isBackendConnected === false
+				? "BackendStatusFailed"
+			: ""
+		}`}>
+
+		{backendStatus}
+		</p>
+	</div>
+	);
 }
 
 export default function HomePage({ selectedLanguage }) {

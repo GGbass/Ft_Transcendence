@@ -28,7 +28,8 @@
       "jumpForce": 20,
       "airDamping": 0.7,
       "meleeDamage": 20,
-      "poise": 0.5
+      "poise": 0.5,
+      "gravity": 0.015
     }
   },
   "meta": { "atlas": "water_priestess_atlas.json" }

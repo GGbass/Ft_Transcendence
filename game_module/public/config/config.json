@@ -149,6 +149,25 @@
     }
   ],
   "gameObjects":[
+    {
+      "label": "knife",
+      "type": 5,
+      "data":
+      {
+        "label": "knife_data",
+        "fileName": "/assets/animation/objects/knife/knife_data.json"
+      },
+      "atlas":
+      {
+        "label": "knife_atlas",
+        "fileName": "/assets/animation/objects/knife/knife_atlas.json"
+      },
+      "image":
+      {
+        "label": "knife_image",
+        "fileName": "/assets/animation/objects/knife/knife.png"
+      }
+    }
   ],
   "server":{
     "port": 3000,

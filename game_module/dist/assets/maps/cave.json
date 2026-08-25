@@ -1,6 +1,10 @@
 {
   "label": "cave_tilemap",
   "compressionlevel":-1,
+  "physics":
+  {
+    "gravity": {"x": 0, "y": 0}
+  },
  "editorsettings":
     {
      "export":

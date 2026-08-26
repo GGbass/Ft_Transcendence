@@ -71,7 +71,7 @@ export class PlayerAttacks
         this.hit(1);
         break ;
       case EPlayerActionTypes.ranged:
-        if (step < this.attacks[2].end)
+        if (step !== this.attacks[2].end)
           return ;
         this.shoot();
         break ;
@@ -137,7 +137,7 @@ export class PlayerAttacks
     const bullet = this.factory.create(GameObjectType.projectile, profile.label!) as Projectile;
     if (!bullet)
       return ;
-    bullet.owner = this.player.id;
+    bullet.ownerId = this.player.id;
     bullet.damage = this.attacks[2].damage;
     const shift = {x: this.attacks[2].box!.x * this.player.state.facing, y: this.attacks[2].box!.y};
     const start = Matter.Vector.add(this.player.body.position, shift);

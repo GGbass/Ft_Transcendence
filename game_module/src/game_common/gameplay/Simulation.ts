@@ -38,7 +38,12 @@ export interface SnapObject
   anim?: {type: keyof IAnimationModes, now: number}
 }
 
-export type Snapshot = SnapObject[];
+export type Snapshot =
+{
+  tick: number;
+  snaps: SnapObject[];
+  idLast: number;
+}
 
 export class Simulation
 {
@@ -133,6 +138,7 @@ export class Simulation
     if (!player)
       return ;
     player.applyInput(input);
+    console.log("objects in sim", Array.from(this.matter.dynamics.keys()));
   }
 
   start()
@@ -194,7 +200,10 @@ export class Simulation
       this.eventQueue.add(this.matter.tick + 120, {type:"spawn", id: id}); //time should be in config
       this.despawnPlayer(id);
     });
-    this.gameEvents.on("destroy", (id: number) => this.factory.remove(id));
+    this.gameEvents.on("destroy", (id: number) => {
+      console.log("sim destroy", id);
+      this.factory.remove(id);
+    });
   };
 
   private executeEvent(event: TickEvents)
@@ -234,6 +243,11 @@ export class Simulation
   {
     const player = this.matter.dynamics.get(id) as Player;
     console.log("anim", player.animator.debugGetState());
+  }
+
+  getLastId()
+  {
+    return this.matter.idLast;
   }
 }
 

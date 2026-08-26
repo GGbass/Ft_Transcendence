@@ -55,10 +55,7 @@ export class OfflinePreview extends Scene
       {
         const input = this.sim.getInput();
         if (input)
-        {
           this.sim.addEvent(this.sim.getTick(), {type:"input", input: input});
-          this.sim.debugPlayerState();
-        }
       }
       this.reconcileSprites();
     }
@@ -75,7 +72,8 @@ export class OfflinePreview extends Scene
     })
     const objectMap = this.sim.getObjectMap();
     this.spriteFactory.getSpriteMap().forEach((entity: EntitySprite, key: number) => {
-      if (!objectMap.has(key))
+      const current = objectMap.get(key);
+      if (!current || current.sprite !== entity)
         this.spriteFactory.remove(key);
     })
   }

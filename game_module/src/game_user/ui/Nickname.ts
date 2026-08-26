@@ -30,4 +30,9 @@ export class NickNameBar
     const pos = this.target.body.position;
     this.bar.setPosition(pos.x, pos.y - this.gapY); //needs to be limited in length
   }
+
+  destroy()
+  {
+    this.bar.destroy();
+  }
 }

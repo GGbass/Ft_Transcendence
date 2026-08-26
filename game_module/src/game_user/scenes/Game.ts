@@ -44,7 +44,7 @@ export class GameScene extends Scene
     this.player = new PlayerClient(this);
     this.events.once("worldConstructed", () => {
       this.network.sock.once("playerReady", (snap: Snapshot, id: number) => {
-        this.sim.importSnapshot(0, snap);
+        this.sim.importSnapshot(snap);
         this.player.localId = id;
         this.player.player = this.sim.getObjectMap().get(id) as Player;
         this.network.sock.emit("playerReady");
@@ -67,6 +67,7 @@ export class GameScene extends Scene
         {
           this.network.sock.emit("input", this.sim.getTick(), input);
           this.sim.addEvent(this.sim.getTick(), {type:"input", input: input});
+          console.log("sim objects", this.sim.getObjectMap());
         }
       }
       this.reconcileSprites();
@@ -95,7 +96,8 @@ export class GameScene extends Scene
     })
     const objectMap = this.sim.getObjectMap();
     this.spriteFactory.getSpriteMap().forEach((entity: EntitySprite, key: number) => {
-      if (!objectMap.has(key))
+      const current = objectMap.get(key);
+      if (!current || current.sprite !== entity)
         this.spriteFactory.remove(key);
     })
   }
@@ -106,7 +108,7 @@ export class GameScene extends Scene
       console.log("game ready received", tick);
       this.sim.setTick(tick);
       this.sim.start();
-      this.network.sock.on("snapShot", (tick: number, snapshot: Snapshot) => this.sim.setLastSnap(tick, snapshot));
+      this.network.sock.on("snapShot", (snapshot: Snapshot) => this.sim.setLastSnap(snapshot));
       // this.network.sock.on("gamePause", (tick: number, isPaused: boolean) => {
       //   if (isPaused)
       //     this.sim.pause();

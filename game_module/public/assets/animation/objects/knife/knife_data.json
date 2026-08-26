@@ -3,20 +3,20 @@
   "fileName": "./assets/animation/objects/knife/knife_data.json",
   "frames": [
     { "label": "knife_idle", "type": "idle", "prefix": "projectile_throw_", "numberFrames": 1, "duration": 1 },
-    { "label": "knife_dead", "type": "dead", "prefix": "projectile_land_", "numberFrames": 5, "duration": 5 }
+    { "label": "knife_dead", "type": "dead", "prefix": "projectile_land_", "numberFrames": 5, "duration": 20 }
   ],
   "hitbox":
   {
     "height": 10,
     "width": 20,
-    "xOffset": 0,
-    "yOffset": -40,
+    "xOffset": -5,
+    "yOffset": 0,
     "options":{
       "friction": 0,
       "restitution": 0,
       "inertia": "Infinity"
     }
   },
-  "speed": 10,
+  "speed": 20,
   "meta": { "atlas": "knife_atlas.json" }
 }

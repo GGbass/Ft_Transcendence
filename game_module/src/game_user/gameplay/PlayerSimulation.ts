@@ -8,13 +8,12 @@ import { Animator } from "@/game_common/animation/Animator";
 
 interface SnapState
 {
-  snapTick: number,
+  snap: Snapshot,
+  tickTimes: RetroQueue<number>
   lookahead: number,
   lastCorrected: number,
   speedFactor: number,
   isApplied: boolean,
-  snap: Snapshot,
-  tickTimes: RetroQueue<number>
 }
 
 const DF_CORRECTION_FRAMES = 10;
@@ -32,7 +31,7 @@ export class PlayerSimulation extends Simulation
     this.eventsScene = events;
     this.lastInput = {id:0};
     const size = config.server.lookback;
-    this.snaps = {isApplied: true, lookahead: this.config.server.lookahead / 2, snapTick: 0, snap: [], tickTimes: new RetroQueue<number>(size), lastCorrected: 0, speedFactor: 1};
+    this.snaps = {isApplied: true, lookahead: this.config.server.lookahead / 2, snap: {tick:0, snaps: [], idLast: 0}, tickTimes: new RetroQueue<number>(size), lastCorrected: 0, speedFactor: 1};
   }
 
   override onConstructed(): void {
@@ -59,12 +58,11 @@ export class PlayerSimulation extends Simulation
     return undefined;
   }
 
-  setLastSnap(tick: number, snapshot: Snapshot)
+  setLastSnap(snapshot: Snapshot)
   {
-    this.snaps.tickTimes.push(tick, performance.now());
-    if (this.snaps.snapTick > tick)
+    this.snaps.tickTimes.push(snapshot.tick, performance.now());
+    if (this.snaps.snap.tick > snapshot.tick)
       return ;
-    this.snaps.snapTick = tick;
     this.snaps.snap = snapshot;
     this.snaps.isApplied = false;
   }
@@ -74,17 +72,17 @@ export class PlayerSimulation extends Simulation
     if (this.snaps.isApplied)
       return ;
     let currentTick = this.matter.tick;
-    this.matter.tick = this.snaps.snapTick;
-    this.importSnapshot(this.snaps.snapTick, this.snaps.snap);
-    for (let tick = this.snaps.snapTick + 1; tick < currentTick; tick++)
+    this.matter.tick = this.snaps.snap.tick;
+    this.importSnapshot(this.snaps.snap);
+    for (let tick = this.snaps.snap.tick + 1; tick < currentTick; tick++)
       this.step();
     this.snaps.isApplied = true;
-    this.updateDelta(this.snaps.snapTick + this.snaps.lookahead);
+    this.updateDelta(this.snaps.snap.tick + this.snaps.lookahead);
   }
 
-  importSnapshot(tick: number, snapshot: Snapshot)
+  importSnapshot(snapshot: Snapshot)
   {
-    for (const item of snapshot)
+    for (const item of snapshot.snaps)
     {
       let gameObject = this.matter.dynamics.get(item.id);
       if (gameObject && (gameObject.type !== item.type || gameObject.label !== item.label))
@@ -97,14 +95,15 @@ export class PlayerSimulation extends Simulation
       if (!gameObject)
         continue ;
       this.applySnap(gameObject, item);
-      gameObject.lastTick = tick;
+      gameObject.lastTick = snapshot.tick;
     }
 
     for (const obj of this.matter.dynamics.values())
     {
-      if (obj.lastTick !== tick)
+      if (obj.lastTick !== snapshot.tick)
         this.factory.remove(obj);
     }
+    this.matter.idLast = snapshot.idLast;
   }
 
   private applySnap(obj: GameObject, snap: SnapObject)

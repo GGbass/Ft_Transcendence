@@ -102,7 +102,7 @@ export class Player extends GameObject
     this.animModes = config.animModes;
     this.controller = new MoverPlayer(this, this.matter, factory);
     this.animator = new AnimatorPlayer(this, this.body, this.state);
-    console.log("player created", this);
+    // console.log("player created", this);
   }
 
   applyInput(input: PlayerInput)
@@ -168,9 +168,11 @@ export class Player extends GameObject
 
   destroy()
   {
-    if (this.events)
-      this.events.removeAllListeners();
+    // The event bus is shared by the whole simulation; clearing all listeners here
+    // wipes out the simulation-wide destroy/dead handlers and prevents later events
+    // from reaching the simulation.
     Composite.remove(this.matter.world, this.body);
+    this.sprite = undefined;
   }
 
   private isInterruptible(type: EPlayerActionTypes): boolean
@@ -189,7 +191,10 @@ export class Player extends GameObject
   private checkDead()
   {
     if (this.state.action === EPlayerActionTypes.dead && this.isLastStep() && this.state.isReady)
+    {
+      this.state.isReady = false;
       this.events.emit("dead", this.id);
+    }
   }
 
   private isLastStep()

@@ -56,5 +56,4 @@ export class ServerSimulation extends Simulation
     });
     return result;
   }
-
 }

@@ -42,12 +42,15 @@ export class Projectile extends GameObject
     this.damage = 0;
     this.hit = false;
     this.animator = new Animator(this);
-    this.body = Bodies.rectangle(-100, -100, config.hitbox.width, config.hitbox.height, {...config.hitbox.options, collisionFilter:{category: CollisionTypes.projectile, mask: CollisionMasks.projectile}});
+    this.body = Bodies.rectangle(-100, -100, config.hitbox.width, config.hitbox.height, {isSensor: true, ...config.hitbox.options, collisionFilter:{category: CollisionTypes.projectile, mask: CollisionMasks.projectile}});
+    this.body.plugin = this.body.plugin ?? {};
+    this.body.plugin.gameObject = this;
   }
 
   fly(start: Matter.Vector, dir: number)
   {
     this.speed *= dir;
+    this.state.facing = dir;
     this.animator.playAnim('idle');
     Body.setPosition(this.body, start);
     Body.setVelocity(this.body, {x: this.speed, y: 0});
@@ -57,8 +60,12 @@ export class Projectile extends GameObject
   {
     if (!this.hit)
       this.checkHit();
-    else if (this.animator.isLastTick())
+    this.animator.update();
+    if (this.hit && this.animator.getType() === "dead" && this.animator.isLastTick())
+    {
+      console.log("emitting destroy to ", this.id, this.events);
       this.events.emit("destroy", this.id);
+    }
   }
 
   //should be incorporated into the global collision event handler
@@ -72,12 +79,13 @@ export class Projectile extends GameObject
       const otherBody = collision.bodyA === this.body ? collision.bodyB : collision.bodyA;
       if (otherBody.parent === this.body)
         return ;
-      if (otherBody.label === 'ground')
+      if (otherBody.label === "ground")
         this.explode();
       const otherObject = otherBody.parent.plugin.gameObject as Player | undefined;
       if (!otherObject ||
         otherObject.type !== GameObjectType.player ||
-        otherObject.state.isInvulnerable)
+        otherObject.state.isInvulnerable ||
+        otherObject.id === this.ownerId)
         return ;
       otherObject.beHit(this.damage, this.body.position, this.ownerId);
       this.explode();
@@ -88,10 +96,12 @@ export class Projectile extends GameObject
   {
     this.animator.playAnim("dead");
     this.hit = true;
+    Body.setVelocity(this.body, {x: 0, y: 0});
   }
 
   destroy()
   {
+    this.sprite = undefined;
   }
 
 }

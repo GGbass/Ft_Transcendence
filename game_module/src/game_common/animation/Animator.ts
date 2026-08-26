@@ -138,6 +138,8 @@ export class Animator
 
   isLastTick(): boolean
   {
+    if (this.state.type === "dead" && this.state.now === (this.state.duration - 1))
+      console.log("dead tick", this.obj.id, this.state.now, this.state.duration);
     return this.state.now === (this.state.duration - 1);
   }
 }

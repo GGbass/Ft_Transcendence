@@ -59,8 +59,11 @@ export class SpriteFactory
     const entity = this.spriteMap.get(id);
     if (!entity)
       return ;
+    if (entity.parent?.sprite === entity)
+      entity.parent.sprite = undefined;
     entity.destroy();// should go into a pool instead
     this.spriteMap.delete(id);
+    console.log("removed, left", id, Array.from(this.spriteMap.keys()));
   }
 
   getSprite(id: number): EntitySprite | undefined
@@ -92,7 +95,6 @@ export class SpriteFactory
           var animData = this.cutFrames(objData.atlas.label, frame);
           objData.animModes[frame.type as keyof IAnimationModes] = animData;
         }
-        console.log("objData", objData);
       }
     })
   }

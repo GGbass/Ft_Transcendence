@@ -1,26 +1,87 @@
 /* @apply needs a reference to the file that actually imports "tailwindcss" */
 @reference "../../index.css";
 
-.RegistrationForm {
-  @apply mx-auto mt-1 flex w-full max-w-md flex-col gap-3 rounded-4xl border border-white/15 bg-white/5 p-8 shadow-2xl backdrop-blur-md;
+.RegistrationForm
+{
+	@apply	mx-auto
+			mt-50
+			flex
+			w-full
+			max-w-md
+			flex-col
+			gap-1
+			rounded-4xl
+			border
+			border-white/15
+			bg-white/5
+			p-6
+			shadow-2xl
+			backdrop-blur-md;
 }
 
-.FormField {
-  @apply flex flex-col gap-4 text-sm font-medium tracking-wide text-slate-100 uppercase;
+.FormField
+{
+	@apply	flex
+			flex-col
+			gap-4
+			text-sm
+			font-medium
+			tracking-wide
+			text-slate-100
+			uppercase;
 }
 
-.FormInput {
-  @apply w-full rounded-lg border border-white/30 bg-white/90 px-4 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-white focus:ring-2 focus:ring-white/70;
+.FormInput
+{
+	@apply	w-full
+			rounded-lg
+			border
+			border-white/30
+			bg-white/90
+			px-4
+			py-2.5
+			text-sm
+			text-slate-900
+			outline-none
+			transition
+			placeholder:text-slate-400
+			focus:border-white
+			focus:ring-2
+			focus:ring-white/70;
 }
 
-.FormSubmit {
-  @apply mt-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 shadow transition hover:bg-slate-200 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
+.FormSubmit
+{
+	@apply	mt-2
+			rounded-lg
+			bg-white
+			px-4
+			py-2.5
+			text-sm
+			font-semibold
+			text-slate-900
+			shadow
+			transition
+			hover:bg-slate-200
+			active:scale-[0.99]
+			disabled:cursor-not-allowed
+			disabled:opacity-60;
 }
 
-.FormError {
-  @apply text-xs font-normal tracking-normal text-red-300 normal-case;
+.FormError
+{
+	@apply	text-xs
+			font-normal
+			tracking-normal
+			text-red-300
+			normal-case;
 }
 
-.FormSuccess {
-  @apply text-sm font-normal tracking-normal text-emerald-300 normal-case;
+.FormSuccess
+{
+	@apply	text-sm
+			font-normal
+			tracking-normal
+		text-emerald-300
+			normal-case;
 }

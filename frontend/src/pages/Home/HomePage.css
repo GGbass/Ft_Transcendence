@@ -1,9 +1,15 @@
 @import "tailwindcss";
 
+.ToolsToggleButton
+{
+	@apply	flex
+			justify-center;
+}
+
 .ToolsUsed 
 {
 	@apply items-center
-		gap-6
+		gap-4
 		text-4xl
 		p-12
 		text-red-300
@@ -56,41 +62,45 @@
 			text-white;
 }
 
-.ConnectionTest {
-  @apply 	mt-[25.5rem]
-  			border
+.ConnectionTest
+{
+	@apply 	flex
+			justify-center
+			mt-[25.5rem]
+			border
 			border-transparent
 			bg-transparent
-			p-1;
+			p-12;
 }
 
-.TextInsideConnectionTest {
-  @apply 	text-2xl
+.TextInsideConnectionTest
+{
+	@apply text-2xl
 			font-semibold
 			tracking-tight
-			text-white
-			transition-colors
-			duration-150;
+			text-white;
 }
 
-.BackendStatusText {
-  @apply 	mt-1
-  			text-sm
+.BackendStatusText
+{
+	@apply 	flex justify-center
+			mt-1
+			text-sm
 			text-slate-600;
 }
 
 .BackendStatusConnected {
-  @apply text-[#07cd14];
+	@apply text-[#07cd14];
 }
 
 .BackendStatusFailed {
-  @apply text-[#fcfcfc];
+	@apply text-[#fcfcfc];
 }
 
 @media (min-width: 640px)
 {
 	.FeaturesGrid
 	{
-		grid-template-columns: repeat(3, minmax(4, 1fr));
+		grid-template-columns: repeat(6, minmax(4, 1fr));
 	}
 }

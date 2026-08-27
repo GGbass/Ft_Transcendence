@@ -1,46 +1,61 @@
-.header {
-	color: var(--header-text-color, #ffffff);
-	--header-text-color: #ffffff;
-	--nav-hover-color: #870000;
+@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.header
+{
+	@apply	bg-transparent;
+	background-color: rgba(56, 59, 60, 0.42); /* optional tint */
+	/* color: var(--header-text-color); */
+	color: var(--header-text-color, #faf1f1);
+	--header-text-color: #ece2e2;
+	--nav-hover-color: rgb(181, 38, 38), 27, 27);
 }
 
-.header__inner {
-	display: flex;
-	flex-direction: column;
-	gap: 0.75rem;
-	max-width: 80rem;
-	margin-left: auto;
-	margin-right: auto;
-	padding: 1rem 1.5rem;
+.header__inner 
+{
+	@apply	flex
+			flex-col
+			gap-3
+			max-w-7xl
+			mx-auto
+			p-6
+			sm:p-4;
 }
-
-@media (min-width: 640px) {
-	.header__inner {
-		flex-direction: row;
-		align-items: center;
-		justify-content: space-between;
+/* Responsive change to row on sm */
+@media (min-width: 640px)
+{
+	.header__inner
+	{
+		@apply	flex-row
+				items-center
+				justify-between;
 	}
 }
 
-.header__nav {
-	display: flex;
-	align-items: center;
-	gap: 1.5rem;
-	font-size: 0.875rem;
-	line-height: 1.25rem;
-	color: var(--header-text-color, #f8fafc);
+.header__nav 
+{
+	@apply	flex
+			items-center
+			gap-6
+			text-sm
+			leading-5;
 }
 
-.navLink {
-	color: rgba(248, 252, 250, 0.706);
+.navLink
+{
+	color: rgba(240, 236, 236, 0.706);
 	transition: color 150ms;
 }
 
-.navLink:hover {
+.navLink:hover
+{
 	color: var(--nav-hover-color, #ffffff);
 }
 
-.navLink--active {
+.navLink--active
+{
 	font-weight: 600;
 	color: #ffffff;
 }
@@ -59,12 +74,14 @@
 	transition: color 150ms, text-decoration-color 150ms;
 }
 
-.ft_transcendence:hover {
+.ft_transcendence:hover
+{
 	color: var(--nav-hover-color, #10b910); /* wtf */
 	text-decoration-color: var(--nav-hover-color, #a33838);
 }
 
-.LanguageButton {
+.LanguageButton
+{
 	position: relative;
 	display: inline-flex;
 	align-items: center;
@@ -82,7 +99,8 @@
 	/* box-shadow: 0px 2px 2px rgba(45, 191, 207, 0.05); */
 }
 
-.LanguageButton:hover {
+.LanguageButton:hover
+{
 	background-color: rgba(248, 252, 250, 0.12);
 }
 
@@ -95,7 +113,8 @@
 	fill: none;
 }
 
-.LanguageButton__icon path {
+.LanguageButton__icon path
+{
 	stroke-linejoin: round;
 }
 
@@ -122,11 +141,12 @@
 	border: 1px solid rgba(255, 255, 255, 0.12);
 	border-radius: 0.75rem;
 	background-color: rgba(15, 23, 42, 0.96);
-	box-shadow: 0 10px 25px rgba(238, 235, 35, 0.2);
+	box-shadow: 0 10px 25px rgba(187, 185, 40, 0.2)
 	backdrop-filter: blur(12px);
 }
 
-.LanguageMenuItem {
+.LanguageMenuItem
+{
 	border: 0;
 	padding: 0.75rem 1rem;
 	text-align: left;

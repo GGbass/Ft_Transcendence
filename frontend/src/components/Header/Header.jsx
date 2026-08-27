@@ -41,7 +41,7 @@ function LanguageSwitcher({ selectedLanguage, onSelect })
 				onClick={() => setShowLanguages((prev) => !prev)}
 				aria-expanded={showLanguages}
 				aria-haspopup="menu"
-			>
+		>
 				<svg
 					xmlns="http://www.w3.org/2000/svg"
 					viewBox="0 0 24 24"
@@ -87,9 +87,9 @@ function LanguageSwitcher({ selectedLanguage, onSelect })
 
 export default function Header({ selectedLanguage, onSelectLanguage })
 {
-	const location = useLocation();
-	const currentPath = `${location.pathname}${location.search}${location.hash}`;
-	const currentTranslations = translations[selectedLanguage.code];
+	const	location = useLocation();
+	const	currentPath = `${location.pathname}${location.search}${location.hash}`;
+	const	currentTranslations = translations[selectedLanguage.code];
 	return (
 		<header className="header">
 			<div className="header__inner">

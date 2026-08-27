@@ -5,12 +5,12 @@
 
 .header
 {
-	@apply	bg-transparent;
+	/* @apply	bg-transparent; */
 	background-color: rgba(56, 59, 60, 0.42); /* optional tint */
 	/* color: var(--header-text-color); */
 	color: var(--header-text-color, #faf1f1);
 	--header-text-color: #ece2e2;
-	--nav-hover-color: rgb(181, 38, 38), 27, 27);
+	--nav-hover-color: rgb(181, 38, 38);
 }
 
 .header__inner 
@@ -29,7 +29,7 @@
 	.header__inner
 	{
 		@apply	flex-row
-				items-center
+				/* items-center */
 				justify-between;
 	}
 }
@@ -54,10 +54,13 @@
 	color: var(--nav-hover-color, #ffffff);
 }
 
+/* Current route*/
+
 .navLink--active
 {
-	font-weight: 600;
-	color: #ffffff;
+	@apply font-medium
+			text-slate-400
+			text-shadow-lg;
 }
 
 .ft_transcendence

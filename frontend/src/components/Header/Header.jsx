@@ -9,6 +9,7 @@ const navLinks = [
 	{ href: "/about", key: "navAbout" }, /* currently unused */
 	{ href: "/testing", key: "navTesting" }, /* should be also deleted later */
 	{ href: "/play", key: "navPlay" },
+	{ href: "/login", key: "navLogin" }
 ];
 
 function LanguageSwitcher({ selectedLanguage, onSelect })

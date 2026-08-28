@@ -8,7 +8,6 @@ import RegisterPage from "./pages/Register/RegisterPage.jsx";
 import Testing from "./pages/Testing/Testing.jsx";
 import PlayPage from "./pages/Play/PlayPage.jsx";
 
-
 const LANGUAGE_STORAGE_KEY = "site-language";
 
 function resolveInitialLanguage()

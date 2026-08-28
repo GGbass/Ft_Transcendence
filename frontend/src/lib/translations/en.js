@@ -5,6 +5,8 @@ export default {
   navAbout: "About",
   navTesting: "Testing",
   navPlay: "Play",
+    /* login start */
+  navLogin: "Login",
   currentRoute: "Current route:",
   languageButtonLabel: "Languages",
   /* header end */

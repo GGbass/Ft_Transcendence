@@ -1,67 +1,28 @@
 {
   "label": "wizard",
   "fileName": "./assets/animation/wizard_data.json",
-  "frames":[
-          {
-            "label": "wizard_attack1",
-            "type": "attack1",
-            "prefix": "wizard_attack1_",
-            "numberFrames": 8,
-            "duration": 24
-          },
-          {
-            "label": "wizard_fall",
-            "type": "fall",
-            "prefix": "wizard_fall_",
-            "numberFrames": 2,
-            "duration": 40
-          },
-          {
-            "label": "wizard_hit",
-            "type": "hit",
-            "prefix": "wizard_hit_",
-            "numberFrames": 4,
-            "duration": 30
-          },
-          {
-            "label": "wizard_idle",
-            "type": "idle",
-            "prefix": "wizard_idle_",
-            "numberFrames": 6,
-            "duration": 90
-          },
-          {
-            "label": "wizard_jump",
-            "type": "jump",
-            "prefix": "wizard_jump_",
-            "numberFrames": 2,
-            "duration": 40
-          },
-          {
-            "label": "wizard_run",
-            "type": "walk",
-            "prefix": "wizard_run_",
-            "numberFrames": 8,
-            "duration": 64
-          }
-        ],
-  "gameplay":
-  {
-    "hitbox":
-    {
+  "frames": [
+    { "label": "wizard_attack1", "type": "attack1", "prefix": "wizard_attack1_", "numberFrames": 8, "duration": 24 },
+    { "label": "wizard_fall"   , "type": "fall"   , "prefix": "wizard_fall_"   , "numberFrames": 2, "duration": 40 },
+    { "label": "wizard_hit"    , "type": "hit"    , "prefix": "wizard_hit_"    , "numberFrames": 4, "duration": 30 },
+    { "label": "wizard_idle"   , "type": "idle"   , "prefix": "wizard_idle_"   , "numberFrames": 6, "duration": 90 },
+    { "label": "wizard_jump"   , "type": "jump"   , "prefix": "wizard_jump_"   , "numberFrames": 2, "duration": 40 },
+    { "label": "wizard_run"    , "type": "walk"   , "prefix": "wizard_run_"    , "numberFrames": 8, "duration": 64 }
+  ],
+  "gameplay": {
+    "hitbox": {
       "height": 86,
       "width": 57,
       "xOffset": -4,
       "yOffset": 10,
       "feetHeight": 10,
-      "options":{
+      "options": {
         "friction": 0,
         "restitution": 0,
         "inertia": "Infinity"
       }
     },
-    "params":
-    {
+    "params": {
       "speedBase": 6,
       "maxHP": 100,
       "jumpForce": 20,
@@ -71,14 +32,18 @@
       "gravity": 0.015
     }
   },
-  "camera":
-  {
-    "size": {"height": 320, "width": 240},
-    "deadzone": {"height": 160, "width": 120},
+  "camera": {
+    "size": {
+      "height": 320,
+      "width": 240
+    },
+    "deadzone": {
+      "height": 160,
+      "width": 120
+    },
     "lerp": 0.7
   },
-  "meta":
-  {
+  "meta": {
     "atlas": "wizard_atlas.json"
   }
 }

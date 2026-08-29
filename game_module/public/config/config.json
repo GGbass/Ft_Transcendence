@@ -167,6 +167,44 @@
         "label": "knife_image",
         "fileName": "/assets/animation/objects/knife/knife.png"
       }
+    },
+    {
+      "label": "arrow",
+      "type": 5,
+      "data":
+      {
+        "label": "arrow_data",
+        "fileName": "/assets/animation/objects/arrow/arrow_data.json"
+      },
+      "atlas":
+      {
+        "label": "arrow_atlas",
+        "fileName": "/assets/animation/objects/arrow/arrow_atlas.json"
+      },
+      "image":
+      {
+        "label": "arrow_image",
+        "fileName": "/assets/animation/objects/arrow/arrow.png"
+      }
+    },
+    {
+      "label": "bolt",
+      "type": 5,
+      "data":
+      {
+        "label": "bolt_data",
+        "fileName": "/assets/animation/objects/bolt/bolt_data.json"
+      },
+      "atlas":
+      {
+        "label": "bolt_atlas",
+        "fileName": "/assets/animation/objects/bolt/bolt_atlas.json"
+      },
+      "image":
+      {
+        "label": "bolt_image",
+        "fileName": "/assets/animation/objects/bolt/bolt.png"
+      }
     }
   ],
   "server":{

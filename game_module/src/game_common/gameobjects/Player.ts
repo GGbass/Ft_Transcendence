@@ -125,7 +125,6 @@ export class Player extends GameObject
     this.state.actionStep++;
     this.controller.update();
     this.animator.update();
-    //gravity, should be in params probably
     Body.applyForce(this.body, this.body.position, {x: 0, y: this.params.gravity});
     this.checkDead();
   }

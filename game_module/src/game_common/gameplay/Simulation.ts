@@ -35,7 +35,8 @@ export interface SnapObject
   velY?: number,
   angle?: number,
   state?: IObjectState,
-  anim?: {type: keyof IAnimationModes, now: number}
+  anim?: {type: keyof IAnimationModes, now: number},
+  proj?: {owner: number, damage: number}
 }
 
 export type Snapshot =
@@ -138,7 +139,6 @@ export class Simulation
     if (!player)
       return ;
     player.applyInput(input);
-    console.log("objects in sim", Array.from(this.matter.dynamics.keys()));
   }
 
   start()
@@ -166,9 +166,9 @@ export class Simulation
     return this.isConstructed && this.matter.isActive;
   }
 
-  exportState(): SnapObject[]
+  exportState(): Snapshot
   {
-    return Array.from(this.matter.dynamics, (pair:[number, GameObject]) =>
+    const snaps = Array.from(this.matter.dynamics, (pair:[number, GameObject]) =>
     {
       const obj = pair[1];
       const body: Body | undefined = obj.body;
@@ -183,9 +183,11 @@ export class Simulation
         velY: body?.velocity.y,
         angle: body?.angle,
         state: obj.state,
-        anim: anim
+        anim: anim,
+        proj: obj.owner ? {owner: obj.ownder, damage: obj.damage} : undefined
       } as SnapObject)
     })
+    return {tick:this.matter.tick, snaps: snaps, idLast: this.matter.idLast};
   }
 
   private addListeners()
@@ -201,7 +203,6 @@ export class Simulation
       this.despawnPlayer(id);
     });
     this.gameEvents.on("destroy", (id: number) => {
-      console.log("sim destroy", id);
       this.factory.remove(id);
     });
   };

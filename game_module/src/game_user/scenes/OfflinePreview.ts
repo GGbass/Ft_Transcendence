@@ -25,7 +25,6 @@ export class OfflinePreview extends Scene
   {
     this.config = this.registry.get("g_config");
     this.mapConfig = this.config.maps[0];
-    console.log("map conf", this.config);
     this.spriteFactory = new SpriteFactory(this, this.config);
   }
 
@@ -36,7 +35,7 @@ export class OfflinePreview extends Scene
     this.constructTilemap(this.mapConfig);
     this.player = new PlayerClient(this);
     this.events.once("worldConstructed", () => {
-      const id = this.sim.offlineAddPlayer("metal_bladekeeper")!.id;
+      const id = this.sim.offlineAddPlayer("water_priestess")!.id;
       this.player.localId = id;
       this.player.player = this.sim.getObjectMap().get(id) as Player;
       this.addListeners();

@@ -42,7 +42,7 @@ export class Projectile extends GameObject
     this.damage = 0;
     this.hit = false;
     this.animator = new Animator(this);
-    this.body = Bodies.rectangle(-100, -100, config.hitbox.width, config.hitbox.height, {isSensor: true, ...config.hitbox.options, collisionFilter:{category: CollisionTypes.projectile, mask: CollisionMasks.projectile}});
+    this.body = Bodies.rectangle(-100, -100, config.hitbox.width, config.hitbox.height, {isSensor: true, ...config.hitbox.options, frictionAir:0, collisionFilter:{category: CollisionTypes.projectile, mask: CollisionMasks.projectile}});
     this.body.plugin = this.body.plugin ?? {};
     this.body.plugin.gameObject = this;
   }
@@ -61,11 +61,8 @@ export class Projectile extends GameObject
     if (!this.hit)
       this.checkHit();
     this.animator.update();
-    if (this.hit && this.animator.getType() === "dead" && this.animator.isLastTick())
-    {
-      console.log("emitting destroy to ", this.id, this.events);
+    if (this.animator.getType() === "dead" && this.animator.isLastTick())
       this.events.emit("destroy", this.id);
-    }
   }
 
   //should be incorporated into the global collision event handler

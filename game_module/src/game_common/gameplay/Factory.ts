@@ -87,6 +87,7 @@ export class GameObjectFactory
   {
     if (!gameObject.body)
       return ;
+    gameObject.sprite = undefined;
     Composite.remove(this.matter.world, gameObject.body);
     this.matter.dynamics.delete(gameObject.id);
     this.matter.idObjectMap.delete(gameObject.id);

@@ -51,6 +51,7 @@ export class MoverPlayer
     //something about endurance here
     if (type === EPlayerActionTypes.secondary)
       type = this.player.config.moves[2].type; // probably can be done more elegantly
+    console.log("attack type", type);
     switch (type)
     {
       case EPlayerActionTypes.melee:
@@ -89,7 +90,7 @@ export class MoverPlayer
         this.state.actionStep = this.state.actionEnd;
       return ;
     }
-    if (this.state.actionStep > this.state.actionEnd)
+    if (this.state.actionStep >= this.state.actionEnd)
       this.refresh();
     switch(this.state.action)
     {

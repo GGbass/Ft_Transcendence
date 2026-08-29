@@ -67,7 +67,6 @@ export class GameScene extends Scene
         {
           this.network.sock.emit("input", this.sim.getTick(), input);
           this.sim.addEvent(this.sim.getTick(), {type:"input", input: input});
-          console.log("sim objects", this.sim.getObjectMap());
         }
       }
       this.reconcileSprites();
@@ -82,7 +81,7 @@ export class GameScene extends Scene
   selectHero()
   {
     //should be a selection menu in UI
-    this.network.sock.emit("selectHero", "metal_bladekeeper");
+    this.network.sock.emit("selectHero", "leaf_ranger");
   }
 
   reconcileSprites()
@@ -91,13 +90,15 @@ export class GameScene extends Scene
     gameObjects.forEach((obj:GameObject) => {
       let sprite: EntitySprite | undefined = obj.sprite;
       if (!sprite)
+      {
+        this.spriteFactory.remove(obj.id);
         sprite = this.spriteFactory.insert(obj);
+      }
       sprite.update();
     })
-    const objectMap = this.sim.getObjectMap();
     this.spriteFactory.getSpriteMap().forEach((entity: EntitySprite, key: number) => {
-      const current = objectMap.get(key);
-      if (!current || current.sprite !== entity)
+      const parent = gameObjects.get(key);
+      if (!parent || parent.sprite !== entity)
         this.spriteFactory.remove(key);
     })
   }

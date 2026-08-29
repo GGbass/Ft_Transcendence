@@ -1,11 +1,12 @@
 import { GameObject, GameObjectType, GameObjectTypesArray } from "@/game_common/gameobjects/GameObject";
-import { PlayerConfig } from "@/game_common/gameobjects/Player";
+import { Player, PlayerConfig } from "@/game_common/gameobjects/Player";
 import { ObjectConstructData } from "@/game_common/utility/Constructors";
 import { GameConstructData } from "@/game_common/utility/SharedConfig";
 import { IAnimationData, IFrameData, IAnimationModes } from "@/game_common/animation/Animator";
 import { HealthBar } from "../ui/HealthBar";
 import { EntitySprite } from "./EntitySprite";
 import { NickNameBar } from "../ui/Nickname";
+import { IProjectileData, Projectile } from "@/game_common/gameobjects/Projectile";
 
 type Sprite = Phaser.GameObjects.Sprite;
 
@@ -28,30 +29,20 @@ export class SpriteFactory
     }
     this.config.gameObjects.forEach((objectConfig: ObjectConstructData) =>
       this.constructors.get(objectConfig.type)?.set(objectConfig.label, objectConfig));
-    console.log("sprite factory constructors", this.constructors);
+    // console.log("sprite factory constructors", this.constructors);
   }
 
   insert(obj: GameObject): EntitySprite
   {
-    if (obj.type === GameObjectType.player)
+    switch (obj.type)
     {
-      const playerData = this.config.characters.find((player: PlayerConfig) => player.label === obj.label) as PlayerConfig;
-      const sprite = this.scene.add.sprite(-100, -100, playerData.image.label);
-      const health = new HealthBar(sprite, playerData.hitbox.height / 2 + 5, obj);
-      const nick = new NickNameBar(sprite, playerData.hitbox.height / 2 + 10, 'JOHN DOE', obj);
-      const entity = new EntitySprite(sprite, obj, playerData.hitbox);
-      entity.health = health;
-      entity.nick = nick;
-      this.spriteMap.set(obj.id, entity);
-      obj.sprite = entity;
-      return entity;
+      case GameObjectType.player:
+        return this.createPlayer(obj as Player);
+      case GameObjectType.projectile:
+        return this.createProjectile(obj as Projectile);
+      default:
+        return this.createGeneric(obj);
     }
-    const objData = this.constructors.get(obj.type)?.get(obj.label);
-    const sprite = this.scene.add.sprite(-100, -100, objData!.image.label);
-    const entity = new EntitySprite(sprite, obj, objData!.hitbox);
-    obj.sprite = entity;
-    this.spriteMap.set(obj.id, entity);
-    return entity;
   }
 
   remove(id: number)
@@ -63,7 +54,6 @@ export class SpriteFactory
       entity.parent.sprite = undefined;
     entity.destroy();// should go into a pool instead
     this.spriteMap.delete(id);
-    console.log("removed, left", id, Array.from(this.spriteMap.keys()));
   }
 
   getSprite(id: number): EntitySprite | undefined
@@ -120,6 +110,41 @@ export class SpriteFactory
       inverseTPF: frame.numberFrames / frame.duration
     }
     return animData;
+  }
+
+  private createPlayer(obj: Player)
+  {
+    const playerData = this.config.characters.find((player: PlayerConfig) => player.label === obj.label) as PlayerConfig;
+    const sprite = this.scene.add.sprite(-100, -100, playerData.image.label);
+    const health = new HealthBar(sprite, playerData.hitbox.height / 2 + 5, obj);
+    const nick = new NickNameBar(sprite, playerData.hitbox.height / 2 + 10, 'JOHN DOE', obj);
+    const entity = new EntitySprite(sprite, obj, playerData.hitbox);
+    entity.health = health;
+    entity.nick = nick;
+    this.spriteMap.set(obj.id, entity);
+    obj.sprite = entity;
+    return entity;
+  }
+
+  private createProjectile(obj: Projectile)
+  {
+    const objData = this.constructors.get(obj.type)?.get(obj.label) as IProjectileData;
+    const frame = this.scene.anims.get(objData.frames[0].label).frames[0];
+    const sprite = this.scene.add.sprite(-100, -100, frame.textureKey, 0);
+    const entity = new EntitySprite(sprite, obj, objData!.hitbox);
+    obj.sprite = entity;
+    this.spriteMap.set(obj.id, entity);
+    return entity;
+  }
+
+  private createGeneric(obj: GameObject)
+  {
+    const objData = this.constructors.get(obj.type)?.get(obj.label);
+    const sprite = this.scene.add.sprite(-100, -100, obj.label);
+    const entity = new EntitySprite(sprite, obj, objData!.hitbox);
+    obj.sprite = entity;
+    this.spriteMap.set(obj.id, entity);
+    return entity;
   }
 
 }

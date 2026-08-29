@@ -117,6 +117,11 @@ export class PlayerSimulation extends Simulation
     Object.assign(obj.state, snap.state);
     if (snap.anim)
       (obj.animator as Animator).setAnim(snap.anim.type, snap.anim.now);
+    if (snap.proj)
+    {
+      obj.owner = snap.proj.owner;
+      obj.damage = snap.proj.damage;
+    }
   }
 
   private updateDelta(targetTick: number)

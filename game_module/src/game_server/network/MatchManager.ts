@@ -27,7 +27,7 @@ export class MatchManager{
     this.playerMatch = new Map<string, string>();
     this.events = new EventEmitter<ManagerEvents>;
     this.createMatch("cave"); // placeholder
-    this.network.ioSock.on("connect", (socket: ServerSocket) =>{
+    this.network.ioSock.on("connection", (socket: ServerSocket) =>{
       socket.on("requestMatches", () => this.sendMatchList(socket));
       socket.on("joinMatch", (matchId: string) => this.joinMatch(socket.id, matchId));
       socket.on("leaveMatch", () => this.leaveMatch(socket.id));

@@ -54,7 +54,7 @@ export class Match {
     socket.emit("joinStatus", 0);
     socket.once("selectHero", (label: string) =>
     {
-      const localId = this.game.addPlayer(label);
+      const localId = this.game.addPlayer(label, playerId);
       this.playersMap.set(playerId, localId);
       this.addPlayerListen(socket, localId);
       socket.emit("playerReady", this.game.exportState(), localId);
@@ -78,6 +78,7 @@ export class Match {
         data.id = localId;
         this.game.addEvent(tick, {type:"input", input: data});
       });
+      //needs to leave a reconnect option
       socket.on("disconnect", () => {
         this.removePlayer(socket.id);
       })
@@ -87,6 +88,7 @@ export class Match {
 
   private checkStartMatch(socket: ServerSocket)
   {
+    //left for debug
     if (this.state.isStarted)
     {
       socket.emit("gameReady", this.game.getTick());
@@ -94,7 +96,7 @@ export class Match {
     }
     //placeholder, should probably start on some command
     let numReady = this.game.countReadyPlayers();
-    if (numReady >= this.game.mapConfig.worldConfig.minPlayers)
+    if (numReady >= this.game.mapConfig.worldConfig.numPlayers)
       this.startMatch();
   }
 

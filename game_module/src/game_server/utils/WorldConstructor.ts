@@ -56,7 +56,6 @@ export function initializeMatter(worldConfig: any, config: GameConstructData): M
   return partMatter as MatterData;
 }
 
-
 export function addStaticObject(config: ObjectConstructData, id: number)
 {
   let body: Body | undefined = undefined;

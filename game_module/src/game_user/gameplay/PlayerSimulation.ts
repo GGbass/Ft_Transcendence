@@ -129,12 +129,14 @@ export class PlayerSimulation extends Simulation
     let delta = this.matter.timer.delta;
     if (this.snaps.lastCorrected + DF_CORRECTION_FRAMES < targetTick)
     {
+      this.snaps.lastCorrected = this.matter.tick;
       const front = this.snaps.tickTimes.front();
       const back  = this.snaps.tickTimes.back();
+      if (front![0] <= back![0])
+        return ;
       delta = (front![1] - back![1]) / (front![0] - back![0]);
       const error = this.matter.tick - targetTick;
       this.snaps.speedFactor = 1 + Math.max(-0.02, Math.min(0.02, error * DF_CORRECTION_FACTOR));
-      this.snaps.lastCorrected = this.matter.tick;
     }
     this.matter.timer.setDelay(delta * this.snaps.speedFactor);
   }

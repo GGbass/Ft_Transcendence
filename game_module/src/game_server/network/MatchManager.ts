@@ -7,7 +7,7 @@ import EventEmitter from 'eventemitter3';
 import { ManagerEvents, MatchData, ServerSocket } from '../../game_common/network/Interfaces';
 import { Hitbox, ObjectConstructData} from '@/game_common/utility/Constructors';
 import { DF_PORT, GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
-import { PUBLIC_FOLDER } from '../gameplay/ServerSimulation';
+import { GameResult, PUBLIC_FOLDER } from '../gameplay/ServerSimulation';
 import { IAnimationData, IFrameData } from '@/game_common/animation/Animator';
 import { IAttackProfile } from '@/game_common/gameobjects/PlayerActions';
 
@@ -36,6 +36,10 @@ export class MatchManager{
     this.events.on("worldConstructed", (id: string) => {
       this.matches.get(id)!.state.isConstructed = true;
     })
+    this.events.on("matchEnded", (id: string, result: GameResult) => {
+      this.destroyMatch(id);
+      console.log("match ended", id, "result", result);
+    });
   }
 
   createMatch(label: string)

@@ -2,6 +2,7 @@ import { Server, Socket } from "socket.io";
 import { Socket as ClientSocket } from "socket.io-client";
 import { Snapshot } from "../gameplay/Simulation";
 import { EPlayerActionTypes } from "../gameobjects/Player";
+import { GameResult } from "@/game_server/gameplay/ServerSimulation";
 
 export interface PlayerInput
 {
@@ -51,7 +52,7 @@ export interface ManagerEvents
 {
   worldConstructed: (id: string) => void,
   matchReady: (id: string) => void,
-  matchEnded: (id: string) => void
+  matchEnded: (id: string, result: GameResult) => void
 }
 
 export type GameServer = Server<GameClientEvents, GameServerEvents>;

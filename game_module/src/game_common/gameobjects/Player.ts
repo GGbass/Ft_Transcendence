@@ -33,7 +33,7 @@ export interface IPlayerParams
   maxHP: number,
   airDamping: number,
   meleeDamage: number,
-  poise: number, // between 0 and 1
+  poise: number, // between 0 and 1, lower is tougher
   gravity: number
 }
 
@@ -79,6 +79,7 @@ export const G_AnimActionMap = new Map<keyof IAnimationModes, EPlayerActionTypes
 
 export class Player extends GameObject
 {
+  team: number;
   events: GameEvents;
   state: IPlayerState;
   params: IPlayerParams;
@@ -93,6 +94,7 @@ export class Player extends GameObject
   {
     super(id, GameObjectType.player, config.label);
     this.params = config.params;
+    this.team = -id;
     this.config = config;
     this.state = {groundContacts: 0, InputVelocity: 0, actionStep: 0, actionEnd: 1, isOnGround: false, action: EPlayerActionTypes.move, isReady: false, isInvulnerable: false, facing: 1, hp: this.params.maxHP}
     this.matter = matter;
@@ -135,10 +137,7 @@ export class Player extends GameObject
       return ;
     const dir = Normalize(this.body.position.x - hitOrigin.x);
     if (this.state.action === EPlayerActionTypes.block && this.state.facing === -dir)
-    {
-      console.log("blocked");
       return ;
-    }
     this.state.hp -= damage;
     if (this.state.hp < 1)
     {

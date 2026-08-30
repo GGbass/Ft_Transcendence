@@ -1,19 +1,21 @@
 import { GameConstructData, GameMap } from "../utility/SharedConfig";
 import { constructWorld, MatterData } from "@/game_server/utils/WorldConstructor";
 import { PlayerInput } from "../network/Interfaces";
-import { Body, Engine} from "matter-js";
+import { Body, Composite, Engine} from "matter-js";
 import { GameObject, GameObjectType, IObjectState } from "../gameobjects/GameObject";
 import { GameObjectFactory } from "./Factory";
 import { Player } from "../gameobjects/Player";
 import { IAnimationModes } from "../animation/Animator";
 import { EventQueue } from "../utility/EventQueue";
 import EventEmitter from "eventemitter3";
+import { World } from "matter";
 
 type EventInput = { type: "input", input: PlayerInput };
 type EventSpawn = { type: "spawn", id: number };
 type EventDespawn = { type: "despawn", id: number };
+type EventGameEnd = { type: "gameEnd" };
 
-type TickEvents = EventInput | EventSpawn | EventDespawn;
+type TickEvents = EventInput | EventSpawn | EventDespawn | EventGameEnd;
 
 export interface IGameEventTypes
 {
@@ -46,12 +48,29 @@ export type Snapshot =
   idLast: number;
 }
 
+export enum GameModes
+{
+  ffa = "ffa",
+  teams = "teams"
+}
+
+export interface GameParams
+{
+  duration: number,
+  numPlayers: number,
+  respTime: number,
+  mode: GameModes,
+  numPlayerTeam?: number,
+  teams?: Set<number>[],
+  teamScores?: number[],
+}
+
 export class Simulation
 {
   protected matter: MatterData;
   protected factory: GameObjectFactory;
   protected eventQueue: EventQueue<TickEvents>;
-  protected scores: Map<number, number>;
+  protected params: GameParams;
   protected gameEvents: GameEvents;
   protected isConstructed: boolean;
   readonly config: GameConstructData;
@@ -64,7 +83,7 @@ export class Simulation
     this.config = config;
     this.eventQueue = new EventQueue<TickEvents>(config.server.lookback);
     this.gameEvents = new GameEvents();
-    this.scores = new Map<number, number>();
+    this.initializeParams(mapConfig.worldConfig);
     constructWorld(mapConfig.worldConfig, config).then((value: MatterData) => {
       this.matter = value;
       this.factory = new GameObjectFactory(this.matter, config, this.gameEvents);
@@ -117,8 +136,6 @@ export class Simulation
     const player = this.matter.dynamics.get(id) as Player;
     if (!player)
       return ;
-    if (!this.scores.has(id))
-      this.scores.set(id, 0);
     //some game logic here
     Body.setPosition(player.body, {x: 300, y: 400});
     player.reset();
@@ -144,6 +161,8 @@ export class Simulation
   start()
   {
     this.unpause();
+    this.eventQueue.add(this.params.duration, {type:"gameEnd"});
+    console.log("game will end at tick", this.params.duration);
   }
 
   pause()
@@ -190,21 +209,41 @@ export class Simulation
     return {tick:this.matter.tick, snaps: snaps, idLast: this.matter.idLast};
   }
 
+  protected endGame()
+  {
+    this.matter.isActive = false;
+  }
+
+  destroy()
+  {
+    Composite.clear(this.matter.world, false, true);
+    this.gameEvents.removeAllListeners();
+  }
+
+  private initializeParams(worldConfig: any)
+  {
+    const params: Partial<GameParams> = {};
+    params.duration = this.config.server.fps * worldConfig.duration;
+    params.mode = worldConfig.mode;
+    params.numPlayers = worldConfig.numPlayers;
+    if (worldConfig.mode === GameModes.teams)
+    {
+      params.teams = new Array<Set<number>>(2);
+      params.teams[0] = new Set<number>();
+      params.teams[1] = new Set<number>();
+      params.teamScores = new Array<number>(2);
+    }
+    this.params = params as GameParams;
+  }
+
   private addListeners()
   {
-    this.gameEvents.on("frag", (id: number, author: number) => {
-      this.scores.set(author, (this.scores.get(author) ?? 0) + 1);
-      console.log(id, "'s head was pwned by", author);
-      console.log("new scores", this.scores);
-    })
     this.gameEvents.on("dead", (id: number) =>
     {
       this.eventQueue.add(this.matter.tick + 120, {type:"spawn", id: id}); //time should be in config
       this.despawnPlayer(id);
     });
-    this.gameEvents.on("destroy", (id: number) => {
-      this.factory.remove(id);
-    });
+    this.gameEvents.on("destroy", (id: number) => this.factory.remove(id));
   };
 
   private executeEvent(event: TickEvents)
@@ -219,6 +258,9 @@ export class Simulation
         break ;
       case "despawn":
         this.despawnPlayer(event.id);
+        break ;
+      case "gameEnd":
+        this.endGame();
         break ;
     }
   }

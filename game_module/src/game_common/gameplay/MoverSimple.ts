@@ -51,7 +51,6 @@ export class MoverPlayer
     //something about endurance here
     if (type === EPlayerActionTypes.secondary)
       type = this.player.config.moves[2].type; // probably can be done more elegantly
-    console.log("attack type", type);
     switch (type)
     {
       case EPlayerActionTypes.melee:

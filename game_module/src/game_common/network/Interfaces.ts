@@ -34,7 +34,7 @@ export interface GameServerEvents
   playerDied: (playerId: string) => void,
   playerSpawn: (playerId: string, data: any) => void,
   snapShot: (snapshot: Snapshot) => void,
-  matchList: (matches: MatchData[]) => void,
+  matchList: (maps: string[]) => void,
   gamePause: (tick: number, isPaused: boolean) => void
 }
 
@@ -44,7 +44,7 @@ export interface GameClientEvents
   input: (tick: number, data: PlayerInput) => void,
   playerReady: () => void,
   requestMatches: () => void,
-  joinMatch: (matchId: string) => void,
+  joinMatch: (label: string) => void,
   leaveMatch: () => void
 }
 

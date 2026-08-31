@@ -1,5 +1,4 @@
 import { GameModes, Simulation } from "../../game_common/gameplay/Simulation";
-import { Queue } from "../../game_common/utility/Queue";
 import EventEmitter from "eventemitter3";
 import { ManagerEvents, PlayerInput } from "@/game_common/network/Interfaces";
 import { GameConstructData, GameMap } from "../../game_common/utility/SharedConfig";

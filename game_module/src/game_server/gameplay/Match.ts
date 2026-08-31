@@ -19,10 +19,12 @@ export class Match {
   state: MatchStatus;
   playersMap: Map<string, number>;
   config: GameConstructData;
+  mapConfig: GameMap;
 
   constructor(id: string, mapConfig: GameMap, config: GameConstructData, network: GameNetwork, events: EventEmitter<ManagerEvents>) {
     this.id = id;
     this.config = config;
+    this.mapConfig = mapConfig;
     this.state = {readyPlayers: 0, isConstructed: false, isStarted: false} as MatchStatus;
     this.network = network;
     this.events = events;
@@ -113,5 +115,10 @@ export class Match {
   }
 
   destroy(){};
+
+  hasSlots()
+  {
+    return this.playersMap.size < this.mapConfig.worldConfig.numPlayers;
+  }
 
 }

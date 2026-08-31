@@ -10,12 +10,16 @@ import { DF_PORT, GameConstructData, GameMap } from '../../game_common/utility/S
 import { GameResult, PUBLIC_FOLDER } from '../gameplay/ServerSimulation';
 import { IAnimationData, IFrameData } from '@/game_common/animation/Animator';
 import { IAttackProfile } from '@/game_common/gameobjects/PlayerActions';
+import { ScoreMap } from '../gameplay/ScoreMap';
 
 export class MatchManager{
   private network: GameNetwork;
   private matches: Map<string, Match>;
+  private matchesPending: Map<string, Match>;
   private playerMatch: Map<string, string>;
   private config: GameConstructData;
+  private queueJoin: Map<string, Set<string>>;
+  private mapLabelList: string[];
   events: EventEmitter<ManagerEvents>;
 
   constructor ()
@@ -24,32 +28,39 @@ export class MatchManager{
     this.readConfig();
     this.network = new GameNetwork(this.config.server.port ?? DF_PORT);
     this.matches = new Map<string, Match>();
+    this.matchesPending = new Map<string, Match>();
     this.playerMatch = new Map<string, string>();
     this.events = new EventEmitter<ManagerEvents>;
-    this.createMatch("cave"); // placeholder
-    this.network.ioSock.on("connection", (socket: ServerSocket) =>{
-      socket.on("requestMatches", () => this.sendMatchList(socket));
-      socket.on("joinMatch", (matchId: string) => this.joinMatch(socket.id, matchId));
-      socket.on("leaveMatch", () => this.leaveMatch(socket.id));
-      socket.on("disconnect", () => this.leaveMatch(socket.id));
-    })
-    this.events.on("worldConstructed", (id: string) => {
-      this.matches.get(id)!.state.isConstructed = true;
-    })
-    this.events.on("matchEnded", (id: string, result: GameResult) => {
-      this.destroyMatch(id);
-      console.log("match ended", id, "result", result);
+    this.queueJoin = new Map<string, Set<string>>();
+    this.mapLabelList = this.config.maps.map((map: GameMap) => map.label);
+    this.config.maps.forEach((map: GameMap) => this.queueJoin.set(map.label, new Set<string>()));
+    this.updateAvailableMatches();
+    this.addListeners();
+  }
+
+  updateAvailableMatches()
+  {
+    this.matchesPending.forEach((match: Match) => {
+      if (match.state.isStarted)
+        this.matchesPending.delete(match.mapConfig.label);
+    });
+    this.config.maps.forEach((map: GameMap) =>
+    {
+      let match: Match;
+      if (!this.matchesPending.has(map.label))
+      {
+        match = this.createMatch(map);
+        this.matchesPending.set(map.label, match);
+      }
     });
   }
 
-  createMatch(label: string)
+  createMatch(mapConfig: GameMap): Match
   {
-    const mapConfig = this.config.maps.find((value) => value.label === label);
-    if (!mapConfig)
-      return false;
     const matchId: string = randomUUID();
     const match = new Match(matchId, mapConfig, this.config, this.network, this.events);
     this.matches.set(matchId, match);
+    return match;
   }
 
   destroyMatch(matchId: string)
@@ -62,30 +73,43 @@ export class MatchManager{
     this.matches.delete(matchId);
   }
 
-  runMatches()
+  update()
   {
+    this.updateAvailableMatches();
     this.matches.forEach((value: Match) => {value.update()});
   }
 
-  joinMatch(playerId: string, matchId: string): boolean
+  joinMatch(playerId: string, matchLabel: string): boolean
   {
-    const match = this.matches.get(matchId);
-    if (!match || !match.state.isConstructed)
-    {
-      console.log("join failed");
-      return false;
-    }
+    console.log("player", playerId, "joining match", matchLabel);
     if (this.playerMatch.get(playerId))
       return false;
-    match.addPlayer(playerId);
-    this.playerMatch.set(playerId, matchId);
-    this.network.joinRoom(playerId, matchId);
+    if (!this.queueJoin.has(matchLabel))
+    {
+      console.log("map not found");
+      return false;
+    }
+    const match = this.matchesPending.get(matchLabel);
+    if (!match || !match.state.isConstructed || !match.hasSlots())
+    {
+      this.queueJoin.get(matchLabel)?.add(playerId);
+      return false;
+    }
+    this.addPlayerToMatch(playerId, match);
     return true;
   }
 
-  leaveMatch(playerId: string)
+  addPlayerToMatch(playerId: string, match: Match)
+  {
+    match.addPlayer(playerId);
+    this.playerMatch.set(playerId, match.id);
+    this.network.joinRoom(playerId, match.id);
+  }
+
+  leave(playerId: string)
   {
     const matchId = this.playerMatch.get(playerId);
+    this.queueJoin.forEach((map: Set<string>) => map.delete(playerId));
     if (!matchId)
       return ;
     const match = this.matches.get(matchId);
@@ -96,18 +120,35 @@ export class MatchManager{
     this.playerMatch.delete(playerId);
   }
 
-  sendMatchList(sock: ServerSocket)
+  private addListeners()
   {
-    function converter(match: Match): MatchData{
-      return {
-        id: match.id,
-        plCur: match.playersMap.size,
-        plMax: match.game.mapConfig.worldConfig.playerMax ?? 10,
-        isReady: match.state.isConstructed
-      }
+    this.network.ioSock.on("connection", (socket: ServerSocket) =>{
+      socket.on("requestMatches", () => socket.emit("matchList", this.mapLabelList));
+      socket.on("joinMatch", (matchId: string) => this.joinMatch(socket.id, matchId));
+      socket.on("leaveMatch", () => this.leave(socket.id));
+      //disconnect should set on timeout, allow a window to rec
+      socket.on("disconnect", () => this.leave(socket.id));
+    })
+    this.events.on("worldConstructed", (id: string) => {
+      const match  = this.matches.get(id) as Match;
+      match.state.isConstructed = true;
+      this.fillMatchFromQueue(match);
+    })
+    this.events.on("matchEnded", (id: string, result: GameResult) => {
+      this.destroyMatch(id);
+      console.log("match ended", id, "result", result);
+    });
+  }
+
+  private fillMatchFromQueue(match: Match)
+  {
+    const queue = this.queueJoin.get(match.mapConfig.label) as Set<string>;
+    while (queue.size > 0 && match.hasSlots())
+    {
+      const playerId = queue.values().next().value as string;
+      this.addPlayerToMatch(playerId, match);
+      queue.delete(playerId);
     }
-    const matches: MatchData[] = Array.from(this.matches.values(), (value: Match) => converter(value));
-    sock.emit("matchList", matches);
   }
 
   private readConfig()

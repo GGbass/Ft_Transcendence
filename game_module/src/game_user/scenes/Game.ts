@@ -81,6 +81,7 @@ export class GameScene extends Scene
   selectHero()
   {
     //should be a selection menu in UI
+    console.log("selecting hero");
     this.network.sock.emit("selectHero", "leaf_ranger");
   }
 

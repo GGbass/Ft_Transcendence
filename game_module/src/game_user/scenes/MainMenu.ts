@@ -114,7 +114,7 @@ export class MainMenu extends Scene
   private setNetwork()
   {
     this.network.sock.emit("requestMatches");
-    this.network.sock.once("matchList", (matches: MatchData[]) =>{
+    this.network.sock.once("matchList", (matches: string[]) =>{
       this.network.sock.once("joinStatus", (status: number) => {
           if (status === 0)
           {
@@ -122,7 +122,8 @@ export class MainMenu extends Scene
             this.changeScene();
           }
         });
-      this.network.sock.emit("joinMatch", matches[0].id);
+      //placeholder, should allow a menu here
+      this.network.sock.emit("joinMatch", matches[0]);
     });
   }
 }

@@ -162,7 +162,6 @@ export class Simulation
   {
     this.unpause();
     this.eventQueue.add(this.params.duration, {type:"gameEnd"});
-    console.log("game will end at tick", this.params.duration);
   }
 
   pause()

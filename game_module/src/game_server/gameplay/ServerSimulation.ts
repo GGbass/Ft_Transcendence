@@ -153,7 +153,8 @@ export class ServerSimulation extends Simulation
       if (teamId > -1)
         this.params.teamScores![teamId]++;
     }
-    console.log(id, "'s head was pwned by", author);
+
+    this.events.emit("frag", id, author);
     console.log("new scores", this.score.values(), this.params.teamScores);
   }
 

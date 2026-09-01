@@ -38,6 +38,7 @@ export class OfflinePreview extends Scene
       const id = this.sim.offlineAddPlayer("water_priestess")!.id;
       this.player.localId = id;
       this.player.player = this.sim.getObjectMap().get(id) as Player;
+      this.scene.launch('UIScene', this.player.player);
       this.addListeners();
       this.sim.spawnPlayer(id);
       this.sim.start();

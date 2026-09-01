@@ -38,6 +38,12 @@ export class Match {
     this.game.start();
     console.log("match started", this.id);
     this.network.ioSock.to(this.id).emit("gameReady", this.game.getTick() + this.config.server.lookahead - 1);
+    this.network.ioSock.to(this.id).emit("announce", "Game started");
+    this.events.on("frag", (id: number, author: number) => {
+      const line: string = `${id}'s head was pwnder by ${author}`;
+      console.log(line);
+      this.network.ioSock.to(this.id).emit("announce", line);
+    })
   }
 
   update(){

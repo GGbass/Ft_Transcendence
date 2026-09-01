@@ -7,7 +7,7 @@ import { Hitbox } from "@/game_common/utility/Constructors";
 import { Player } from "@/game_common/gameobjects/Player";
 
 
-const DF_CHAR_SCALE = 2;
+export const DF_CHAR_SCALE = 2;
 
 export class EntitySprite
 {

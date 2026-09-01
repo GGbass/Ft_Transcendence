@@ -47,6 +47,7 @@ export class GameScene extends Scene
         this.sim.importSnapshot(snap);
         this.player.localId = id;
         this.player.player = this.sim.getObjectMap().get(id) as Player;
+        this.scene.launch('UIScene', this.player.player);
         this.network.sock.emit("playerReady");
         this.addListeners();
       })

@@ -35,7 +35,8 @@ export interface GameServerEvents
   playerSpawn: (playerId: string, data: any) => void,
   snapShot: (snapshot: Snapshot) => void,
   matchList: (maps: string[]) => void,
-  gamePause: (tick: number, isPaused: boolean) => void
+  gamePause: (tick: number, isPaused: boolean) => void,
+  announce: (message: string) => void
 }
 
 export interface GameClientEvents
@@ -52,7 +53,8 @@ export interface ManagerEvents
 {
   worldConstructed: (id: string) => void,
   matchReady: (id: string) => void,
-  matchEnded: (id: string, result: GameResult) => void
+  matchEnded: (id: string, result: GameResult) => void,
+  frag: (id: number, author: number) => void
 }
 
 export type GameServer = Server<GameClientEvents, GameServerEvents>;

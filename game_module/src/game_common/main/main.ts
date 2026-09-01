@@ -4,17 +4,18 @@ import { MainMenu } from '../../game_user/scenes/MainMenu';
 import { AUTO, Game } from 'phaser';
 import { Preloader } from '../../game_user/scenes/Preloader';
 import { OfflinePreview } from '@/game_user/scenes/OfflinePreview.ts';
+import { UIScene } from '@/game_user/scenes/UIOverlay.ts';
 
 //  Find out more information about the Game Config at:
 //  https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig
 
-export const GAME_WIDTH:number = 1024;
-export const GAME_HEIGHT:number = 768;
+export const DF_GAME_WIDTH:number = 1024;
+export const DF_GAME_HEIGHT:number = 768;
 
 const config: Phaser.Types.Core.GameConfig = {
   type: AUTO,
-  width: GAME_WIDTH,
-  height: GAME_HEIGHT,
+  width: DF_GAME_WIDTH,
+  height: DF_GAME_HEIGHT,
   pixelArt: true,
   parent: 'game-container',
   backgroundColor: '#028af8',
@@ -23,6 +24,7 @@ const config: Phaser.Types.Core.GameConfig = {
     MainMenu,
     GameScene,
     GameOver,
+    UIScene,
     OfflinePreview
   ],
   physics: {

@@ -17,12 +17,12 @@ import Header from "../../components/Header/Header.jsx";
 // LandingPage.jsx
 // Add to index.html <head>: <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 
-export default function Testing({ selectedLanguage }) {
+export default function LandingPage({ selectedLanguage }) {
   const roster = [
-    { n: "01", name: "Vex", role: "Rushdown", color: "#FF3D1A" },
-    { n: "02", name: "Kade", role: "Heavy", color: "#FFC93C" },
-    { n: "03", name: "Nyra", role: "Trickster", color: "#3DD6FF" },
-    { n: "04", name: "Orso", role: "Grappler", color: "#B84DFF" },
+    { n: "01", name: "Vex", role: "Rushdown", color: "text-[#FF3D1A]", bg: "bg-[#FF3D1A]" },
+    { n: "02", name: "Kade", role: "Heavy", color: "text-[#FFC93C]", bg: "bg-[#FFC93C]" },
+    { n: "03", name: "Nyra", role: "Trickster", color: "text-[#3DD6FF]", bg: "bg-[#3DD6FF]" },
+    { n: "04", name: "Orso", role: "Grappler", color: "text-[#B84DFF]", bg: "bg-[#B84DFF]" },
   ];
 
   const features = [
@@ -46,14 +46,7 @@ export default function Testing({ selectedLanguage }) {
   return (
     <div className="bg-[#150A24] text-[#F4EEFF] font-['Inter',sans-serif] overflow-x-hidden">
       {/* HERO */}
-      <section className="relative min-h-screen flex items-center px-6 sm:px-10 lg:px-20 pt-24 pb-32">
-        <div
-          className="absolute inset-0 -z-10"
-          style={{
-            background:
-              "linear-gradient(160deg, #150A24 0%, #1F1033 55%, #150A24 100%)",
-          }}
-        />
+      <section className="relative min-h-screen flex items-center px-6 sm:px-10 lg:px-20 pt-24 pb-32 bg-[linear-gradient(160deg,#150A24_0%,#1F1033_55%,#150A24_100%)]">
         <svg
           className="absolute -right-24 top-0 h-full w-[60%] -z-10 opacity-90"
           viewBox="0 0 400 800"
@@ -77,7 +70,7 @@ export default function Testing({ selectedLanguage }) {
             break the floor, or throw them into the crowd — your call.
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-4">
-            <button className="bg-[#FF3D1A] text-[#150A24] font-bold px-8 py-4 rounded-none shadow-[6px_6px_0_0_#FFC93C] hover:shadow-[3px_3px_0_0_#FFC93C] hover:translate-x-[3px] hover:translate-y-[3px] transition-all duration-150">
+            <button className="bg-[#FF3D1A] text-[#150A24] font-bold px-8 py-4 shadow-[6px_6px_0_0_#FFC93C] hover:shadow-[3px_3px_0_0_#FFC93C] hover:translate-x-[3px] hover:translate-y-[3px] transition-all duration-150">
               Play now — it's free
             </button>
             <button className="px-8 py-4 border-2 border-[#F4EEFF]/30 font-semibold hover:border-[#F4EEFF] transition-colors duration-150">
@@ -97,19 +90,14 @@ export default function Testing({ selectedLanguage }) {
           {roster.map((f, i) => (
             <div
               key={f.n}
-              className="group relative bg-[#1F1033] border border-[#F4EEFF]/10 p-6 pt-10 transition-transform duration-200 hover:-translate-y-2"
-              style={{ transform: i % 2 ? "rotate(0.6deg)" : "rotate(-0.6deg)" }}
+              className={`group relative bg-[#1F1033] border border-[#F4EEFF]/10 p-6 pt-10 transition-transform duration-200 hover:-translate-y-2 ${
+                i % 2 ? "rotate-[0.6deg]" : "-rotate-[0.6deg]"
+              }`}
             >
-              <span
-                className="absolute top-4 right-4 font-['Anton',sans-serif] text-3xl opacity-30"
-                style={{ color: f.color }}
-              >
+              <span className={`absolute top-4 right-4 font-['Anton',sans-serif] text-3xl opacity-30 ${f.color}`}>
                 {f.n}
               </span>
-              <div
-                className="h-14 w-14 mb-6"
-                style={{ background: f.color, clipPath: "polygon(50% 0,100% 100%,0 100%)" }}
-              />
+              <div className={`h-14 w-14 mb-6 ${f.bg} [clip-path:polygon(50%_0,100%_100%,0_100%)]`} />
               <h3 className="text-xl font-extrabold">{f.name}</h3>
               <p className="text-sm text-[#C9BEE0] mt-1">{f.role}</p>
             </div>

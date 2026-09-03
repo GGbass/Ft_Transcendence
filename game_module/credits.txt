@@ -1,5 +1,8 @@
 warped shooting https://ansimuz.itch.io/warped-shooting-fx
 
-dragon hud https://kibyra.itch.io/ui-fonts-dragon-huds-pack
+mana soul hud/ui https://tiopalada.itch.io/tiny-rpg-mana-soul-gui
 
 characters https://chierit.itch.io/elementals-bundle
+
+
+font https://tinyworlds.itch.io/free-pixel-font-thaleah

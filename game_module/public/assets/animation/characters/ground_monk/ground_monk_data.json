@@ -29,10 +29,13 @@
     "params": {
       "speedBase": 7.5,
       "maxHP": 100,
+      "maxEnergy": 100,
       "jumpForce": 25,
       "airDamping": 0.7,
       "poise": 0.2,
-      "gravity": 0.015
+      "gravity": 0.015,
+      "regen": 0.5,
+      "cooldown": 60
     },
     "moves": [
       {

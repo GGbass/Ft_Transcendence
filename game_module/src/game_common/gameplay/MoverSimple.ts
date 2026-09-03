@@ -6,6 +6,14 @@ import { MatterData } from "@/game_server/utils/WorldConstructor";
 import { PlayerAttacks } from "../gameobjects/PlayerActions";
 import { GameObjectFactory } from "./Factory";
 
+interface IActionCosts
+{
+  attack: number,
+  second: number,
+  special: number,
+  dash: number
+}
+
 export class MoverPlayer
 {
   player: Player;
@@ -13,6 +21,7 @@ export class MoverPlayer
   state: IPlayerState;
   params: IPlayerParams;
   matter: MatterData;
+  costs: IActionCosts;
   attack: PlayerAttacks;
 
   constructor(player: Player, matter: MatterData, factory: GameObjectFactory)
@@ -22,6 +31,13 @@ export class MoverPlayer
     this.state = player.state;
     this.params = player.params;
     this.matter = matter; //should be done separately in the collision manager
+    const moves = player.config.moves;
+    this.costs = {
+      attack: moves[0].cost,
+      second: moves[2].cost,
+      special: moves[1].cost,
+      dash: moves[3].cost
+    }
     this.attack = new PlayerAttacks(player, matter, factory);
     this.setListeners();
   }
@@ -54,21 +70,25 @@ export class MoverPlayer
     switch (type)
     {
       case EPlayerActionTypes.melee:
-        //endurance logic
+        if (!this.payActionCost(this.costs.attack))
+          return false;
         this.setState(EPlayerActionTypes.melee);
         return true;
       case EPlayerActionTypes.ranged:
       case EPlayerActionTypes.block:
-        //endurance logic
+        if (!this.payActionCost(this.costs.second))
+          return false;
         this.setState(type);
         return true;
       case EPlayerActionTypes.special:
-        //special charged? endurance?
+        if (!this.payActionCost(this.costs.special))
+          return false;
+        this.state.isInvulnerable = true; //maybe too op, needs playtests
         this.setState(EPlayerActionTypes.special);
-        this.state.isInvulnerable = true;
         return true;
       case EPlayerActionTypes.dodge:
-        //endurance logic
+        if (!this.payActionCost(this.costs.dash))
+          return false;
         this.dodge();
         return true;
       case EPlayerActionTypes.dead:
@@ -102,6 +122,15 @@ export class MoverPlayer
         this.attack.strike(this.state.action, this.state.actionStep);
         break ;
     }
+  }
+
+  private payActionCost(cost: number): boolean
+  {
+    if (this.state.energy < cost)
+      return false;
+    this.state.energy -= cost;
+    this.state.cooldown = this.params.cooldown;
+    return true;
   }
 
   private move()

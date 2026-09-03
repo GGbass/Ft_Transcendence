@@ -25,23 +25,13 @@
     "params": {
       "speedBase": 6,
       "maxHP": 100,
+      "maxEnergy": 100,
       "jumpForce": 20,
       "airDamping": 0.7,
       "meleeDamage": 20,
       "poise": 0.5,
       "gravity": 0.015
     }
-  },
-  "camera": {
-    "size": {
-      "height": 320,
-      "width": 240
-    },
-    "deadzone": {
-      "height": 160,
-      "width": 120
-    },
-    "lerp": 0.7
   },
   "meta": {
     "atlas": "wizard_atlas.json"

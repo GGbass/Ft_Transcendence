@@ -33,16 +33,18 @@ export class OfflinePreview extends Scene
   {
     this.sim = new PlayerSimulation(this.mapConfig, this.config, this.events);
     this.constructTilemap(this.mapConfig);
-    this.player = new PlayerClient(this);
     this.events.once("worldConstructed", () => {
       const id = this.sim.offlineAddPlayer("water_priestess")!.id;
+      this.reconcileSprites();
+      const playerSprite = this.spriteFactory.getSprite(id);
+      console.log("sprite", playerSprite);
+      this.player = new PlayerClient(playerSprite!.sprite);
       this.player.localId = id;
       this.player.player = this.sim.getObjectMap().get(id) as Player;
-      this.scene.launch('UIScene', this.player.player);
+      this.scene.launch('UIScene', [this.player.player, this.sim]);
       this.addListeners();
       this.sim.spawnPlayer(id);
       this.sim.start();
-      this.sim.debugPlayerState();
     })
   }
 

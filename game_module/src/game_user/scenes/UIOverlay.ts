@@ -1,18 +1,34 @@
-import { IPlayerParams, IPlayerState, Player } from "@/game_common/gameobjects/Player";
+import { EPlayerActionTypes, IPlayerParams, IPlayerState, Player } from "@/game_common/gameobjects/Player";
 import { DF_GAME_HEIGHT, DF_GAME_WIDTH } from "@/game_common/main/main";
-import { IsZero } from "@/game_common/utility/Maths";
 import * as Phaser from 'phaser';
 import { PlayerNetwork } from "../player/PlayerNetwork";
+import { PlayerSimulation } from "../gameplay/PlayerSimulation";
 
-const DF_BAR_WIDTH = 0.2;
-const DF_BAR_HEIGHT = 0.015;
-const DF_BAR_IMAGE_SHARE = 0.9;
-const DF_TEXT_WIDTH = 0.32;
-const DF_HUD_HEIHGT = 0.15;
-const DF_BORDER_GAP = 20;
-const DF_COLOR_HEALTH = 0xff0000;
-const DF_COLOR_ENDURANCE = 0x00ff00;
-
+const R_BAR_SIZE = {width: 0.125, height: 0.020};
+const R_BAR_POSX_HP = 0.3930;
+const R_BAR_POSX_END = 0.6040;
+const R_EDGE_OFFSET = 15;
+const R_ICON_POS = {x: 0.045, y: 0.057};
+const R_ICON_SIZE = 0.031;
+const R_TIMER_POS = 0.002;
+const R_TIMER_SIZE = 0.046;
+const R_TEXT_OFFSETX = 0.71;
+const R_TEXT_OFFSETY = 0.03;
+const F_MAX_LINES = 5;
+const F_LINE_LENGTH = 41;
+const COLOR_HEALTH = 0xc41d00;
+const COLOR_ENERGY = 0xdb201;
+const COLOR_FONT = 0xfad526;
+const FONT_UI = "font_thaleahFat";
+const textParams = {
+  fontFamily: 'Arial',
+  fontSize: '14px',
+  color: '#fffdfd',
+  stroke: '#030303',
+  strokeThickness: 0,
+  align: 'center'
+};
+const MINUTES_IN_SEC = 1 / 60;
 
 interface UIElementPos
 {
@@ -22,36 +38,42 @@ interface UIElementPos
   height: number
 }
 
-interface Bar extends UIElementPos
+interface IBar extends UIElementPos
 {
   bar: Phaser.GameObjects.Graphics,
-  overlay: Phaser.GameObjects.Image,
-  fill: number
+  text: Phaser.GameObjects.Text,
+  color: number,
+  fill: number,
+  max: number
+}
+
+interface ITimer extends UIElementPos
+{
+  text: Phaser.GameObjects.BitmapText,
+  time: number,
+  min: number,
+  sec: number
 }
 
 interface TextWindow extends UIElementPos
 {
-  overlay: Phaser.GameObjects.Image,
-  text: Phaser.GameObjects.BitmapText
+  text: Phaser.GameObjects.Text,
+  lines: string[],
+  maxLines: number,
+  maxLength: number
 }
-
-interface Portrait extends UIElementPos
-{
-  overlay: Phaser.GameObjects.Image,
-  face: Phaser.GameObjects.Image
-}
-
 
 export class UIScene extends Phaser.Scene
 {
   network: PlayerNetwork;
+  sim: PlayerSimulation;
   player: Player;
   state: IPlayerState;
   params: IPlayerParams;
-  HUD: UIElementPos;
-  portrait: Portrait;
-  health: Bar;
-  endurance: Bar;
+  window: {w: number, h: number};
+  health: IBar;
+  energy: IBar;
+  timer: ITimer;
   messages: TextWindow;
 
   constructor()
@@ -59,117 +81,169 @@ export class UIScene extends Phaser.Scene
     super('UIScene');
   }
 
-  init(player: Player)
+  init(input: [Player, PlayerSimulation])
   {
-    this.player = player;
-    this.state = player.state;
-    this.params = player.params;
+    this.player = input[0];
+    this.state = input[0].state;
+    this.params = input[0].params;
+    this.sim = input[1];
+    this.window = {w: DF_GAME_WIDTH, h: DF_GAME_HEIGHT};
     this.network = this.registry.get("g_network");
     this.scene.bringToTop();
   }
 
   preload()
   {
-    this.load.image('box_bar', "assets/ui/line-bar-transparent.png");
-    this.load.image('box_message', "assets/ui/dialogue-box-transparent.png");
-    this.load.image('box_portrait', "assets/ui/rounded-bar-transparent.png");
-    this.load.bitmapFont('font_dungeon', "assets/ui/DungeonBitMapXML.png", "assets/ui/DungeonBitMapXML.xml")
+    this.load.image('hud_timer', "assets/ui/hud_timer.png");
+    this.load.image('hud_bars', "assets/ui/hud_bars.png");
+    this.load.image("hud_icons", "assets/ui/hud_items.png");
+    this.load.image("hud_message", "assets/ui/hud_message.png");
+    this.load.atlas("icons", "assets/ui/icons.png",  "assets/ui/icons_atlas.json");
+    this.load.bitmapFont(FONT_UI, "assets/ui/ThaleahFat.png", "assets/ui/ThaleahFat_atlas.xml");
   }
 
   create()
   {
-    const barWidth = DF_BAR_WIDTH * DF_GAME_WIDTH;
-    const barHeight = DF_BAR_HEIGHT * DF_GAME_HEIGHT;
-    const hudHeight = DF_HUD_HEIHGT * DF_GAME_HEIGHT;
-    const textWidth = DF_TEXT_WIDTH * DF_GAME_WIDTH;
-    const textHeight = hudHeight - 2 * DF_BORDER_GAP;
-    const bottomHeight = DF_GAME_HEIGHT - DF_BORDER_GAP;
-    const barElement: UIElementPos = {x: DF_GAME_WIDTH / 2, y: bottomHeight - barHeight, width: barWidth, height: barHeight};
-    const textElement: UIElementPos = {x: DF_GAME_WIDTH - textWidth / 2 - DF_BORDER_GAP, y: bottomHeight - textHeight / 2, width: textWidth, height: textHeight};
-    this.placeHUD();
-    this.placeBars(barElement);
-    this.placeMessage(textElement);
-    this.placePortrait();
-    this.network.sock.on("announce", (message: string) => {
-      console.log("message received");
-      this.messages.text.setText(message)
-    });
+    this.placeBars();
+    this.placeIcons();
+    this.placeTimer();
+    this.placeMessageBoard();
+    if (this.network)
+      this.network.sock.on("announce", (msg: string) => this.updateMessages(msg));
     console.log("UI constructed");
   }
 
   update()
   {
-    const fill = this.state.hp / this.params.maxHP;
-    if (!IsZero(this.health.fill - fill))
-      this.fillBar(this.health.bar, this.health, DF_COLOR_HEALTH, fill);
+    if (this.health.fill !== this.state.hp)
+      this.fillBar(this.health, this.state.hp);
+    const energy = Math.trunc(this.state.energy);
+    if (this.energy.fill !== energy)
+      this.fillBar(this.energy, energy);
+    this.updateTimer();
   }
 
-  private placeImage(params: UIElementPos, label: string): Phaser.GameObjects.Image
+  private placeHUDElement(label: string): Phaser.GameObjects.Image
   {
-    const image = this.add.image(params.x, params.y, label);
-    const scale = params.width / image.width;
+    const image = this.add.image(this.window.w / 2, this.window.h / 2, label);
+    const scale = this.window.w / image.width;
     image.setScale(scale);
     image.setSize(scale * image.width, scale * image.width);
     return image;
   }
 
-  private placeMessage(pos: UIElementPos)
+  private placeTimer()
   {
-    const image = this.placeImage(pos, 'box_message');
-    console.log("message pos", pos);
-    const textPosX = pos.x - (pos.width * 0.8) / 2;
-    const textPosY = pos.y - (pos.height * 0.7) / 2;
-    const text = this.add.bitmapText(textPosX , textPosY, "font_dungeon", "", 24, 1);
-    this.messages = {text: text, overlay: image, ...pos};
+    this.placeHUDElement("hud_timer");
+    const pos = {x: this.window.w / 2, y: R_EDGE_OFFSET + R_TIMER_POS * this.window.h};
+    const text = this.add.bitmapText(pos.x, pos.y, FONT_UI, "10:10", this.window.h * R_TIMER_SIZE).setTint(0x060845);
+    text.setPosition(text.x - text.width / 1.7, text.y);
+    this.timer = {x: text.x, y: text.y, width: text.width, height: text.height, text: text, time: 0, min: 0, sec: 0};
   }
 
-  private placePortrait()
+  private updateTimer()
   {
-    const height = DF_GAME_HEIGHT * DF_HUD_HEIHGT - 2 * DF_BORDER_GAP;
-    const width = height;
-    const posX = (DF_GAME_WIDTH - width - this.health.width) / 2 - DF_BORDER_GAP;
-    const posY = DF_GAME_HEIGHT - height / 2;
-    const pos = {x: posX, y: posY, width: width, height: height};
-    const faceImage = this.anims.get(this.player.config.animModes["idle"].label).getFrameAt(0);
-    const face = this.add.image(pos.x, pos.y, faceImage.textureKey, faceImage.textureFrame);
-    face.setScale(width / face.width * 5);
-    face.setPosition(face.x, face.y - face.height / 2);
-    console.log("face", face);
-    const overlay = this.placeImage(pos, 'box_portrait');
-    this.portrait = {face: face, overlay: overlay, ...pos};
+    const time = this.sim.getTimeRemaining();
+    if (this.timer.time !== time)
+    {
+      this.timer.time = time;
+      this.timer.min = Math.trunc(time * MINUTES_IN_SEC);
+      this.timer.sec = time % 60;
+      const text = this.timer.min.toString().padStart(2, " ") + ':' + this.timer.sec.toString().padStart(2, "0");
+      this.timer.text.setText(text);
+    }
   }
 
-  private placeHUD()
+  private placeMessageBoard()
   {
-    const hud = this.add.graphics();
-    const hudPosY = DF_GAME_HEIGHT * (1 - DF_HUD_HEIHGT);
-    hud.fillStyle(0x653982, 1)
-    hud.fillRect(0, 0, DF_GAME_WIDTH, DF_GAME_HEIGHT * DF_HUD_HEIHGT);
-    hud.setPosition(0, hudPosY);
+    this.placeHUDElement("hud_message");
+    const lines = new Array<string>();
+    lines.push("Sample text");
+    lines.push("Hello there! General Kenobi! You are a bold one!");
+    lines.push("You're probaly asking yourself, \"Did he fire five...\"");
+    lines.push("Wait for me! On the third day look to the east.");
+    lines.push("You're calling this a knife?! This is a knife!");
+    const posX = R_TEXT_OFFSETX * this.window.w - R_EDGE_OFFSET;
+    const posY = this.window.h * R_TEXT_OFFSETY + R_EDGE_OFFSET;
+    const text = this.add.text(posX, posY, lines, {...textParams, align: 'left', fontSize: 16});
+    text.setAlpha(0.8);
+    this.messages = {text: text, lines: lines, maxLines: F_MAX_LINES, maxLength: F_LINE_LENGTH, x: text.x, y: text.y, height: text.height, width: text.width};
   }
-  private placeBars(pos: UIElementPos)
+
+  private updateMessages(msg: string)
   {
-    const posHP:UIElementPos = {...pos, y: pos.y - 2 * pos.height};
-    const bar_endurance = this.add.graphics();
+    if (msg.length > this.messages.maxLength)
+      msg = msg.slice(0, this.messages.maxLength - 3) + "...";
+    this.messages.lines.push(msg);
+    if (this.messages.lines.length > this.messages.maxLines)
+      this.messages.lines = this.messages.lines.slice(1);
+    this.messages.text.setText(this.messages.lines);
+  }
+
+  private placeIcons()
+  {
+    this.placeHUDElement("hud_icons");
+    const size = R_ICON_SIZE * this.window.h;
+    let pos = {x: R_EDGE_OFFSET + R_ICON_POS.x * this.window.w, y: R_EDGE_OFFSET + R_ICON_POS.y * this.window.h};
+    let iconList = ["sword", "special", "shield", "dash"];
+    const keys = this.cache.json.get('keymap');
+    const keyNames = ["ATTACK", "SPEACIAL", "SECONDARY", "DODGE"];
+    if (this.player.config.moves[2].type === EPlayerActionTypes.ranged)
+      iconList[2] = "bow";
+    let image = this.add.image(pos.x + size * 1.5, pos.y - size, "icons", "blood");
+    const scale = size / image.width;
+    image.setScale(scale);
+    image = this.add.image(pos.x + size * 3, pos.y - size, "icons", "energy_cost");
+    image.setScale(scale);
+    for (let i = 0; i < 4; i++)
+    {
+      let image = this.add.image(pos.x, pos.y, "icons", iconList[i]);
+      const text = `${(keys[keyNames[i]] as string).slice(0, 2)}:`
+      let textPosY = pos.y - size / 2;
+      this.add.bitmapText(pos.x - size * 2, textPosY, FONT_UI, text, size).setTint(COLOR_FONT).setTint(COLOR_FONT);
+      this.add.bitmapText(pos.x + size, textPosY, FONT_UI, this.player.config.moves[i].damage.toString(), size).setTint(COLOR_FONT);
+      this.add.bitmapText(pos.x + size * 2.5, textPosY, FONT_UI, this.player.config.moves[i].cost.toString(), size).setTint(COLOR_FONT);
+      image.setScale(scale);
+      pos.y += size;
+    }
+  }
+
+  private placeBars()
+  {
+    const barWidth = R_BAR_SIZE.width * this.window.w;
+    const barHeight = R_BAR_SIZE.height * this.window.h;
+    const barHpPosX = R_BAR_POSX_HP * this.window.w;
+    const barEndPosX = R_BAR_POSX_END * this.window.w;
+    const barPosY = this.window.h - R_EDGE_OFFSET - barHeight;
+    const bar_energy = this.add.graphics();
     const bar_hp = this.add.graphics();
-    const overlay_hp = this.placeImage(posHP, "box_bar");
-    const overlay_endurance = this.placeImage(pos, "box_bar");
-    pos.width *= DF_BAR_IMAGE_SHARE;
-    posHP.width *= DF_BAR_IMAGE_SHARE;
-    this.fillBar(bar_hp, posHP, DF_COLOR_HEALTH, 1);
-    bar_hp.setPosition(posHP.x - posHP.width / 2, posHP.y - (1 - DF_BAR_IMAGE_SHARE) * posHP.height);
-    this.fillBar(bar_endurance, pos, DF_COLOR_ENDURANCE, 1);
-    bar_endurance.setPosition(pos.x - pos.width / 2, pos.y - (1 - DF_BAR_IMAGE_SHARE) * pos.height);
-    this.endurance = {bar: bar_endurance, overlay: overlay_endurance, fill: 1, ...pos};
-    this.health = {bar: bar_hp, overlay: overlay_hp, fill: 1, ...pos};
+    const posHp: UIElementPos = {x: barHpPosX - barWidth / 2, y: barPosY, width: barWidth, height: barHeight};
+    const posEnd: UIElementPos = {x: barEndPosX - barWidth / 2, y: barPosY, width: barWidth, height: barHeight};
+    bar_hp.setPosition(posHp.x, posHp.y);
+    bar_energy.setPosition(posEnd.x, posEnd.y);
+    this.placeHUDElement("hud_bars");
+    const textHp = this.add.text(barHpPosX, barPosY - barHeight / 2, "100/100", textParams);
+    const textEne = this.add.text(barEndPosX, barPosY - barHeight / 2, "100/100", textParams);
+    textHp.setPosition(textHp.x - textHp.width / 2, textHp.y + barHeight / 2);
+    textEne.setPosition(textEne.x - textEne.width / 2, textEne.y + barHeight / 2);
+    this.health = {bar: bar_hp, text: textHp, fill: 0, max: this.params.maxHP, color: COLOR_HEALTH, ...posHp};
+    this.energy = {bar: bar_energy, text: textEne, fill: 0, max: this.params.maxEnergy, color: COLOR_ENERGY, ...posEnd};
+    this.fillBar(this.health, this.state.hp);
+    this.fillBar(this.energy, this.state.energy);
   }
 
-  private fillBar(bar: Phaser.GameObjects.Graphics, pos: UIElementPos, color: number, fill: number)
+  private fillBar(bar: IBar, fill: number)
   {
-    bar.clear();
-    bar.fillStyle(0x000000, 1);
-    bar.fillRect(0, 0, pos.width, pos.height);
-    bar.fillStyle(color, 1)
-    bar.fillRect(1, 1, Math.trunc((pos.width - 2) * fill), pos.height - 2);
+    bar.fill = fill;
+    const fillPortion = bar.fill / bar.max;
+    bar.bar.clear();
+    bar.bar.fillStyle(0x000000, 1);
+    bar.bar.fillRect(0, 0, bar.width, bar.height);
+    bar.bar.fillStyle(bar.color, 1)
+    bar.bar.fillRect(1, 1, Math.trunc((bar.width - 2) * fillPortion), bar.height - 2);
+    let text: string = bar.fill.toString() + '/' + bar.max.toString();
+    text = text.padStart(7, " ");
+    bar.text.setText(text);
   }
+
 }

@@ -17,9 +17,8 @@ export class NickNameBar
     this.target = target;
     this.bar = sprite.scene.add.text(0, 0, name, {
       fontFamily: 'Arial',
-      fontSize: '12px',
-      color: '#fffdfd',
-      stroke: '#030303',
+      fontSize: '10px',
+      color: '#ffffff',
       strokeThickness: 0,
       align: 'center'
     }).setOrigin(0.5);

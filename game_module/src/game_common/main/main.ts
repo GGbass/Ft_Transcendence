@@ -9,8 +9,8 @@ import { UIScene } from '@/game_user/scenes/UIOverlay.ts';
 //  Find out more information about the Game Config at:
 //  https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig
 
-export const DF_GAME_WIDTH:number = 1024;
-export const DF_GAME_HEIGHT:number = 768;
+export const DF_GAME_WIDTH:number = 1280;
+export const DF_GAME_HEIGHT:number = 720;
 
 const config: Phaser.Types.Core.GameConfig = {
   type: AUTO,

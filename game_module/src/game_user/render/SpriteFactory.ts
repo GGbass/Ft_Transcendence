@@ -117,7 +117,7 @@ export class SpriteFactory
     const playerData = this.config.characters.find((player: PlayerConfig) => player.label === obj.label) as PlayerConfig;
     const sprite = this.scene.add.sprite(-100, -100, playerData.image.label);
     const health = new HealthBar(sprite, playerData.hitbox.height / 2 + 5, obj);
-    const nick = new NickNameBar(sprite, playerData.hitbox.height / 2 + 10, 'JOHN DOE', obj);
+    const nick = new NickNameBar(sprite, playerData.hitbox.height / 2 + 10, 'john doe', obj);
     const entity = new EntitySprite(sprite, obj, playerData.hitbox);
     entity.health = health;
     entity.nick = nick;

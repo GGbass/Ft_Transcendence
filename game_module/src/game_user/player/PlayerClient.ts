@@ -9,13 +9,15 @@ export class PlayerClient
   controller: PlayerController;
   camera: CameraController;
   player: Player;
+  sprite: Phaser.GameObjects.Sprite;
   localId: number;
 
-  constructor (scene: Phaser.Scene)
+  constructor (sprite: Phaser.GameObjects.Sprite)
   {
-    this.scene = scene;
-    this.controller = new PlayerController(scene, 'keymap');
-    //this.camera = new CameraController(this.sprite, `${label}_data`);
+    this.scene = sprite.scene;
+    this.sprite = sprite;
+    this.controller = new PlayerController(this.scene, 'keymap');
+    this.camera = new CameraController(this.sprite);
     console.log("Player constructed");
   }
 

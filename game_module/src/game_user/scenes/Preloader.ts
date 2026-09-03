@@ -23,8 +23,8 @@ export class Preloader extends Scene {
 
   preload() {
     //  Load the config first, then queue the rest once config is available.
-    this.load.json('keymap', '/config/keymap.json');
-    this.load.json('config', '/config/config.json');
+    this.load.json('keymap', 'config/keymap.json');
+    this.load.json('config', 'config/config.json');
   }
 
   create() {

@@ -3,7 +3,7 @@ import { IsZero } from "@/game_common/utility/Maths";
 import Matter from "matter-js";
 
 const DF_HP_BAR_WIDTH = 30;
-const DF_HP_BAR_HEIGHT = 8;
+const DF_HP_BAR_HEIGHT = 6;
 
 
 export class HealthBar

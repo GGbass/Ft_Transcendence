@@ -118,10 +118,7 @@ export class PlayerSimulation extends Simulation
     if (snap.anim)
       (obj.animator as Animator).setAnim(snap.anim.type, snap.anim.now);
     if (snap.proj)
-    {
-      obj.owner = snap.proj.owner;
-      obj.damage = snap.proj.damage;
-    }
+      Object.assign(obj.params, snap.proj);
   }
 
   private updateDelta(targetTick: number)
@@ -151,6 +148,12 @@ export class PlayerSimulation extends Simulation
     this.matter.tick = tick;
     this.snaps.lastCorrected = tick;
   }
+
+  getTimeRemaining(): number
+  {
+    return Math.ceil((this.params.duration - this.matter.tick) * this.params.inverseFPS);
+  }
+
 
   debugMatter()
   {

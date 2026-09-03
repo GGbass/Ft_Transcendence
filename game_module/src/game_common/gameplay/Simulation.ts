@@ -9,6 +9,7 @@ import { IAnimationModes } from "../animation/Animator";
 import { EventQueue } from "../utility/EventQueue";
 import EventEmitter from "eventemitter3";
 import { World } from "matter";
+import { IProjectileParams } from "../gameobjects/Projectile";
 
 type EventInput = { type: "input", input: PlayerInput };
 type EventSpawn = { type: "spawn", id: number };
@@ -38,7 +39,7 @@ export interface SnapObject
   angle?: number,
   state?: IObjectState,
   anim?: {type: keyof IAnimationModes, now: number},
-  proj?: {owner: number, damage: number}
+  proj?: IProjectileParams
 }
 
 export type Snapshot =
@@ -57,6 +58,7 @@ export enum GameModes
 export interface GameParams
 {
   duration: number,
+  inverseFPS: number,
   numPlayers: number,
   respTime: number,
   mode: GameModes,
@@ -191,19 +193,18 @@ export class Simulation
       const obj = pair[1];
       const body: Body | undefined = obj.body;
       const anim: {type: keyof IAnimationModes, now: number} | undefined = obj.animator ? obj.animator.getSnap() : undefined;
-      return ({
-        id: obj.id,
-        type: obj.type,
-        label: obj.label,
-        x: body?.position.x,
-        y: body?.position.y,
-        velX: body?.velocity.x,
-        velY: body?.velocity.y,
-        angle: body?.angle,
-        state: obj.state,
-        anim: anim,
-        proj: obj.owner ? {owner: obj.ownder, damage: obj.damage} : undefined
-      } as SnapObject)
+      let snap: SnapObject = {id: obj.id, type: obj.type, label: obj.label, state: obj.state, anim: anim};
+      if (body)
+      {
+        snap.x = body.position.x,
+        snap.y = body.position.y,
+        snap.velX = body.velocity.x,
+        snap.velY = body.velocity.y,
+        snap.angle = body.angle
+      }
+      if (obj.type === GameObjectType.projectile)
+        snap.proj = obj.params;
+      return snap;
     })
     return {tick:this.matter.tick, snaps: snaps, idLast: this.matter.idLast};
   }
@@ -225,6 +226,7 @@ export class Simulation
     params.duration = this.config.server.fps * worldConfig.duration;
     params.mode = worldConfig.mode;
     params.numPlayers = worldConfig.numPlayers;
+    params.inverseFPS = 1 / this.config.server.fps;
     if (worldConfig.mode === GameModes.teams)
     {
       params.teams = new Array<Set<number>>(2);

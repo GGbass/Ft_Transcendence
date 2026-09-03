@@ -19,6 +19,13 @@ export interface IProjectileData extends ObjectConstructData
   speed: number
 }
 
+export interface IProjectileParams
+{
+  ownerId: number,
+  damage: number,
+  team: number
+}
+
 export class Projectile extends GameObject
 {
   private matter: MatterData; //probably unnecessary, see checkHit()
@@ -27,9 +34,8 @@ export class Projectile extends GameObject
   private events: GameEvents;
   private body: Body;
   private speed: number;
-  ownerId: number;
-  damage: number;
   private hit: boolean;
+  params: IProjectileParams;
 
   constructor(id: number, config: IProjectileData, matter: MatterData, events: GameEvents)
   {
@@ -38,8 +44,7 @@ export class Projectile extends GameObject
     this.events = events;
     this.animModes = config.animModes;
     this.speed = config.speed;
-    this.ownerId = 0;
-    this.damage = 0;
+    this.params = {ownerId: 0, damage: 0, team: -1};
     this.hit = false;
     this.animator = new Animator(this);
     this.body = Bodies.rectangle(-100, -100, config.hitbox.width, config.hitbox.height, {isSensor: true, ...config.hitbox.options, frictionAir:0, collisionFilter:{category: CollisionTypes.projectile, mask: CollisionMasks.projectile}});
@@ -65,6 +70,13 @@ export class Projectile extends GameObject
       this.events.emit("destroy", this.id);
   }
 
+  setOwner(player: Player)
+  {
+    this.params.ownerId = player.id;
+    this.params.damage = player.config.moves[2].damage;
+    this.params.team = player.team;
+  }
+
   //should be incorporated into the global collision event handler
   private checkHit()
   {
@@ -82,9 +94,9 @@ export class Projectile extends GameObject
       if (!otherObject ||
         otherObject.type !== GameObjectType.player ||
         otherObject.state.isInvulnerable ||
-        otherObject.id === this.ownerId)
+        otherObject.team === this.params.team)
         return ;
-      otherObject.beHit(this.damage, this.body.position, this.ownerId);
+      otherObject.beHit(this.params.damage, this.body.position, this.params.ownerId);
       this.explode();
     })
   }

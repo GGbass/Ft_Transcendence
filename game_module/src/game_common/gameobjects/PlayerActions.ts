@@ -81,7 +81,7 @@ export class PlayerAttacks
   private refresh()
   {
     this.state.playersHit.clear();
-    //Body.setPosition(this.boxCurrent, {x: -100, y: -100});
+    Body.setPosition(this.boxCurrent, {x: -100, y: -100});
     this.state.isBoxHere = false;
   }
 
@@ -121,7 +121,7 @@ export class PlayerAttacks
       const otherObject = otherBody.parent.plugin.gameObject as GameObject | undefined;
       if (!otherObject)
         return ;
-      if (otherObject.type === GameObjectType.player && !this.state.playersHit.has(otherObject.id))
+      if (otherObject.type === GameObjectType.player && !this.state.playersHit.has(otherObject.id) && this.player.team !== otherObject.team)
       {
         (otherObject as Player).beHit(this.attacks[index].damage, this.player.body.position, this.player.id);
         this.state.playersHit.add(otherObject.id);
@@ -137,8 +137,7 @@ export class PlayerAttacks
     const bullet = this.factory.create(GameObjectType.projectile, profile.label!) as Projectile;
     if (!bullet)
       return ;
-    bullet.ownerId = this.player.id;
-    bullet.damage = this.attacks[2].damage;
+    bullet.setOwner(this.player);
     const shift = {x: this.attacks[2].box!.x * this.player.state.facing, y: this.attacks[2].box!.y};
     const start = Matter.Vector.add(this.player.body.position, shift);
     bullet.fly(start, this.player.state.facing);

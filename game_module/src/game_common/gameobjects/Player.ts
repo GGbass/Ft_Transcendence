@@ -31,10 +31,13 @@ export interface IPlayerParams
   speedBase: number,
   jumpForce: number,
   maxHP: number,
+  maxEnergy: number,
   airDamping: number,
   meleeDamage: number,
   poise: number, // between 0 and 1, lower is tougher
-  gravity: number
+  gravity: number,
+  regen: number,
+  cooldown: number
 }
 
 export interface IPlayerState extends IObjectState
@@ -43,6 +46,9 @@ export interface IPlayerState extends IObjectState
   InputVelocity: number,
   actionStep: number,
   actionEnd: number,
+  energy: number,
+  cooldown: number,
+  charges: number,
   action: EPlayerActionTypes,
   isOnGround: boolean,
   isReady: boolean,
@@ -96,7 +102,7 @@ export class Player extends GameObject
     this.params = config.params;
     this.team = -id;
     this.config = config;
-    this.state = {groundContacts: 0, InputVelocity: 0, actionStep: 0, actionEnd: 1, isOnGround: false, action: EPlayerActionTypes.move, isReady: false, isInvulnerable: false, facing: 1, hp: this.params.maxHP}
+    this.state = {groundContacts: 0, InputVelocity: 0, actionStep: 0, actionEnd: 1, isOnGround: false, action: EPlayerActionTypes.move, isReady: false, isInvulnerable: false, facing: 1, hp: this.params.maxHP, energy: this.params.maxEnergy, cooldown: 0, charge: 3}
     this.matter = matter;
     this.events = events;
     this.body = Constructors.constructBodyWithFeet(config.hitbox);
@@ -125,6 +131,7 @@ export class Player extends GameObject
     if (!this.state.isReady)
       return ;
     this.state.actionStep++;
+    this.perTickStatusUpdate();
     this.controller.update();
     this.animator.update();
     Body.applyForce(this.body, this.body.position, {x: 0, y: this.params.gravity});
@@ -156,6 +163,20 @@ export class Player extends GameObject
     this.events.emit("frag", this.id, id);
   }
 
+  restoreEnergy(amount: number)
+  {
+    this.state.energy += amount;
+    if (this.state.energy > this.params.maxEnergy)
+      this.state.energy = this.params.maxEnergy;
+  }
+
+  heal(amount: number)
+  {
+    this.state.hp += amount;
+    if (this.state.hp > this.params.maxHP)
+      this.state.hp = this.params.maxHP;
+  }
+
   reset()
   {
     this.state.action = EPlayerActionTypes.move;
@@ -173,6 +194,15 @@ export class Player extends GameObject
     this.sprite = undefined;
   }
 
+  private perTickStatusUpdate()
+  {
+    if (this.state.cooldown > 0)
+      this.state.cooldown--;
+    if (this.state.cooldown < 1)
+    {
+      this.restoreEnergy(this.params.regen);
+    }
+  }
   private isInterruptible(type: EPlayerActionTypes): boolean
   {
     switch (type)

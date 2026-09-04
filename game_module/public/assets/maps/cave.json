@@ -6,7 +6,7 @@
     "gravity": {"x": 0, "y": 0}
   },
   "numPlayers": 2,
-  "duration": 6000,
+  "duration": 600,
   "mode": "ffa",
   "editorsettings":
       {

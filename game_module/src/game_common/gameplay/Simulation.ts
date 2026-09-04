@@ -133,14 +133,15 @@ export class Simulation
     this.eventQueue.clean(this.matter.tick);
   }
 
-  spawnPlayer(id: number)
+  spawnPlayer(id: number, reset: boolean)
   {
     const player = this.matter.dynamics.get(id) as Player;
     if (!player)
       return ;
     //some game logic here
     Body.setPosition(player.body, {x: 300, y: 400});
-    player.reset();
+    if (reset)
+      player.reset();
   }
 
   despawnPlayer(id: number)
@@ -255,7 +256,7 @@ export class Simulation
         this.applyInput(event.input);
         break ;
       case "spawn":
-        this.spawnPlayer(event.id);
+        this.spawnPlayer(event.id, true);
         break ;
       case "despawn":
         this.despawnPlayer(event.id);

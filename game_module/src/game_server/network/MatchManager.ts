@@ -4,19 +4,20 @@ import { EPlayerActionTypes, G_AnimActionMap, IPlayerParams, PlayerConfig } from
 import { existsSync, readFileSync } from 'fs';
 import { GameNetwork } from './Network';
 import EventEmitter from 'eventemitter3';
-import { ManagerEvents, MatchData, ServerSocket } from '../../game_common/network/Interfaces';
+import { ManagerEvents, ServerSocket } from '../../game_common/network/Interfaces';
 import { Hitbox, ObjectConstructData} from '@/game_common/utility/Constructors';
 import { DF_PORT, GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
 import { GameResult, PUBLIC_FOLDER } from '../gameplay/ServerSimulation';
 import { IAnimationData, IFrameData } from '@/game_common/animation/Animator';
 import { IAttackProfile } from '@/game_common/gameobjects/PlayerActions';
-import { ScoreMap } from '../gameplay/ScoreMap';
 
 export class MatchManager{
   private network: GameNetwork;
   private matches: Map<string, Match>;
   private matchesPending: Map<string, Match>;
   private playerMatch: Map<string, string>;
+  private playerSocket: Map<string, string>;
+  private disconnectTimers: Map<string, ReturnType<typeof setTimeout>>;
   private config: GameConstructData;
   private queueJoin: Map<string, Set<string>>;
   private mapLabelList: string[];
@@ -30,6 +31,8 @@ export class MatchManager{
     this.matches = new Map<string, Match>();
     this.matchesPending = new Map<string, Match>();
     this.playerMatch = new Map<string, string>();
+    this.playerSocket = new Map<string, string>();
+    this.disconnectTimers = new Map<string, ReturnType<typeof setTimeout>>();
     this.events = new EventEmitter<ManagerEvents>;
     this.queueJoin = new Map<string, Set<string>>();
     this.mapLabelList = this.config.maps.map((map: GameMap) => map.label);
@@ -79,55 +82,69 @@ export class MatchManager{
     this.matches.forEach((value: Match) => {value.update()});
   }
 
-  joinMatch(playerId: string, matchLabel: string): boolean
+  joinMatch(playerId: string, socket: ServerSocket, matchLabel: string): boolean
   {
-    console.log("player", playerId, "joining match", matchLabel);
-    if (this.playerMatch.get(playerId))
-      return false;
-    if (!this.queueJoin.has(matchLabel))
+    const existingMatchId = this.playerMatch.get(playerId);
+    console.log("player", playerId, "joining match", existingMatchId);
+    if (existingMatchId)
     {
-      console.log("map not found");
+      const existingMatch = this.matches.get(existingMatchId);
+      if (existingMatch && existingMatch.reconnectPlayer(playerId, socket.id))
+      {
+        this.clearDisconnectTimer(playerId);
+        this.playerSocket.set(playerId, socket.id);
+        this.network.joinRoom(socket.id, existingMatchId);
+        return true;
+      }
       return false;
     }
+    if (!this.queueJoin.has(matchLabel))
+      return false;
     const match = this.matchesPending.get(matchLabel);
     if (!match || !match.state.isConstructed || !match.hasSlots())
     {
       this.queueJoin.get(matchLabel)?.add(playerId);
       return false;
     }
-    this.addPlayerToMatch(playerId, match);
+    this.addPlayerToMatch(playerId, socket.id, match);
     return true;
   }
 
-  addPlayerToMatch(playerId: string, match: Match)
+  addPlayerToMatch(playerId: string, socketId: string, match: Match)
   {
-    match.addPlayer(playerId);
+    console.log("adding player");
+    match.addPlayer(playerId, socketId);
     this.playerMatch.set(playerId, match.id);
-    this.network.joinRoom(playerId, match.id);
+    this.playerSocket.set(playerId, socketId);
+    this.network.joinRoom(socketId, match.id);
   }
 
   leave(playerId: string)
   {
-    const matchId = this.playerMatch.get(playerId);
+    console.log("player leaving", playerId);
     this.queueJoin.forEach((map: Set<string>) => map.delete(playerId));
-    if (!matchId)
-      return ;
-    const match = this.matches.get(matchId);
+    const match = this.getMatchByPlayerId(playerId);
     if (match){
       match.removePlayer(playerId);
-      this.network.leaveRoom(playerId, matchId);
+      const socketId = this.playerSocket.get(playerId);
+      if (socketId)
+        this.network.leaveRoom(socketId, match.id);
     }
     this.playerMatch.delete(playerId);
+    this.playerSocket.delete(playerId);
   }
 
   private addListeners()
   {
     this.network.ioSock.on("connection", (socket: ServerSocket) =>{
+      const playerToken = socket.handshake.auth?.playerToken;
+      if (typeof playerToken !== "string" || playerToken.length === 0)
+        return socket.disconnect(true);
+      socket.data.playerToken = playerToken;
       socket.on("requestMatches", () => socket.emit("matchList", this.mapLabelList));
-      socket.on("joinMatch", (matchId: string) => this.joinMatch(socket.id, matchId));
+      socket.on("joinMatch", (matchId: string) => this.joinMatch(playerToken, socket, matchId));
       socket.on("leaveMatch", () => this.leave(socket.id));
-      //disconnect should set on timeout, allow a window to rec
-      socket.on("disconnect", () => this.leave(socket.id));
+      socket.on("disconnect", () => this.scheduleDisconnect(playerToken, socket.id));
     })
     this.events.on("worldConstructed", (id: string) => {
       const match  = this.matches.get(id) as Match;
@@ -146,9 +163,31 @@ export class MatchManager{
     while (queue.size > 0 && match.hasSlots())
     {
       const playerId = queue.values().next().value as string;
-      this.addPlayerToMatch(playerId, match);
+      const socketId = this.playerSocket.get(playerId);
+      if (socketId)
+        this.addPlayerToMatch(playerId, socketId, match);
       queue.delete(playerId);
     }
+  }
+
+  private scheduleDisconnect(playerId: string, socketId: string)
+  {
+    if (this.playerSocket.get(playerId) !== socketId)
+      return;
+    this.clearDisconnectTimer(playerId);
+    this.disconnectTimers.set(playerId, setTimeout(() => {
+      if (this.playerSocket.get(playerId) === socketId)
+        this.leave(playerId);
+      this.disconnectTimers.delete(playerId);
+    }, this.config.server.timeout));
+  }
+
+  private clearDisconnectTimer(playerId: string)
+  {
+    const timer = this.disconnectTimers.get(playerId);
+    if (timer)
+      clearTimeout(timer);
+    this.disconnectTimers.delete(playerId);
   }
 
   private readConfig()
@@ -217,5 +256,14 @@ export class MatchManager{
       ticksPerFrame: frame.duration / frame.numberFrames,
       inverseTPF: frame.numberFrames / frame.duration
     }
+  }
+
+  private getMatchByPlayerId(playerId: string): Match | undefined
+  {
+    const matchId = this.playerMatch.get(playerId);
+    if (matchId === undefined)
+      return undefined;
+    const match = this.matches.get(matchId);
+    return match;
   }
 }

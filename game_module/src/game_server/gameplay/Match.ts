@@ -18,6 +18,7 @@ export class Match {
   events: EventEmitter<ManagerEvents>;
   state: MatchStatus;
   playersMap: Map<string, number>;
+  private playerSockets: Map<string, string>;
   config: GameConstructData;
   mapConfig: GameMap;
 
@@ -29,6 +30,7 @@ export class Match {
     this.network = network;
     this.events = events;
     this.playersMap = new Map<string, number>();
+    this.playerSockets = new Map<string, string>();
     this.game = new ServerSimulation(id, mapConfig, config, events);
   }
 
@@ -54,9 +56,9 @@ export class Match {
       this.network.ioSock.to(this.id).emit("snapShot", this.game.exportState());
   }
 
-  addPlayer(playerId: string)
+  addPlayer(playerId: string, socketId: string)
   {
-    const socket = this.network.getSock(playerId);
+    const socket = this.network.getSock(socketId);
     if (!socket)
       return ;
     socket.emit("joinStatus", 0);
@@ -64,10 +66,29 @@ export class Match {
     {
       const localId = this.game.addPlayer(label, playerId);
       this.playersMap.set(playerId, localId);
+      this.playerSockets.set(playerId, socketId);
       this.addPlayerListen(socket, localId);
+      this.game.spawnPlayer(localId, true);
       socket.emit("playerReady", this.game.exportState(), localId);
     })
   };
+
+  reconnectPlayer(playerId: string, socketId: string): boolean
+  {
+    const localId = this.playersMap.get(playerId);
+    const socket = this.network.getSock(socketId);
+    if (localId === undefined || !socket)
+      return false;
+    const previousSocketId = this.playerSockets.get(playerId);
+    const previousSocket = previousSocketId ? this.network.getSock(previousSocketId) : undefined;
+    previousSocket?.removeAllListeners("input");
+    this.playerSockets.set(playerId, socketId);
+    socket.emit("joinStatus", 0);
+    this.addPlayerListen(socket, localId);
+    this.game.spawnPlayer(localId, false);
+    socket.once("selectHero", () => socket.emit("playerReady", this.game.exportState(), localId));
+    return true;
+  }
 
   removePlayer(playerId: string)
   {
@@ -76,20 +97,24 @@ export class Match {
       return ;
     this.game.removePlayer(player);
     this.playersMap.delete(playerId);
+    this.playerSockets.delete(playerId);
   };
+
+  despawn(playerId: string)
+  {
+    const localId = this.playersMap.get(playerId);
+    if (localId === undefined)
+      return ;
+    this.game.despawnPlayer(localId);
+  }
 
   private addPlayerListen(socket: ServerSocket, localId: number)
   {
     socket.once("playerReady", () => {
-      this.game.spawnPlayer(localId);
       socket.on("input", (tick: number, data: PlayerInput) => {
         data.id = localId;
         this.game.addEvent(tick, {type:"input", input: data});
       });
-      //needs to leave a reconnect option
-      socket.on("disconnect", () => {
-        this.removePlayer(socket.id);
-      })
       this.checkStartMatch(socket);
     })
   }

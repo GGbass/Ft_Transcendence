@@ -6,6 +6,7 @@ import { SpriteFactory } from '../render/SpriteFactory';
 import { GameObject } from '@/game_common/gameobjects/GameObject';
 import { EntitySprite } from '../render/EntitySprite';
 import { EPlayerActionTypes, Player } from '@/game_common/gameobjects/Player';
+import { EventBus } from '@/game_common/main/EventBus';
 
 export class OfflinePreview extends Scene
 {
@@ -43,9 +44,10 @@ export class OfflinePreview extends Scene
       this.player.player = this.sim.getObjectMap().get(id) as Player;
       this.scene.launch('UIScene', [this.player.player, this.sim]);
       this.addListeners();
-      this.sim.spawnPlayer(id);
+      this.sim.spawnPlayer(id, true);
       this.sim.start();
     })
+    EventBus.emit('current-scene-ready', this);
   }
 
 

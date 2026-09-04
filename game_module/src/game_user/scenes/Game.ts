@@ -8,6 +8,7 @@ import { EPlayerActionTypes, Player } from '@/game_common/gameobjects/Player';
 import { GameObject } from '@/game_common/gameobjects/GameObject';
 import { SpriteFactory } from '../render/SpriteFactory';
 import { EntitySprite } from '../render/EntitySprite';
+import { EventBus } from '@/game_common/main/EventBus';
 
 
 
@@ -57,6 +58,7 @@ export class GameScene extends Scene
       this.expectUpdates();
       this.selectHero();
     })
+    EventBus.emit('current-scene-ready', this);
   }
 
 	update(time: number, delta: number): void
@@ -86,7 +88,8 @@ export class GameScene extends Scene
   {
     //should be a selection menu in UI
     console.log("selecting hero");
-    this.network.sock.emit("selectHero", "leaf_ranger");
+    const heroId = Math.trunc(Math.random() * this.config.characters.length);
+    this.network.sock.emit("selectHero", this.config.characters[heroId].label);
   }
 
   reconcileSprites()
@@ -115,6 +118,7 @@ export class GameScene extends Scene
       this.sim.setTick(tick);
       this.sim.start();
       this.network.sock.on("snapShot", (snapshot: Snapshot) => this.sim.setLastSnap(snapshot));
+      this.events.on('resume', () => this.sim.refreshTimer());
       // this.network.sock.on("gamePause", (tick: number, isPaused: boolean) => {
       //   if (isPaused)
       //     this.sim.pause();

@@ -154,7 +154,10 @@ export class PlayerSimulation extends Simulation
     return Math.ceil((this.params.duration - this.matter.tick) * this.params.inverseFPS);
   }
 
-
+  refreshTimer()
+  {
+    this.matter.timer.refresh();
+  }
   debugMatter()
   {
     return this.matter;

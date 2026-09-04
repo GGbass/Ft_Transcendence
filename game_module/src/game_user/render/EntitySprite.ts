@@ -8,6 +8,7 @@ import { Player } from "@/game_common/gameobjects/Player";
 
 
 export const DF_CHAR_SCALE = 2;
+const DEBUG_MODE = false;
 
 export class EntitySprite
 {
@@ -36,19 +37,25 @@ export class EntitySprite
     this.sprite.setScale(DF_CHAR_SCALE, DF_CHAR_SCALE);
     this.offset = {x:hitbox.xOffset, y: hitbox.yOffset};
     //debug
-    this.debugHitbox = this.scene.add.renderTexture(0,0, hitbox.width, hitbox.height);
-    this.debugHitbox.fill(0xff0000, 0.3); // Fill with red color
-    this.debugHitbox.render();
+    if (DEBUG_MODE)
+    {
+      this.debugHitbox = this.scene.add.renderTexture(0,0, hitbox.width, hitbox.height);
+      this.debugHitbox.fill(0xff0000, 0.3); // Fill with red color
+      this.debugHitbox.render();
+    }
     if (parent.type === GameObjectType.player)
     {
       const attackBodies = parent.controller.attack.bodies;
-      this.debugBoxes = new Array<Phaser.GameObjects.RenderTexture>();
-      this.debugBoxes.push(this.scene.add.renderTexture(0,0, parent.config.moves[0].box.width, parent.config.moves[0].box.height));
-      this.debugBoxes[0].fill(0x0000ff, 0.3);
-      this.debugBoxes[0].render();
-      this.debugBoxes.push(this.scene.add.renderTexture(0,0, parent.config.moves[1].box.width, parent.config.moves[1].box.height));
-      this.debugBoxes[1].fill(0x00ff00, 0.3);
-      this.debugBoxes[1].render();
+      if (DEBUG_MODE)
+      {
+        this.debugBoxes = new Array<Phaser.GameObjects.RenderTexture>();
+        this.debugBoxes.push(this.scene.add.renderTexture(0,0, parent.config.moves[0].box.width, parent.config.moves[0].box.height));
+        this.debugBoxes[0].fill(0x0000ff, 0.3);
+        this.debugBoxes[0].render();
+        this.debugBoxes.push(this.scene.add.renderTexture(0,0, parent.config.moves[1].box.width, parent.config.moves[1].box.height));
+        this.debugBoxes[1].fill(0x00ff00, 0.3);
+        this.debugBoxes[1].render();
+      }
     }
   }
 
@@ -59,13 +66,16 @@ export class EntitySprite
       var pos = Matter.Vector.add(this.body.position, this.offset);
       this.sprite.setPosition(pos.x, pos.y);
       //debug
-      this.debugHitbox.setPosition(this.body.position.x, this.body.position.y);
+      if (DEBUG_MODE)
+        this.debugHitbox.setPosition(this.body.position.x, this.body.position.y);
       if (this.parent.type === GameObjectType.player)
       {
         pos = this.parent.controller.attack.bodies[0].position;
-        this.debugBoxes[0].setPosition(pos.x, pos.y);
+        if (DEBUG_MODE)
+          this.debugBoxes[0].setPosition(pos.x, pos.y);
         pos = this.parent.controller.attack.bodies[1].position;
-        this.debugBoxes[1].setPosition(pos.x, pos.y);
+        if (DEBUG_MODE)
+          this.debugBoxes[1].setPosition(pos.x, pos.y);
       }
     }
     if (this.facing !== this.parent.state.facing)
@@ -80,11 +90,6 @@ export class EntitySprite
       const state: {label: string, frame: number} = this.parent.animator.getState();
       const frame = this.scene.anims.get(state.label).getFrameAt(state.frame);
       this.sprite.setFrame(frame.frame);
-    }
-    //debug
-    if (this.parent.controller)
-    {
-      (this.parent as Player).controller.attack.bodies;
     }
   }
 

@@ -34,7 +34,6 @@ export class GameScene extends Scene
     this.mapConfig = mapConfig;
     this.network = this.registry.get("g_network");
     this.config = this.registry.get("g_config");
-    this.network.setEvents(this.events);
     this.spriteFactory = new SpriteFactory(this, this.config);
   }
 
@@ -51,12 +50,12 @@ export class GameScene extends Scene
         this.player = new PlayerClient(playerSprite!.sprite);
         this.player.localId = id;
         this.player.player = this.sim.getObjectMap().get(id) as Player;
-        this.scene.launch('UIScene', [this.player.player, this.sim]);
-        this.network.sock.emit("playerReady");
         this.addListeners();
+        this.scene.bringToTop();
+        this.scene.launch('UIScene', [this.player.player, this.sim]);
       })
+      this.network.sock.emit("playerReady");
       this.expectUpdates();
-      this.selectHero();
     })
     EventBus.emit('current-scene-ready', this);
   }
@@ -84,14 +83,6 @@ export class GameScene extends Scene
     this.scene.start('GameOver');
   }
 
-  selectHero()
-  {
-    //should be a selection menu in UI
-    console.log("selecting hero");
-    const heroId = Math.trunc(Math.random() * this.config.characters.length);
-    this.network.sock.emit("selectHero", this.config.characters[heroId].label);
-  }
-
   reconcileSprites()
   {
     const gameObjects = this.sim.getObjectMap();
@@ -113,9 +104,9 @@ export class GameScene extends Scene
 
   private expectUpdates()
   {
-    this.network.sock.once("gameReady", (tick: number) => {
-      console.log("game ready received", tick);
-      this.sim.setTick(tick);
+    this.network.sock.once("gameReady", (snap: Snapshot) => {
+      console.log("game ready received", snap);
+      this.sim.setTick(snap.tick);
       this.sim.start();
       this.network.sock.on("snapShot", (snapshot: Snapshot) => this.sim.setLastSnap(snapshot));
       this.events.on('resume', () => this.sim.refreshTimer());

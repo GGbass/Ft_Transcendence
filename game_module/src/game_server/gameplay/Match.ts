@@ -39,7 +39,7 @@ export class Match {
     this.state.isStarted = true;
     this.game.start();
     console.log("match started", this.id);
-    this.network.ioSock.to(this.id).emit("gameReady", this.game.getTick() + this.config.server.lookahead - 1);
+    this.network.ioSock.to(this.id).emit("gameReady", this.game.exportState(), this.game.getTick() + this.config.server.lookahead - 1);
     this.network.ioSock.to(this.id).emit("announce", "Game started");
     this.events.on("frag", (id: number, author: number) => {
       const line: string = `${id}'s head was pwnder by ${author}`;
@@ -56,21 +56,17 @@ export class Match {
       this.network.ioSock.to(this.id).emit("snapShot", this.game.exportState());
   }
 
-  addPlayer(playerId: string, socketId: string)
+  addPlayer(playerId: string, socketId: string, heroLabel: string)
   {
     const socket = this.network.getSock(socketId);
     if (!socket)
       return ;
     socket.emit("joinStatus", 0);
-    socket.once("selectHero", (label: string) =>
-    {
-      const localId = this.game.addPlayer(label, playerId);
-      this.playersMap.set(playerId, localId);
-      this.playerSockets.set(playerId, socketId);
-      this.addPlayerListen(socket, localId);
-      this.game.spawnPlayer(localId, true);
-      socket.emit("playerReady", this.game.exportState(), localId);
-    })
+    const localId = this.game.addPlayer(heroLabel, playerId);
+    this.playersMap.set(playerId, localId);
+    this.playerSockets.set(playerId, socketId);
+    this.addPlayerListen(socket, localId);
+    this.game.spawnPlayer(localId, true);
   };
 
   reconnectPlayer(playerId: string, socketId: string): boolean
@@ -86,7 +82,7 @@ export class Match {
     socket.emit("joinStatus", 0);
     this.addPlayerListen(socket, localId);
     this.game.spawnPlayer(localId, false);
-    socket.once("selectHero", () => socket.emit("playerReady", this.game.exportState(), localId));
+    socket.emit("playerReady", this.game.exportState(), localId);
     return true;
   }
 
@@ -111,6 +107,7 @@ export class Match {
   private addPlayerListen(socket: ServerSocket, localId: number)
   {
     socket.once("playerReady", () => {
+      socket.emit("playerReady", this.game.exportState(), localId);
       socket.on("input", (tick: number, data: PlayerInput) => {
         data.id = localId;
         this.game.addEvent(tick, {type:"input", input: data});
@@ -124,7 +121,7 @@ export class Match {
     //left for debug
     if (this.state.isStarted)
     {
-      socket.emit("gameReady", this.game.getTick());
+      socket.emit("gameReady", this.game.exportState(), this.game.getTick());
       return ;
     }
     //placeholder, should probably start on some command

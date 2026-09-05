@@ -59,9 +59,9 @@ export class ServerSimulation extends Simulation
     this.gameEvents.on("frag", (id: number, author: number) => this.updateScore(id, author));
   }
 
-  addPlayer(label: string, id: string): number
+  addPlayer(hero: string, id: string): number
   {
-    const player = this.factory.create(GameObjectType.player, label) as Player;
+    const player = this.factory.create(GameObjectType.player, hero) as Player;
     if (!player)
       return -1;
     this.players.add(player as Player);

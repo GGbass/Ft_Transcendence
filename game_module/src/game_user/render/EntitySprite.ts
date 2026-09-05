@@ -96,7 +96,7 @@ export class EntitySprite
   destroy()
   {
     this.sprite.destroy();
-    this.debugHitbox.destroy();
+    this.debugHitbox?.destroy();
     this.debugBoxes?.forEach((box) => box.destroy());
     this.nick?.destroy();
     this.health?.destroy();

@@ -20,7 +20,6 @@ interface CallbackItem
   once: boolean
 }
 
-
 export class PlayerNetwork
 {
   private static readonly playerTokenKey = "game-player-token";

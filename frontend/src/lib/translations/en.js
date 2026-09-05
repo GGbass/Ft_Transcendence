@@ -5,7 +5,7 @@ export default {
   navAbout: "About",
   navTesting: "Testing",
   navPlay: "Play",
-    /* login start */
+  /* login start */
   navLogin: "Login",
   currentRoute: "Current route:",
   languageButtonLabel: "Languages",
@@ -33,6 +33,15 @@ export default {
   registerSuccess: "Account created successfully!",
   registerFailed: "Could not create the account. Please try again.",
   /* register end */
+
+  /* login */
+  loginTitle: "Log in to your account",
+  emailLabel: "Email",
+  passwordLabel: "Password",
+  loginButton: "Log in",
+  loginFailed: "Could not log in. Please try again.",
+  noAccountText: "Don't have an account?",
+  signupLink: "Create one",
 
   backendTitle: "Backend connection test",
   backendChecking: "checking backend connection...",

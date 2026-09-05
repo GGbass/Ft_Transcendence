@@ -7,6 +7,8 @@ import HomePage from "./pages/Home/HomePage.jsx";
 import RegisterPage from "./pages/Register/RegisterPage.jsx";
 import Testing from "./pages/Testing/Testing.jsx";
 import PlayPage from "./pages/Play/PlayPage.jsx";
+import LoginPage from "./pages/Login/LoginPage.jsx";
+import ProfilePage from "./pages/Profile/ProfilePage.jsx";
 
 const LANGUAGE_STORAGE_KEY = "site-language";
 
@@ -55,6 +57,15 @@ export default function App()
 				<Route
 					path="/play"
 					element={<PlayPage selectedLanguage={selectedLanguage} />}
+				/>
+				<Route
+					path="/login"
+					element={<LoginPage selectedLanguage={selectedLanguage} />}
+				/>
+				{/* if user is logged in, show profile route */}
+				<Route
+					path="/profile"
+					element={<ProfilePage selectedLanguage={selectedLanguage} />}
 				/>
 			</Routes>
 		</>

@@ -36,6 +36,15 @@ export default {
   registerFailed: "Não foi possível criar a conta. Tente novamente.",
   /* register end */
 
+  /* login */
+  loginTitle: "Entre na sua conta",
+  emailLabel: "Email",
+  passwordLabel: "Senha",
+  loginButton: "Entrar",
+  loginFailed: "Não foi possível entrar. Tente novamente.",
+  noAccountText: "Não tem uma conta?",
+  signupLink: "Crie uma",
+
   backendTitle: "Teste de conexão com o backend",
   backendChecking: "verificando a conexão com o backend...",
   backendFailed: "a conexão com o backend falhou",

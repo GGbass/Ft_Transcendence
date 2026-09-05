@@ -19,12 +19,14 @@ const GAME_ORIGIN = `${window.location.protocol}//${window.location.hostname}:${
 
 console.log(`Launching GAME_ORIGIN: ${GAME_ORIGIN}`);
 
-export default function PlayPage({ selectedLanguage }) {
+export default function PlayPage({ selectedLanguage })
+{
   const currentTranslations = translations[selectedLanguage.code];
   const [gameSrc, setGameSrc] = useState("");
   const [gameError, setGameError] = useState("");
 
-  async function ensureGameReachable() {
+  async function ensureGameReachable()
+  {
     // no-cors avoids failing on missing CORS headers; a thrown error still
     // means nothing is listening on GAME_DEV_PORT.
     await fetch(GAME_ORIGIN, {

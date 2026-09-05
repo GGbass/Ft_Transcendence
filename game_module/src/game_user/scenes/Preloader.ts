@@ -1,6 +1,21 @@
 import { Scene } from 'phaser';
 import { EventBus } from '@/game_common/main/EventBus';
 
+export enum UI
+{
+  hud_timer = "hud_timer",
+  hud_bars = "hud_bars",
+  hud_icons = "hud_icons",
+  hud_message = "hud_message",
+  compass = "compass",
+  message_board = "message_board",
+  portrait = "portrait",
+  find_game = "find_game",
+  font = "font_thaleahFat",
+  color_main = 0xfad526,
+  color_aux = 0x060845
+}
+
 export class Preloader extends Scene {
 
 
@@ -25,12 +40,22 @@ export class Preloader extends Scene {
     //  Load the config first, then queue the rest once config is available.
     this.load.json('keymap', 'config/keymap.json');
     this.load.json('config', 'config/config.json');
+
+    this.load.image(UI.hud_timer, "assets/ui/hud_timer.png");
+    this.load.image(UI.hud_bars, "assets/ui/hud_bars.png");
+    this.load.image(UI.hud_icons, "assets/ui/hud_items.png");
+    this.load.image(UI.hud_message, "assets/ui/hud_message.png");
+    this.load.image(UI.find_game, "assets/ui/button_scroll.png");
+    this.load.image(UI.compass, "assets/ui/compass.png");
+    this.load.image(UI.message_board, "assets/ui/message_board.png");
+    this.load.image(UI.portrait, "assets/ui/portrait_frame.png");
+    this.load.atlas("icons", "assets/ui/icons.png",  "assets/ui/icons_atlas.json");
+    this.load.bitmapFont(UI.font, "assets/ui/ThaleahFat.png", "assets/ui/ThaleahFat_atlas.xml");
   }
 
   create() {
     //  When all the assets have loaded, it's often worth creating global objects here that the rest of the game can use.
     //  For example, you can define global animations here, so we can use them in other scenes.
     this.scene.start('MainMenu');
-    EventBus.emit('current-scene-ready');
   }
 }

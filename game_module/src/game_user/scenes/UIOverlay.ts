@@ -3,6 +3,8 @@ import { DF_GAME_HEIGHT, DF_GAME_WIDTH } from "@/game_common/main/main";
 import * as Phaser from 'phaser';
 import { PlayerNetwork } from "../player/PlayerNetwork";
 import { PlayerSimulation } from "../gameplay/PlayerSimulation";
+import { UI } from "./Preloader";
+import { TextBoard } from "../ui/TextBoard";
 
 const R_BAR_SIZE = {width: 0.125, height: 0.020};
 const R_BAR_POSX_HP = 0.3930;
@@ -19,8 +21,7 @@ const F_LINE_LENGTH = 41;
 const COLOR_HEALTH = 0xc41d00;
 const COLOR_ENERGY = 0xdb201;
 const COLOR_FONT = 0xfad526;
-const FONT_UI = "font_thaleahFat";
-const textParams = {
+export const DF_TEXT_PARAMS = {
   fontFamily: 'Arial',
   fontSize: '14px',
   color: '#fffdfd',
@@ -30,7 +31,7 @@ const textParams = {
 };
 const MINUTES_IN_SEC = 1 / 60;
 
-interface UIElementPos
+export interface UIElementPos
 {
   x: number,
   y: number,
@@ -55,12 +56,10 @@ interface ITimer extends UIElementPos
   sec: number
 }
 
-interface TextWindow extends UIElementPos
+export interface TextWindow extends UIElementPos
 {
-  text: Phaser.GameObjects.Text,
-  lines: string[],
-  maxLines: number,
-  maxLength: number
+  image: Phaser.GameObjects.Image;
+  board: TextBoard;
 }
 
 export class UIScene extends Phaser.Scene
@@ -94,12 +93,6 @@ export class UIScene extends Phaser.Scene
 
   preload()
   {
-    this.load.image('hud_timer', "assets/ui/hud_timer.png");
-    this.load.image('hud_bars', "assets/ui/hud_bars.png");
-    this.load.image("hud_icons", "assets/ui/hud_items.png");
-    this.load.image("hud_message", "assets/ui/hud_message.png");
-    this.load.atlas("icons", "assets/ui/icons.png",  "assets/ui/icons_atlas.json");
-    this.load.bitmapFont(FONT_UI, "assets/ui/ThaleahFat.png", "assets/ui/ThaleahFat_atlas.xml");
   }
 
   create()
@@ -109,7 +102,7 @@ export class UIScene extends Phaser.Scene
     this.placeTimer();
     this.placeMessageBoard();
     if (this.network)
-      this.network.sock.on("announce", (msg: string) => this.updateMessages(msg));
+      this.network.sock.on("announce", (msg: string) => this.messages.board.push(msg));
     console.log("UI constructed");
   }
 
@@ -134,9 +127,9 @@ export class UIScene extends Phaser.Scene
 
   private placeTimer()
   {
-    this.placeHUDElement("hud_timer");
+    this.placeHUDElement(UI.hud_timer);
     const pos = {x: this.window.w / 2, y: R_EDGE_OFFSET + R_TIMER_POS * this.window.h};
-    const text = this.add.bitmapText(pos.x, pos.y, FONT_UI, "10:10", this.window.h * R_TIMER_SIZE).setTint(0x060845);
+    const text = this.add.bitmapText(pos.x, pos.y, UI.font, "10:10", this.window.h * R_TIMER_SIZE).setTint(0x060845);
     text.setPosition(text.x - text.width / 1.7, text.y);
     this.timer = {x: text.x, y: text.y, width: text.width, height: text.height, text: text, time: 0, min: 0, sec: 0};
   }
@@ -156,33 +149,22 @@ export class UIScene extends Phaser.Scene
 
   private placeMessageBoard()
   {
-    this.placeHUDElement("hud_message");
-    const lines = new Array<string>();
-    lines.push("Sample text");
-    lines.push("Hello there! General Kenobi! You are a bold one!");
-    lines.push("You're probaly asking yourself, \"Did he fire five...\"");
-    lines.push("Wait for me! On the third day look to the east.");
-    lines.push("You're calling this a knife?! This is a knife!");
+    const frame = this.placeHUDElement(UI.hud_message);
     const posX = R_TEXT_OFFSETX * this.window.w - R_EDGE_OFFSET;
     const posY = this.window.h * R_TEXT_OFFSETY + R_EDGE_OFFSET;
-    const text = this.add.text(posX, posY, lines, {...textParams, align: 'left', fontSize: 16});
-    text.setAlpha(0.8);
-    this.messages = {text: text, lines: lines, maxLines: F_MAX_LINES, maxLength: F_LINE_LENGTH, x: text.x, y: text.y, height: text.height, width: text.width};
-  }
-
-  private updateMessages(msg: string)
-  {
-    if (msg.length > this.messages.maxLength)
-      msg = msg.slice(0, this.messages.maxLength - 3) + "...";
-    this.messages.lines.push(msg);
-    if (this.messages.lines.length > this.messages.maxLines)
-      this.messages.lines = this.messages.lines.slice(1);
-    this.messages.text.setText(this.messages.lines);
+    const board = new TextBoard(this, posX, posY, F_MAX_LINES, F_LINE_LENGTH, {...DF_TEXT_PARAMS, align: 'left', fontSize: 16});
+    this.messages = {image: frame, board: board, x: posX, y: posY, height: board.text.height, width: board.text.width};
+    this.messages.board.push("Sample text");
+    this.messages.board.push("Hello there! General Kenobi! You are a bold one!");
+    this.messages.board.push("You're probaly asking yourself, \"Did he fire five...\"");
+    this.messages.board.push("Wait for me! On the third day look to the east.");
+    this.messages.board.push("You're calling this a knife?! This is a knife!");
+    this.messages.board.text.setAlpha(0.8);
   }
 
   private placeIcons()
   {
-    this.placeHUDElement("hud_icons");
+    this.placeHUDElement(UI.hud_icons);
     const size = R_ICON_SIZE * this.window.h;
     let pos = {x: R_EDGE_OFFSET + R_ICON_POS.x * this.window.w, y: R_EDGE_OFFSET + R_ICON_POS.y * this.window.h};
     let iconList = ["sword", "special", "shield", "dash"];
@@ -200,9 +182,9 @@ export class UIScene extends Phaser.Scene
       let image = this.add.image(pos.x, pos.y, "icons", iconList[i]);
       const text = `${(keys[keyNames[i]] as string).slice(0, 2)}:`
       let textPosY = pos.y - size / 2;
-      this.add.bitmapText(pos.x - size * 2, textPosY, FONT_UI, text, size).setTint(COLOR_FONT).setTint(COLOR_FONT);
-      this.add.bitmapText(pos.x + size, textPosY, FONT_UI, this.player.config.moves[i].damage.toString(), size).setTint(COLOR_FONT);
-      this.add.bitmapText(pos.x + size * 2.5, textPosY, FONT_UI, this.player.config.moves[i].cost.toString(), size).setTint(COLOR_FONT);
+      this.add.bitmapText(pos.x - size * 2, textPosY, UI.font, text, size).setTint(COLOR_FONT);
+      this.add.bitmapText(pos.x + size, textPosY, UI.font, this.player.config.moves[i].damage.toString(), size).setTint(COLOR_FONT);
+      this.add.bitmapText(pos.x + size * 2.5, textPosY, UI.font, this.player.config.moves[i].cost.toString(), size).setTint(COLOR_FONT);
       image.setScale(scale);
       pos.y += size;
     }
@@ -221,9 +203,9 @@ export class UIScene extends Phaser.Scene
     const posEnd: UIElementPos = {x: barEndPosX - barWidth / 2, y: barPosY, width: barWidth, height: barHeight};
     bar_hp.setPosition(posHp.x, posHp.y);
     bar_energy.setPosition(posEnd.x, posEnd.y);
-    this.placeHUDElement("hud_bars");
-    const textHp = this.add.text(barHpPosX, barPosY - barHeight / 2, "100/100", textParams);
-    const textEne = this.add.text(barEndPosX, barPosY - barHeight / 2, "100/100", textParams);
+    this.placeHUDElement(UI.hud_bars);
+    const textHp = this.add.text(barHpPosX, barPosY - barHeight / 2, "100/100", DF_TEXT_PARAMS);
+    const textEne = this.add.text(barEndPosX, barPosY - barHeight / 2, "100/100", DF_TEXT_PARAMS);
     textHp.setPosition(textHp.x - textHp.width / 2, textHp.y + barHeight / 2);
     textEne.setPosition(textEne.x - textEne.width / 2, textEne.y + barHeight / 2);
     this.health = {bar: bar_hp, text: textHp, fill: 0, max: this.params.maxHP, color: COLOR_HEALTH, ...posHp};

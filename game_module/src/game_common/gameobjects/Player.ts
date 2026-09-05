@@ -15,6 +15,7 @@ import { GameObjectFactory } from "../gameplay/Factory";
 export interface PlayerConfig
 {
   label: string,
+  title: string,
   data: IFile,
   atlas: IFile,
   image: IFile,

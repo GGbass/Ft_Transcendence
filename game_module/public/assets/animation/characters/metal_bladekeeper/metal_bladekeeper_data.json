@@ -1,6 +1,7 @@
 {
   "label": "metal_bladekeeper",
   "fileName": "./assets/animation/metal_bladekeeper/metal_bladekeeper_data.json",
+  "title": "METAL BLADE",
   "frames": [
     { "label": "metal_idle"   , "type": "idle"   , "prefix": "metal_idle_"   , "numberFrames": 8 , "duration": 40 },
     { "label": "metal_run"    , "type": "walk"   , "prefix": "metal_run_"    , "numberFrames": 8 , "duration": 64 },

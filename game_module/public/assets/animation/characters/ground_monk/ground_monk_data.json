@@ -1,6 +1,7 @@
 {
   "label": "ground_monk",
   "fileName": "./assets/animation/ground_monk/ground_monk_data.json",
+  "title": "GROUND MONK",
   "frames": [
     { "label": "ground_atk"    , "type": "attack1", "prefix": "ground_atk_"    , "numberFrames": 6 , "duration": 24 },
     { "label": "ground_death"  , "type": "dead"   , "prefix": "ground_death_"  , "numberFrames": 18, "duration": 36 },

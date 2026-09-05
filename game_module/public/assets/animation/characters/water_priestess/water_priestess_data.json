@@ -1,6 +1,7 @@
 {
   "label": "water_priestess",
   "fileName": "./assets/animation/water_priestess/water_priestess_data.json",
+  "title": "WATER PRIESTESS",
   "frames": [
     { "label": "water_idle"   , "type": "idle"   , "prefix": "water_idle_"   , "numberFrames": 8 , "duration": 40  },
     { "label": "water_run"    , "type": "walk"   , "prefix": "water_run_"    , "numberFrames": 10, "duration": 80  },

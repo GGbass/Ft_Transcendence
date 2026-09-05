@@ -15,6 +15,7 @@ export interface IFile
 export interface GameMap
 {
   label:string,
+  title: string,
   tileMap: IFile,
   tileSet: IFile,
   background: IFile,

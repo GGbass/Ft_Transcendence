@@ -22,24 +22,6 @@
   ],
   "characters":[
     {
-      "label": "wizard",
-      "data":
-      {
-        "label": "wizard_data",
-        "fileName": "/assets/animation/characters/wizard/wizard_data.json"
-      },
-      "atlas":
-      {
-        "label": "wizard_atlas",
-        "fileName": "/assets/animation/characters/wizard/wizard_atlas.json"
-      },
-      "image":
-      {
-        "label": "wizard_image",
-        "fileName":"/assets/animation/characters/wizard/wizard_atlas.png"
-      }
-    },
-    {
       "label": "crystal_mauler",
       "data":
       {
@@ -145,6 +127,24 @@
       {
         "label": "ground_monk_image",
         "fileName": "/assets/animation/characters/ground_monk/ground_monk.png"
+      }
+    },
+    {
+      "label": "wizard",
+      "data":
+      {
+        "label": "wizard_data",
+        "fileName": "/assets/animation/characters/wizard/wizard_data.json"
+      },
+      "atlas":
+      {
+        "label": "wizard_atlas",
+        "fileName": "/assets/animation/characters/wizard/wizard_atlas.json"
+      },
+      "image":
+      {
+        "label": "wizard_image",
+        "fileName":"/assets/animation/characters/wizard/wizard_atlas.png"
       }
     }
   ],

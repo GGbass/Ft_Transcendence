@@ -1,6 +1,7 @@
 {
   "label": "fire_knight",
   "fileName": "./assets/animation/fire_knight/fire_knight_data.json",
+  "title": "FIRE KNIGHT",
   "frames": [
     { "label": "fire_atk"    , "type": "attack1", "prefix": "fire_atk_"    , "numberFrames": 11, "duration": 44 },
     { "label": "fire_death"  , "type": "dead"   , "prefix": "fire_death_"  , "numberFrames": 13, "duration": 39 },

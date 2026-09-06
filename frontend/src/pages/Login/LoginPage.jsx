@@ -39,7 +39,7 @@ export default function LoginPage({ selectedLanguage }) {
   }
 
   return (
-    <RegisterPageBackground>
+  <RegisterPageBackground>
       <section className="LoginContainer">
         <div className="LoginCard">
           <h1 className="LoginTitle">{currentTranslations.loginTitle}</h1>

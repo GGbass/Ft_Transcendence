@@ -4,12 +4,12 @@ import { translations } from "../../lib/translations";
 import "./ProfilePage.css";
 
 export default function ProfilePage({ selectedLanguage }) {
-  const currentTranslations = translations[selectedLanguage.code];
+	const currentTranslations = translations[selectedLanguage.code];
 
-  const [profile, setProfile] = useState(null);
-  const [matchHistory, setMatchHistory] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState(null);
+	const [profile, setProfile] = useState(null);
+	const [matchHistory, setMatchHistory] = useState([]);
+	const [isLoading, setIsLoading] = useState(true);
+	const [loadError, setLoadError] = useState(null);
 
   useEffect(() => {
     let ignore = true;

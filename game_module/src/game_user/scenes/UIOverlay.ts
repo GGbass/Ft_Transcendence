@@ -1,5 +1,5 @@
 import { EPlayerActionTypes, IPlayerParams, IPlayerState, Player } from "@/game_common/gameobjects/Player";
-import { DF_GAME_HEIGHT, DF_GAME_WIDTH } from "@/game_common/main/main";
+import { DF_GAME_HEIGHT, DF_GAME_WIDTH, EScenes } from "@/game_common/main/main";
 import * as Phaser from 'phaser';
 import { PlayerNetwork } from "../player/PlayerNetwork";
 import { PlayerSimulation } from "../gameplay/PlayerSimulation";
@@ -77,7 +77,7 @@ export class UIScene extends Phaser.Scene
 
   constructor()
   {
-    super('UIScene');
+    super(EScenes.UI);
   }
 
   init(input: [Player, PlayerSimulation])
@@ -88,7 +88,6 @@ export class UIScene extends Phaser.Scene
     this.sim = input[1];
     this.window = {w: DF_GAME_WIDTH, h: DF_GAME_HEIGHT};
     this.network = this.registry.get("g_network");
-    this.scene.bringToTop();
   }
 
   preload()

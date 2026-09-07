@@ -1,5 +1,6 @@
 import { Scene } from 'phaser';
 import { EventBus } from '@/game_common/main/EventBus';
+import { EScenes } from '@/game_common/main/main';
 
 export enum UI
 {
@@ -20,7 +21,7 @@ export class Preloader extends Scene {
 
 
   constructor() {
-    super('Preloader');
+    super(EScenes.preload);
   }
 
   init() {
@@ -56,6 +57,6 @@ export class Preloader extends Scene {
   create() {
     //  When all the assets have loaded, it's often worth creating global objects here that the rest of the game can use.
     //  For example, you can define global animations here, so we can use them in other scenes.
-    this.scene.start('MainMenu');
+    this.scene.start(EScenes.mainMenu);
   }
 }

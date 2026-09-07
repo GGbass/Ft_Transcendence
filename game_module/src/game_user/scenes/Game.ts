@@ -9,6 +9,7 @@ import { GameObject } from '@/game_common/gameobjects/GameObject';
 import { SpriteFactory } from '../render/SpriteFactory';
 import { EntitySprite } from '../render/EntitySprite';
 import { EventBus } from '@/game_common/main/EventBus';
+import { EScenes } from '@/game_common/main/main';
 
 
 
@@ -25,7 +26,7 @@ export class GameScene extends Scene
 
   constructor ()
   {
-    super('GameScene');
+    super(EScenes.game);
     //some loading screen probably
   }
 
@@ -51,8 +52,7 @@ export class GameScene extends Scene
         this.player.localId = id;
         this.player.player = this.sim.getObjectMap().get(id) as Player;
         this.addListeners();
-        this.scene.bringToTop();
-        this.scene.launch('UIScene', [this.player.player, this.sim]);
+        this.scene.launch(EScenes.UI, [this.player.player, this.sim]);
       })
       this.network.sock.emit("playerReady");
       this.expectUpdates();
@@ -106,6 +106,9 @@ export class GameScene extends Scene
   {
     this.network.sock.once("gameReady", (snap: Snapshot) => {
       console.log("game ready received", snap);
+      this.scene.bringToTop();
+      this.scene.bringToTop(EScenes.UI);
+      this.scene.sleep("MainMenu");
       this.sim.setTick(snap.tick);
       this.sim.start();
       this.network.sock.on("snapShot", (snapshot: Snapshot) => this.sim.setLastSnap(snapshot));

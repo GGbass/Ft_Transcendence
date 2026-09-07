@@ -7,6 +7,7 @@ import { GameObject } from '@/game_common/gameobjects/GameObject';
 import { EntitySprite } from '../render/EntitySprite';
 import { EPlayerActionTypes, Player } from '@/game_common/gameobjects/Player';
 import { EventBus } from '@/game_common/main/EventBus';
+import { EScenes } from '@/game_common/main/main';
 
 export class OfflinePreview extends Scene
 {
@@ -19,7 +20,7 @@ export class OfflinePreview extends Scene
 
   constructor()
   {
-    super('OfflinePreview');
+    super(EScenes.offline);
   }
 
   init(mapConfig: GameMap)

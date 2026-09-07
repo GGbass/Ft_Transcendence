@@ -12,6 +12,16 @@ import { UIScene } from '@/game_user/scenes/UIOverlay.ts';
 export const DF_GAME_WIDTH:number = 1280;
 export const DF_GAME_HEIGHT:number = 720;
 
+export const enum EScenes
+{
+  preload = "ScenePreload",
+  mainMenu = "SceneMainMenu",
+  game = "SceneGame",
+  UI = "SceneUserInterface",
+  offline = "SceneOffline"
+}
+
+
 const config: Phaser.Types.Core.GameConfig = {
   type: AUTO,
   width: DF_GAME_WIDTH,

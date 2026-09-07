@@ -94,6 +94,12 @@ export class ServerSimulation extends Simulation
     return result;
   }
 
+  getPlayerHero(playerId: number): string | undefined
+  {
+    const player = this.matter.dynamics.get(playerId);
+    return player?.label;
+  }
+
   private addToTeams(player: Player)
   {
     let team = 0;

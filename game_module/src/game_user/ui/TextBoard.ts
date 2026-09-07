@@ -22,7 +22,7 @@ export class TextBoard
     if (msg.length > this.maxLength)
       msg = msg.slice(0, this.maxLength - 3) + "...";
     this.lines.push(msg);
-    if (this.lines.length > this.maxLines)
+    if (this.lines.length >= this.maxLines)
       this.lines = this.lines.slice(1);
     this.text.setText(this.lines);
   }

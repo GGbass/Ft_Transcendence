@@ -18,6 +18,7 @@ export class MenuGrid
   private midOfGrid: {x: number, y: number};
   private center: {x: number, y: number};
   private isOn: boolean;
+  private isInteractive: boolean;
   private callbackOnClick?: (index: number) => void;
 
   constructor(scene: Phaser.Scene, backLabel: string, widthItem: number, sizeGrid: {x: number, y: number}, center: {x: number, y: number})
@@ -26,6 +27,7 @@ export class MenuGrid
     this.backgrounds = [];
     this.sizeGrid = sizeGrid;
     this.isOn = true;
+    this.isInteractive = true;
     const imageSample = scene.add.image(0, 0, backLabel);
     const scale = widthItem / imageSample.width;
     imageSample.setScale(scale);
@@ -73,7 +75,6 @@ export class MenuGrid
       this.toggle();
   }
 
-
   toggle()
   {
     if (this.isOn)
@@ -82,6 +83,25 @@ export class MenuGrid
       this.center.y += 1000;
     this.isOn = (this.isOn !== true);
     this.refresh();
+  }
+
+  setInteractive(isInteractive: boolean)
+  {
+    if (isInteractive === this.isInteractive)
+      return ;
+    this.isInteractive = isInteractive;
+    if (this.isInteractive)
+    {
+      this.backgrounds.forEach((image, index) => {
+        image.setInteractive();
+        if (this.callbackOnClick)
+          image.on('pointerdown', () => this.callbackOnClick!(index));
+      });
+    }
+    else
+    {
+      this.backgrounds.forEach((image) => image.removeAllListeners().disableInteractive());
+    }
   }
 
   setCallbackOnClick(callback: (index: number) => void, context?: any)
@@ -94,6 +114,9 @@ export class MenuGrid
 
   stealItem(index: number, pos: {x: number, y: number})
   {
+    if (index < 0 || index >= this.backgrounds.length)
+      return ;
+    this.setVisible(false);
     this.backgrounds[index].setPosition(pos.x, pos.y);
     if (this.titles)
     {

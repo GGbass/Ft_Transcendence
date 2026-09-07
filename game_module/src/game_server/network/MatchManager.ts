@@ -4,7 +4,7 @@ import { EPlayerActionTypes, G_AnimActionMap, IPlayerParams, PlayerConfig } from
 import { existsSync, readFileSync } from 'fs';
 import { GameNetwork } from './Network';
 import EventEmitter from 'eventemitter3';
-import { IPlayerGameStatus, ManagerEvents, ServerSocket } from '../../game_common/network/Interfaces';
+import { EPlayerGameStatus, IPlayerGameParams, ManagerEvents, ServerSocket } from '../../game_common/network/Interfaces';
 import { Hitbox, ObjectConstructData} from '@/game_common/utility/Constructors';
 import { DF_PORT, GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
 import { GameResult, PUBLIC_FOLDER } from '../gameplay/ServerSimulation';
@@ -77,20 +77,25 @@ export class MatchManager{
     if (!match || !match.state.isConstructed || !match.hasSlots())
     {
       if (!queue.has(playerId))
+      {
         queue!.set(playerId, heroLabel);
-      socket.emit("playerStatus", IPlayerGameStatus.queue);
+        socket.emit("playerStatus", {state: EPlayerGameStatus.queue, hero: heroLabel, map: matchLabel});
+      }
       return false;
     }
     this.addPlayerToMatch(playerId, socket.id, match, heroLabel);
-    socket.emit("playerStatus", IPlayerGameStatus.queue);
+    console.log("emitting queue", playerId);
+    socket.emit("playerStatus", {state: EPlayerGameStatus.queue, hero: heroLabel, map: matchLabel});
     return true;
   }
 
   leave(playerId: string)
   {
+    console.log("removing plyaer", playerId);
     this.queueJoin.forEach((map) => map.delete(playerId));
     const match = this.getMatchByPlayerId(playerId);
-    if (match){
+    if (match)
+    {
       match.removePlayer(playerId);
       const socketId = this.playerSocket.get(playerId);
       if (socketId)
@@ -98,21 +103,31 @@ export class MatchManager{
     }
     this.playerMatch.delete(playerId);
     this.playerSocket.delete(playerId);
+    console.log("after leaving, id, match, socket:", playerId, this.playerMatch.get(playerId), this.playerSocket.get(playerId));
   }
 
-  getPlayerStatus(playerId: string): IPlayerGameStatus
+  getPlayerStatus(playerId: string): IPlayerGameParams
   {
-    const matchId = this.playerMatch.get(playerId);
-    if (matchId === undefined)
-      return IPlayerGameStatus.ready;
-    const match = this.matches.get(matchId);
+    let state: IPlayerGameParams = {state: EPlayerGameStatus.ready};
+    const match = this.getMatchByPlayerId(playerId);
     if (match)
-      return IPlayerGameStatus.game;
-    let isQueueing = false;
-    this.queueJoin.forEach((map) => isQueueing = map.has(playerId));
-    if (isQueueing)
-      return IPlayerGameStatus.queue;
-    return IPlayerGameStatus.ready;
+    {
+      state.state = EPlayerGameStatus.game;
+      state.hero = match.game.getPlayerHero(match.playersMap.get(playerId)!);
+      state.map = match.mapConfig.label;
+      if (!match.state.isStarted)
+        state.state = EPlayerGameStatus.queue;
+    }
+    this.queueJoin.forEach((map, key: string) => {
+      const playerHero = map.get(playerId);
+      if (playerHero)
+      {
+        state.state = EPlayerGameStatus.queue;
+        state.hero = playerHero;
+        state.map = key;
+      }
+    });
+    return state;
   }
 
   private addPlayerToMatch(playerId: string, socketId: string, match: Match, heroLabel: string)
@@ -126,15 +141,13 @@ export class MatchManager{
 
   private tryReconnect(playerId: string, socket: ServerSocket): boolean
   {
-    const existingMatchId = this.playerMatch.get(playerId);
-    if (!existingMatchId)
-      return false;
-    const existingMatch = this.matches.get(existingMatchId);
+    const existingMatch = this.getMatchByPlayerId(playerId);
     if (existingMatch && existingMatch.reconnectPlayer(playerId, socket.id))
     {
+      console.log("reconnected");
       this.clearDisconnectTimer(playerId);
       this.playerSocket.set(playerId, socket.id);
-      this.network.joinRoom(socket.id, existingMatchId);
+      this.network.joinRoom(socket.id, existingMatch.id);
       return true;
     }
     this.playerMatch.delete(playerId);
@@ -168,7 +181,7 @@ export class MatchManager{
       socket.on("requestMatches", () => socket.emit("matchList", this.mapLabelList));
       socket.on("requestStatus", () => socket.emit("playerStatus", this.getPlayerStatus(playerToken)));
       socket.on("joinMatch", (matchId: string, hero: string) => this.joinMatch(playerToken, socket, matchId, hero));
-      socket.on("leaveMatch", () => this.leave(socket.id));
+      socket.on("leaveMatch", () => this.leave(playerToken));
       socket.on("disconnect", () => this.scheduleDisconnect(playerToken, socket.id));
     })
     this.events.on("worldConstructed", (id: string) => {
@@ -290,6 +303,7 @@ export class MatchManager{
     if (matchId === undefined)
       return undefined;
     const match = this.matches.get(matchId);
+    console.log("got match", match?.id, "from", playerId);
     return match;
   }
 }

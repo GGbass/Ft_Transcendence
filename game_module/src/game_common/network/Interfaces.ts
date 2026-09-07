@@ -26,7 +26,7 @@ export interface MatchData {
   isReady: boolean
 }
 
-export enum IPlayerGameStatus
+export enum EPlayerGameStatus
 {
   offline,
   game,
@@ -34,11 +34,18 @@ export enum IPlayerGameStatus
   ready
 }
 
+export interface IPlayerGameParams
+{
+  state: EPlayerGameStatus,
+  hero?: string,
+  map?: string
+}
+
 export interface GameServerEvents
 {
   gameReady: (snap: Snapshot) => void,
   joinStatus: (status: number) => void,
-  playerStatus: (status: IPlayerGameStatus) => void,
+  playerStatus: (status: IPlayerGameParams) => void,
   playerReady: (snap: Snapshot, id: number) => void,
   playerSpawn: (playerId: string, data: any) => void,
   snapShot: (snapshot: Snapshot) => void,

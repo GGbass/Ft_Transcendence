@@ -91,8 +91,6 @@ export const PhaserGame = forwardRef<IRefPhaserGame, IProps>(function PhaserGame
       return () =>
       {
           document.removeEventListener('visibilitychange', handleVisibilityChange);
-          window.removeEventListener('blur', pauseScene);
-          window.removeEventListener('focus', resumeScene);
           EventBus.removeListener('current-scene-ready', handleSceneReady);
       }
   }, [currentActiveScene, ref]);

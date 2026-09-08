@@ -43,7 +43,7 @@ export interface IPlayerGameParams
 
 export interface GameServerEvents
 {
-  gameReady: (snap: Snapshot) => void,
+  gameReady: (snap: Snapshot, nickList: [string, number][]) => void,
   joinStatus: (status: number) => void,
   playerStatus: (status: IPlayerGameParams) => void,
   playerReady: (snap: Snapshot, id: number) => void,
@@ -70,7 +70,7 @@ export interface ManagerEvents
   worldConstructed: (id: string) => void,
   matchReady: (id: string) => void,
   matchEnded: (id: string, result: GameResult) => void,
-  frag: (id: number, author: number) => void
+  frag: (id: string, author: string) => void
 }
 
 export type GameServer = Server<GameClientEvents, GameServerEvents>;

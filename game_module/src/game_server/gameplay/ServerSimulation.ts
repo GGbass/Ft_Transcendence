@@ -36,12 +36,12 @@ export class ServerSimulation extends Simulation
   private playerIds: Map<number, string>;
   private startTime: number;
   private score: ScoreMap;
-  events: EventEmitter<ManagerEvents>;
+  eventsManager: EventEmitter<ManagerEvents>;
 
   constructor(id: string, mapConfig: GameMap, config: GameConstructData, events: EventEmitter<ManagerEvents>)
   {
     super(mapConfig, config);
-    this.events = events;
+    this.eventsManager = events;
     this.id = id;
     this.players = new Set<Player>();
     this.playerIds = new Map<number, string>();
@@ -49,14 +49,14 @@ export class ServerSimulation extends Simulation
   }
 
   override onConstructed(): void {
-    this.events.emit("worldConstructed", this.id);  }
+    this.eventsManager.emit("worldConstructed", this.id);  }
 
   override start(): void
   {
     this.matter.isActive = true;
     this.startTime = Date.now();
     this.eventQueue.add(this.params.duration, {type:"gameEnd"});
-    this.gameEvents.on("frag", (id: number, author: number) => this.updateScore(id, author));
+    this.eventsGame.on("frag", (id: number, author: number) => this.updateScore(id, author));
   }
 
   addPlayer(hero: string, id: string): number
@@ -118,7 +118,7 @@ export class ServerSimulation extends Simulation
   protected override endGame(): void
   {
     this.matter.isActive = false;
-    this.events.emit("matchEnded", this.id, this.exportResult());
+    this.eventsManager.emit("matchEnded", this.id, this.exportResult());
     this.players.forEach((player: Player) => this.removePlayer(player.id));
   }
 
@@ -160,7 +160,7 @@ export class ServerSimulation extends Simulation
         this.params.teamScores![teamId]++;
     }
 
-    this.events.emit("frag", id, author);
+    this.eventsManager.emit("frag", this.playerIds.get(id)!, this.playerIds.get(author)!);
     console.log("new scores", this.score.values(), this.params.teamScores);
   }
 

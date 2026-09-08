@@ -30,6 +30,13 @@ export class NickNameBar
     this.bar.setPosition(pos.x, pos.y - this.gapY); //needs to be limited in length
   }
 
+  setNick(name: string)
+  {
+    if (name.length > DF_MAX_NICK_LENGTH)
+      name = name.substring(0, DF_MAX_NICK_LENGTH);
+    this.bar.setText(name);
+  }
+
   destroy()
   {
     this.bar.destroy();

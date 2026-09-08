@@ -102,7 +102,6 @@ export class UIScene extends Phaser.Scene
     this.placeMessageBoard();
     if (this.network)
       this.network.sock.on("announce", (msg: string) => this.messages.board.push(msg));
-    console.log("UI constructed");
   }
 
   update()

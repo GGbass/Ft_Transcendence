@@ -33,7 +33,7 @@ export class MatchManager{
     this.playerMatch = new Map<string, string>();
     this.playerSocket = new Map<string, string>();
     this.disconnectTimers = new Map<string, ReturnType<typeof setTimeout>>();
-    this.events = new EventEmitter<ManagerEvents>;
+    this.events = new EventEmitter<ManagerEvents>();
     this.queueJoin = new Map<string, Map<string, string>>();
     this.mapLabelList = this.config.maps.map((map: GameMap) => map.label);
     this.config.maps.forEach((map: GameMap) => this.queueJoin.set(map.label, new Map<string, string>()));

@@ -73,7 +73,7 @@ export class Simulation
   protected factory: GameObjectFactory;
   protected eventQueue: EventQueue<TickEvents>;
   protected params: GameParams;
-  protected gameEvents: GameEvents;
+  protected eventsGame: GameEvents;
   protected isConstructed: boolean;
   readonly config: GameConstructData;
   readonly mapConfig: GameMap;
@@ -84,11 +84,11 @@ export class Simulation
     this.mapConfig = mapConfig;
     this.config = config;
     this.eventQueue = new EventQueue<TickEvents>(config.server.lookback);
-    this.gameEvents = new GameEvents();
+    this.eventsGame = new GameEvents();
     this.initializeParams(mapConfig.worldConfig);
     constructWorld(mapConfig.worldConfig, config).then((value: MatterData) => {
       this.matter = value;
-      this.factory = new GameObjectFactory(this.matter, config, this.gameEvents);
+      this.factory = new GameObjectFactory(this.matter, config, this.eventsGame);
       this.isConstructed = true;
       this.addListeners();
       this.onConstructed();
@@ -218,7 +218,7 @@ export class Simulation
   destroy()
   {
     Composite.clear(this.matter.world, false, true);
-    this.gameEvents.removeAllListeners();
+    this.eventsGame.removeAllListeners();
   }
 
   private initializeParams(worldConfig: any)
@@ -240,12 +240,12 @@ export class Simulation
 
   private addListeners()
   {
-    this.gameEvents.on("dead", (id: number) =>
+    this.eventsGame.on("dead", (id: number) =>
     {
       this.eventQueue.add(this.matter.tick + 120, {type:"spawn", id: id}); //time should be in config
       this.despawnPlayer(id);
     });
-    this.gameEvents.on("destroy", (id: number) => this.factory.remove(id));
+    this.eventsGame.on("destroy", (id: number) => this.factory.remove(id));
   };
 
   private executeEvent(event: TickEvents)

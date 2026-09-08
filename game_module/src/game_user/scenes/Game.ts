@@ -16,11 +16,12 @@ import { EScenes } from '@/game_common/main/main';
 
 export class GameScene extends Scene
 {
-  player:     PlayerClient;
-  map:        Phaser.Tilemaps.Tilemap;
-  network:    PlayerNetwork;
-  sim:        PlayerSimulation;
-  spriteFactory:    SpriteFactory;
+  player:             PlayerClient;
+  map:                Phaser.Tilemaps.Tilemap;
+  network:            PlayerNetwork;
+  sim:                PlayerSimulation;
+  spriteFactory:      SpriteFactory;
+  nickList:           Map<number, string>;
   private config:     GameConstructData;
   private mapConfig:  GameMap;
 
@@ -47,7 +48,6 @@ export class GameScene extends Scene
         this.sim.importSnapshot(snap);
         this.reconcileSprites();
         const playerSprite = this.spriteFactory.getSprite(id);
-        console.log("sprite", playerSprite);
         this.player = new PlayerClient(playerSprite!.sprite);
         this.player.localId = id;
         this.player.player = this.sim.getObjectMap().get(id) as Player;
@@ -78,11 +78,6 @@ export class GameScene extends Scene
     }
   }
 
-  changeScene ()
-  {
-    this.scene.start('GameOver');
-  }
-
   reconcileSprites()
   {
     const gameObjects = this.sim.getObjectMap();
@@ -104,11 +99,12 @@ export class GameScene extends Scene
 
   private expectUpdates()
   {
-    this.network.sock.once("gameReady", (snap: Snapshot) => {
-      console.log("game ready received", snap);
-      this.scene.bringToTop();
-      this.scene.bringToTop(EScenes.UI);
-      this.scene.sleep("MainMenu");
+    this.network.sock.once("gameReady", (snap: Snapshot, nickList: [string, number][]) => {
+      this.sim.importSnapshot(snap);
+      this.reconcileSprites();
+      this.nickList = new Map<number, string>(nickList.map(([playerId, localId]) => [localId, playerId]));
+      this.setNicknames();
+      this.scene.sleep(EScenes.mainMenu);
       this.sim.setTick(snap.tick);
       this.sim.start();
       this.network.sock.on("snapShot", (snapshot: Snapshot) => this.sim.setLastSnap(snapshot));
@@ -137,4 +133,13 @@ export class GameScene extends Scene
     this.events.on("action", (type: EPlayerActionTypes) => this.sim.addInput({id: this.player.localId, action: type}));
   }
 
+  private setNicknames()
+  {
+    this.nickList.forEach((nick: string, id: number) => {
+      const sprite = this.spriteFactory.getSprite(id);
+      if (!sprite)
+        return ;
+      sprite.nick?.setNick(nick);
+    })
+  }
 }

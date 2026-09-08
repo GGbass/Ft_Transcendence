@@ -3,6 +3,7 @@ import { ManagerEvents, PlayerInput, ServerSocket } from "../../game_common/netw
 import EventEmitter from "eventemitter3";
 import { GameConstructData, GameMap } from "@/game_common/utility/SharedConfig";
 import { ServerSimulation } from "./ServerSimulation";
+import { Snapshot } from "@/game_common/gameplay/Simulation";
 
 interface MatchStatus
 {
@@ -39,11 +40,11 @@ export class Match {
     this.state.isStarted = true;
     this.game.start();
     console.log("match started", this.id);
-    this.network.ioSock.to(this.id).emit("gameReady", this.game.exportState(), this.game.getTick() + this.config.server.lookahead - 1);
+    const nickList = Array.from(this.playersMap.entries()).map(([playerId, localId]) => [playerId, localId] as [string, number]);
+    this.network.ioSock.to(this.id).emit("gameReady", this.gameReadyExport(), nickList);
     this.network.ioSock.to(this.id).emit("announce", "Game started");
-    this.events.on("frag", (id: number, author: number) => {
+    this.events.on("frag", (id: string, author: string) => {
       const line: string = `${id}'s head was pwnder by ${author}`;
-      console.log(line);
       this.network.ioSock.to(this.id).emit("announce", line);
     })
   }
@@ -121,7 +122,8 @@ export class Match {
     //left for debug
     if (this.state.isStarted)
     {
-      socket.emit("gameReady", this.game.exportState(), this.game.getTick());
+      const nickList = Array.from(this.playersMap.entries()).map(([playerId, localId]) => [playerId, localId] as [string, number]);
+      socket.emit("gameReady", this.gameReadyExport(), nickList);
       return ;
     }
     //placeholder, should probably start on some command
@@ -149,4 +151,10 @@ export class Match {
     return this.playersMap.size < this.mapConfig.worldConfig.numPlayers;
   }
 
+  private gameReadyExport(): Snapshot
+  {
+    const gameState = this.game.exportState();
+    gameState.tick = this.game.getTick() + this.config.server.lookahead - 1;
+    return gameState;
+  }
 }

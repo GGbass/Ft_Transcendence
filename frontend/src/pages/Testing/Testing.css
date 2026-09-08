@@ -1,0 +1,170 @@
+@reference "../../index.css";
+@import "tailwindcss";
+
+.HeroSection {
+	@apply flex
+		flex-col
+		items-center
+		justify-center
+		text-center
+		gap-6
+		min-h-[80vh]
+		px-4;
+}
+
+.HeroTitle {
+	@apply font-[Anton]
+		text-6xl
+		text-yellow-400
+		tracking-wide;
+}
+
+.HeroSubtitle {
+	@apply text-lg
+		text-indigo-200
+		max-w-xl;
+}
+
+.HeroButton {
+	@apply bg-orange-600
+		hover:bg-orange-500
+		text-white
+		font-semibold
+		rounded-lg
+		px-6
+		py-3
+		duration-300
+		cursor-pointer;
+}
+
+.RosterSection {
+	@apply flex
+		flex-col
+		items-center
+		gap-8
+		px-4
+		py-16
+		max-w-6xl
+		mx-auto;
+}
+
+.SectionTitle {
+	@apply font-[Anton]
+		text-3xl
+		text-yellow-400
+		text-center
+		tracking-wide;
+}
+
+.RosterGrid {
+	@apply grid
+		grid-cols-1
+		sm:grid-cols-2
+		lg:grid-cols-4
+		gap-6
+		w-full;
+}
+
+.FighterCard {
+	@apply bg-indigo-950/60
+		border
+		border-indigo-800
+		rounded-2xl
+		p-4
+		flex
+		flex-col
+		items-center
+		gap-2
+		duration-300
+		hover:border-orange-500;
+}
+
+.FighterImage {
+	@apply w-full
+		h-40
+		object-cover
+		rounded-lg;
+}
+
+.FighterName {
+	@apply text-white
+		font-semibold
+		text-lg;
+}
+
+.FighterDescription {
+	@apply text-indigo-300
+		text-sm
+		text-center;
+}
+
+.FeaturesSection {
+	@apply flex
+		flex-col
+		items-center
+		gap-8
+		px-4
+		py-16
+		max-w-6xl
+		mx-auto;
+}
+
+.FeaturesGrid {
+	@apply grid
+		grid-cols-1
+		sm:grid-cols-2
+		lg:grid-cols-3
+		gap-6
+		w-full;
+}
+
+.FeatureCard {
+	@apply bg-indigo-950/60
+		border
+		border-indigo-800
+		rounded-2xl
+		p-6
+		flex
+		flex-col
+		gap-2;
+}
+
+.FeatureTitle {
+	@apply text-yellow-400
+		font-semibold
+		text-xl;
+}
+
+.FeatureText {
+	@apply text-indigo-200
+		text-sm;
+}
+
+.CtaSection {
+	@apply flex
+		flex-col
+		items-center
+		gap-6
+		px-4
+		py-20
+		text-center;
+}
+
+.CtaTitle {
+	@apply font-[Anton]
+		text-4xl
+		text-white
+		tracking-wide;
+}
+
+.CtaButton {
+	@apply bg-orange-600
+		hover:bg-orange-500
+		text-white
+		font-semibold
+		rounded-lg
+		px-8
+		py-3
+		duration-300
+		cursor-pointer;
+}

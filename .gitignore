@@ -55,3 +55,4 @@ yarn-error.log
 /.zed
 
 ./frontend/.editorconfig
+./game_modules

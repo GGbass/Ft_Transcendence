@@ -1,140 +1,81 @@
-import "./Testing.css";
+import { Link } from "react-router-dom";
 import { translations } from "../../lib/translations";
-import Header from "../../components/Header/Header.jsx";
+import PageBackground from "../../components/imgs/PageBackground/HomeBackground.jsx";
+import "./Testing.css";
 
-/* export default function Testing({ selectedLanguage })
-{
+export default function TestingPage({ selectedLanguage }) {
+	const currentTranslations = translations[selectedLanguage.code];
+
 	return (
-		<div>
-			<div>Hello</div>
-			<button className="PlayButton">Play
-			</button>
-		</div>
-		
+		<PageBackground>
+			{renderHeroSection(currentTranslations)}
+			{renderRosterSection(currentTranslations)}
+			{renderFeaturesSection(currentTranslations)}
+			{renderCtaSection(currentTranslations)}
+		</PageBackground>
 	);
-} */
+}
 
-// LandingPage.jsx
-// Add to index.html <head>: <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
-
-export default function LandingPage({ selectedLanguage }) {
-	const roster = [
-		{ n: "01", name: "Vex", role: "Rushdown", color: "text-[#FF3D1A]", bg: "bg-[#FF3D1A]" },
-		{ n: "02", name: "Kade", role: "Heavy", color: "text-[#FFC93C]", bg: "bg-[#FFC93C]" },
-		{ n: "03", name: "Nyra", role: "Trickster", color: "text-[#3DD6FF]", bg: "bg-[#3DD6FF]" },
-		{ n: "04", name: "Orso", role: "Grappler", color: "text-[#B84DFF]", bg: "bg-[#B84DFF]" },
-	];
-
-	const features = [
-		{
-			mark: "A",
-			title: "Six stages, all breakable",
-			text: "Floors crack, platforms drop, walls collapse mid-combo. No arena survives a full match untouched.",
-		},
-		{
-			mark: "B",
-			title: "Combos you build yourself",
-			text: "No fixed combo strings. Chain any move into any move — the cancel window decides what's possible.",
-		},
-		{
-			mark: "C",
-			title: "4-player local, online ranked",
-			text: "Couch brawls on one screen, or climb the ladder solo. Cross-play between both from day one.",
-		},
-	];
-
+function renderHeroSection(currentTranslations) {
 	return (
-		<div className="bg-[#150A24] text-[#F4EEFF] font-['Inter',sans-serif] overflow-x-hidden">
-			{/* HERO */}
-			<section className="relative min-h-screen flex items-center px-6 sm:px-10 lg:px-20 pt-24 pb-32 bg-[linear-gradient(160deg,#150A24_0%,#1F1033_55%,#150A24_100%)]">
-				<svg
-					className="absolute -right-24 top-0 h-full w-[60%] -z-10 opacity-90"
-					viewBox="0 0 400 800"
-					preserveAspectRatio="none"
-				>
-					<polygon points="400,0 400,800 120,800" fill="#1F1033" />
-					<polygon points="400,0 400,600 220,800 180,800" fill="#2A1547" />
-				</svg>
+		<section className="HeroSection">
+			<h1 className="HeroTitle">{currentTranslations.heroTitle}</h1>
+			<p className="HeroSubtitle">{currentTranslations.heroSubtitle}</p>
+			<Link to="/login" className="HeroButton">
+				{currentTranslations.heroButton}
+			</Link>
+		</section>
+	);
+}
 
-				<div className="max-w-3xl">
-					<p className="text-sm font-semibold tracking-wide text-[#FF3D1A] mb-4">
-						Now in open beta
-					</p>
-					<h1 className="font-['Anton',sans-serif] uppercase text-[13vw] sm:text-7xl lg:text-8xl leading-[0.9] tracking-tight">
-						Every hit
-						<br />
-						<span className="text-[#FF3D1A]">counts double.</span>
-					</h1>
-					<p className="mt-8 max-w-md text-lg text-[#C9BEE0]">
-						A four-player brawler where the stage fights back. Knock them off,
-						break the floor, or throw them into the crowd — your call.
-					</p>
-					<div className="mt-10 flex flex-wrap items-center gap-4">
-						<button className="bg-[#FF3D1A] text-[#150A24] font-bold px-8 py-4 shadow-[6px_6px_0_0_#FFC93C] hover:shadow-[3px_3px_0_0_#FFC93C] hover:translate-x-[3px] hover:translate-y-[3px] transition-all duration-150">
-							Play now — it's free
-						</button>
-						<button className="px-8 py-4 border-2 border-[#F4EEFF]/30 font-semibold hover:border-[#F4EEFF] transition-colors duration-150">
-							Watch trailer
-						</button>
-					</div>
-				</div>
-			</section>
+function renderRosterSection(currentTranslations) {
+	return (
+		<section className="RosterSection">
+			<h2 className="SectionTitle">{currentTranslations.rosterTitle}</h2>
+			<div className="RosterGrid">
+				{currentTranslations.fighters.map((fighter) => renderFighterCard(fighter))}
+			</div>
+		</section>
+	);
+}
 
-			{/* ROSTER */}
-			<section className="px-6 sm:px-10 lg:px-20 py-24 border-t border-[#F4EEFF]/10">
-				<h2 className="font-['Anton',sans-serif] uppercase text-4xl sm:text-5xl mb-14 max-w-lg leading-[0.95]">
-					Pick a fighter. Break a stage.
-				</h2>
+function renderFighterCard(fighter) {
+	return (
+		<article key={fighter.name} className="FighterCard">
+			<img src={fighter.imageUrl} alt={fighter.name} className="FighterImage" />
+			<h3 className="FighterName">{fighter.name}</h3>
+			<p className="FighterDescription">{fighter.description}</p>
+		</article>
+	);
+}
 
-				<div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-					{roster.map((f, i) => (
-						<div
-							key={f.n}
-							className={`group relative bg-[#1F1033] border border-[#F4EEFF]/10 p-6 pt-10 transition-transform duration-200 hover:-translate-y-2 ${
-								i % 2 ? "rotate-[0.6deg]" : "-rotate-[0.6deg]"
-							}`}
-						>
-							<span className={`absolute top-4 right-4 font-['Anton',sans-serif] text-3xl opacity-30 ${f.color}`}>
-								{f.n}
-							</span>
-							<div className={`h-14 w-14 mb-6 ${f.bg} [clip-path:polygon(50%_0,100%_100%,0_100%)]`} />
-							<h3 className="text-xl font-extrabold">{f.name}</h3>
-							<p className="text-sm text-[#C9BEE0] mt-1">{f.role}</p>
-						</div>
-					))}
-				</div>
-			</section>
+function renderFeaturesSection(currentTranslations) {
+	return (
+		<section className="FeaturesSection">
+			<h2 className="SectionTitle">{currentTranslations.featuresTitle}</h2>
+			<div className="FeaturesGrid">
+				{currentTranslations.features.map((feature) => renderFeatureCard(feature))}
+			</div>
+		</section>
+	);
+}
 
-			{/* FEATURES */}
-			<section className="px-6 sm:px-10 lg:px-20 py-24 border-t border-[#F4EEFF]/10 bg-[#1A0C2C]">
-				<div className="grid lg:grid-cols-3 gap-12">
-					{features.map((f) => (
-						<div key={f.mark}>
-							<span className="font-['Anton',sans-serif] text-5xl text-[#FF3D1A]">
-								{f.mark}
-							</span>
-							<h3 className="mt-4 text-xl font-extrabold leading-snug">
-								{f.title}
-							</h3>
-							<p className="mt-3 text-[#C9BEE0] leading-relaxed max-w-xs">
-								{f.text}
-							</p>
-						</div>
-					))}
-				</div>
-			</section>
+function renderFeatureCard(feature) {
+	return (
+		<article key={feature.title} className="FeatureCard">
+			<h3 className="FeatureTitle">{feature.title}</h3>
+			<p className="FeatureText">{feature.text}</p>
+		</article>
+	);
+}
 
-			{/* CTA */}
-			<section className="px-6 sm:px-10 lg:px-20 py-28 border-t border-[#F4EEFF]/10 text-center">
-				<h2 className="font-['Anton',sans-serif] uppercase text-4xl sm:text-6xl leading-[0.95] max-w-2xl mx-auto">
-					Four players. One stage.
-					<br />
-					<span className="text-[#FFC93C]">Zero rematches.</span>
-				</h2>
-				<button className="mt-10 bg-[#FF3D1A] text-[#150A24] font-bold px-10 py-4 shadow-[6px_6px_0_0_#FFC93C] hover:shadow-[3px_3px_0_0_#FFC93C] hover:translate-x-[3px] hover:translate-y-[3px] transition-all duration-150">
-					Jump into a match
-				</button>
-			</section>
-		</div>
+function renderCtaSection(currentTranslations) {
+	return (
+		<section className="CtaSection">
+			<h2 className="CtaTitle">{currentTranslations.ctaTitle}</h2>
+			<Link to="/register" className="CtaButton">
+				{currentTranslations.ctaButton}
+			</Link>
+		</section>
 	);
 }

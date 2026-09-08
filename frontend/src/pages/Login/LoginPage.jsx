@@ -42,7 +42,9 @@ export default function LoginPage({ selectedLanguage }) {
 		<RegisterPageBackground>
 			<section className="LoginContainer">
 				<div className="LoginCard">
-					<h1 className="LoginTitle">{currentTranslations.loginTitle}</h1>
+					<h1 className="LoginTitle">
+						{currentTranslations.loginTitle}
+					</h1>
 
 					<form className="LoginForm" onSubmit={handleSubmit}>
 						<div className="InputGroup">
@@ -73,7 +75,9 @@ export default function LoginPage({ selectedLanguage }) {
 							/>
 						</div>
 
-						{errorMessage && <p className="ErrorMessage">{errorMessage}</p>}
+						{errorMessage && (
+							<p className="ErrorMessage">{errorMessage}</p>
+						)}
 
 						<button
 							type="submit"
@@ -86,7 +90,9 @@ export default function LoginPage({ selectedLanguage }) {
 
 					<p className="SignupLink">
 						{currentTranslations.noAccountText}{" "}
-						<Link to="/register">{currentTranslations.signupLink}</Link>
+						<Link to="/register">
+							{currentTranslations.signupLink}
+						</Link>
 					</p>
 				</div>
 			</section>

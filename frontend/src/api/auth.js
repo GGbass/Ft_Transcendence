@@ -16,7 +16,8 @@ export async function loginApi({ email, password }) {
   return payload;
 }
 
-export async function logoutApi() {
+export async function logoutApi()
+{
   await fetch(apiUrl("/api/logout"), {
     method: "POST",
     credentials: "include",

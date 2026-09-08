@@ -1,0 +1,24 @@
+import * as Phaser from 'phaser';
+import { PlayerController } from "./PlayerController";
+import { CameraController } from './CameraFollower';
+import { Player } from '@/game_common/gameobjects/Player';
+
+export class PlayerClient
+{
+  scene: Phaser.Scene;
+  controller: PlayerController;
+  camera: CameraController;
+  player: Player;
+  sprite: Phaser.GameObjects.Sprite;
+  localId: number;
+
+  constructor (sprite: Phaser.GameObjects.Sprite)
+  {
+    this.scene = sprite.scene;
+    this.sprite = sprite;
+    this.controller = new PlayerController(this.scene, 'keymap');
+    this.camera = new CameraController(this.sprite);
+    console.log("Player constructed");
+  }
+
+}

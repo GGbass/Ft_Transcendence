@@ -1,0 +1,189 @@
+import { GameModes, Simulation } from "../../game_common/gameplay/Simulation";
+import EventEmitter from "eventemitter3";
+import { ManagerEvents, PlayerInput } from "@/game_common/network/Interfaces";
+import { GameConstructData, GameMap } from "../../game_common/utility/SharedConfig";
+import { GameObjectType } from "@/game_common/gameobjects/GameObject";
+import path from 'path';
+import { Player } from "@/game_common/gameobjects/Player";
+import { ScoreMap } from "./ScoreMap";
+
+
+export const PUBLIC_FOLDER = path.resolve("./public");
+
+interface PlayerResult
+{
+  id: string,
+  frags: number,
+  deaths: number,
+  hero: string,
+  team?: number,
+  won: boolean
+}
+
+export interface GameResult
+{
+  start: number,
+  map: string,
+  numPlayers: number,
+  mode: GameModes,
+  players: PlayerResult[]
+}
+
+export class ServerSimulation extends Simulation
+{
+  readonly id: string;
+  private players: Set<Player>;
+  private playerIds: Map<number, string>;
+  private startTime: number;
+  private score: ScoreMap;
+  eventsManager: EventEmitter<ManagerEvents>;
+
+  constructor(id: string, mapConfig: GameMap, config: GameConstructData, events: EventEmitter<ManagerEvents>)
+  {
+    super(mapConfig, config);
+    this.eventsManager = events;
+    this.id = id;
+    this.players = new Set<Player>();
+    this.playerIds = new Map<number, string>();
+    this.score = new ScoreMap();
+  }
+
+  override onConstructed(): void {
+    this.eventsManager.emit("worldConstructed", this.id);  }
+
+  override start(): void
+  {
+    this.matter.isActive = true;
+    this.startTime = Date.now();
+    this.eventQueue.add(this.params.duration, {type:"gameEnd"});
+    this.eventsGame.on("frag", (id: number, author: number) => this.updateScore(id, author));
+  }
+
+  addPlayer(hero: string, id: string): number
+  {
+    const player = this.factory.create(GameObjectType.player, hero) as Player;
+    if (!player)
+      return -1;
+    this.players.add(player as Player);
+    this.playerIds.set(player.id, id);
+    this.score.set(player.id, [0, 0]);
+    if (this.params.mode === GameModes.teams)
+      this.addToTeams(player);
+    return player.id;
+  }
+
+  removePlayer(id: number)
+  {
+    const player = this.matter.dynamics.get(id) as Player;
+    if (!player)
+      return ;
+    this.removeFromTeams(player);
+    this.playerIds.delete(player.id);
+    this.score.delete(player.id);
+    this.players.delete(player);
+    this.factory.remove(id);
+  }
+
+  countReadyPlayers()
+  {
+    let result = 0;
+    this.players.forEach((player: Player) => {
+      if (player.state.isReady)
+        result++;
+    });
+    return result;
+  }
+
+  getPlayerHero(playerId: number): string | undefined
+  {
+    const player = this.matter.dynamics.get(playerId);
+    return player?.label;
+  }
+
+  private addToTeams(player: Player)
+  {
+    let team = 0;
+    if (this.params.teams![0].size >= this.params.numPlayerTeam!)
+      team = 1;
+    player.team = team;
+    this.params.teams![team].add(player.id);
+  }
+
+  private removeFromTeams(player: Player)
+  {
+    if (this.params.mode === GameModes.teams)
+      this.params.teams![player.team].delete(player.team);
+  }
+
+  protected override endGame(): void
+  {
+    this.matter.isActive = false;
+    this.eventsManager.emit("matchEnded", this.id, this.exportResult());
+    this.players.forEach((player: Player) => this.removePlayer(player.id));
+  }
+
+  exportResult(): GameResult
+  {
+    let result: GameResult = {
+      start: this.startTime,
+      mode: this.params.mode,
+      map: this.mapConfig.label,
+      numPlayers: this.mapConfig.worldConfig.numPlayers,
+      players: new Array<PlayerResult>(this.params.numPlayers)
+    }
+    let index = 0;
+    this.players.forEach((player: Player) => {
+      let score = this.score.get(player.id) as [number, number];
+      result.players[index++] = {
+        id: this.playerIds.get(player.id) as string,
+        frags: score[0],
+        deaths: score[1],
+        hero: player.label,
+        team: this.params.mode === GameModes.teams ? player.team : undefined,
+        won: false
+      }
+    });
+    this.assignWinner(result);
+    return result;
+  }
+
+  private updateScore(id: number, author: number)
+  {
+    let oldScoreAuthor = this.score.get(author) as [number, number];
+    let oldScoreSubject = this.score.get(id) as [number, number];
+    this.score.set(author, [oldScoreAuthor[0] + 1, oldScoreAuthor[1]]);
+    this.score.set(id, [oldScoreSubject[0], oldScoreSubject[1] + 1]);
+    if (this.params.mode === GameModes.teams)
+    {
+      let teamId = (this.matter.dynamics.get(author) as Player).team;
+      if (teamId > -1)
+        this.params.teamScores![teamId]++;
+    }
+
+    this.eventsManager.emit("frag", this.playerIds.get(id)!, this.playerIds.get(author)!);
+    console.log("new scores", this.score.values(), this.params.teamScores);
+  }
+
+  private assignWinner(result: GameResult)
+  {
+    if (this.params.mode === GameModes.teams)
+    {
+      let winningTeam = 0;
+      if (this.params.teamScores![1] > this.params.teamScores![0])
+        winningTeam = 1;
+      result.players.forEach((player: PlayerResult) => {
+        if (player.team === winningTeam)
+          player.won = true;
+      })
+    }
+    else
+    {
+      this.score.hasWinner();
+      let winnerId = this.score.values()[0][0];
+      result.players.forEach((player: PlayerResult) => {
+        if (this.playerIds.get(winnerId) === player.id)
+          player.won = true;
+      });
+    }
+  }
+}

@@ -9,7 +9,8 @@ lerna-debug.log*
 
 node_modules
 frontend/node_modules
-game_modules/node_modules
+game_module/node_modules
+game_module/dist
 dist
 dist-ssr
 *.local

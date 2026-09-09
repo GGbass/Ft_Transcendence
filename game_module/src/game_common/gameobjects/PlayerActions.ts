@@ -78,6 +78,11 @@ export class PlayerAttacks
     }
   }
 
+  destroy()
+  {
+    Composite.remove(this.matter.world, this.bodies);
+  }
+
   private refresh()
   {
     this.state.playersHit.clear();

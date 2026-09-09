@@ -10,6 +10,8 @@ import { EventQueue } from "../utility/EventQueue";
 import EventEmitter from "eventemitter3";
 import { World } from "matter";
 import { IProjectileParams } from "../gameobjects/Projectile";
+import { Pickup } from "../gameobjects/Pickup";
+import { MovingPlatform } from "../gameobjects/Platform";
 
 type EventInput = { type: "input", input: PlayerInput };
 type EventSpawn = { type: "spawn", id: number };
@@ -165,6 +167,9 @@ export class Simulation
   {
     this.unpause();
     this.eventQueue.add(this.params.duration, {type:"gameEnd"});
+    //debug
+    const platform  = this.factory.create(GameObjectType.movingObstacle, "platform_1") as MovingPlatform;
+    platform.launch([{x: 400, y: 600}, {x: 800, y: 600}], 120, true);
   }
 
   pause()
@@ -243,6 +248,10 @@ export class Simulation
     this.eventsGame.on("dead", (id: number) =>
     {
       this.eventQueue.add(this.matter.tick + 120, {type:"spawn", id: id}); //time should be in config
+      const heal = this.factory.create(GameObjectType.pickup, "potion_hp") as Pickup;
+      const player = this.matter.dynamics.get(id) as Player;
+      heal.spawn(player.body.position);
+      heal.jump(5);
       this.despawnPlayer(id);
     });
     this.eventsGame.on("destroy", (id: number) => this.factory.remove(id));

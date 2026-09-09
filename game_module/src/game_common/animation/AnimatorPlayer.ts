@@ -35,9 +35,8 @@ export class AnimatorPlayer extends Animator
       else
         return this.playAnim('fall', true);
     }
-    else if (!IsZero(velocity.x))
+    else if (this.playerState.InputVelocity !== 0)
       return this.playAnim('walk', true);
     return this.playAnim('idle', true);
   }
-
 }

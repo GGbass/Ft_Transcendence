@@ -47,6 +47,39 @@ export default {
   backendChecking: "checking backend connection...",
   backendFailed: "backend connection failed",
 
+  /* testing page */
+  heroTitle: "Rise to the Arena",
+  heroSubtitle:
+    "Face rivals, sharpen your reflexes, and dominate the leaderboard.",
+  heroButton: "Play now",
+  rosterTitle: "Featured fighters",
+  fighters: [
+    {
+      name: "Astra",
+      imageUrl: "https://images.unsplash.com/photo-1543132220-3ec99c593e63?auto=format&fit=crop&w=800&q=80",
+      description: "A lightning-fast duelist with a precise burst attack.",
+    },
+    {
+      name: "Vortex",
+      imageUrl: "https://images.unsplash.com/photo-1529778873920-4da4926a72c2?auto=format&fit=crop&w=800&q=80",
+      description: "Controls the pace of battle with rotating pressure.",
+    },
+    {
+      name: "Nyx",
+      imageUrl: "https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
+      description: "A defensive specialist who punishes overcommitment.",
+    },
+    {
+      name: "Rook",
+      imageUrl: "https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
+      description: "A tanky bruiser built to absorb punishment and strike back.",
+    },
+  ],
+  featuresTitle: "Why players love it",
+  ctaTitle: "Ready to begin?",
+  ctaButton: "Create account",
+  /* testing page end */
+
   /* home features */
   features: [
     {

@@ -1,20 +1,9 @@
+import React from "react";
 import { Link } from "react-router-dom";
 import { translations } from "../../lib/translations";
 import PageBackground from "../../components/imgs/PageBackground/HomeBackground.jsx";
 import "./Testing.css";
 
-export default function TestingPage({ selectedLanguage }) {
-	const currentTranslations = translations[selectedLanguage.code];
-
-	return (
-		<PageBackground>
-			{renderHeroSection(currentTranslations)}
-			{renderRosterSection(currentTranslations)}
-			{renderFeaturesSection(currentTranslations)}
-			{renderCtaSection(currentTranslations)}
-		</PageBackground>
-	);
-}
 
 function renderHeroSection(currentTranslations) {
 	return (
@@ -77,5 +66,19 @@ function renderCtaSection(currentTranslations) {
 				{currentTranslations.ctaButton}
 			</Link>
 		</section>
+	);
+}
+
+export default function Testing({ selectedLanguage })
+{
+	const currentTranslations = translations[selectedLanguage.code];
+
+	return (
+		<PageBackground>
+			{renderHeroSection(currentTranslations)}
+			{renderRosterSection(currentTranslations)}
+			{renderFeaturesSection(currentTranslations)}
+			{renderCtaSection(currentTranslations)}
+		</PageBackground>
 	);
 }

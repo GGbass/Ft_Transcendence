@@ -49,7 +49,6 @@ export default function App()
 					path="/register"
 					element={<RegisterPage selectedLanguage={selectedLanguage} />}
 				/>
-				<Route path="*" element={<Navigate to="/" replace />} />
 				<Route
 					path="/testing"
 					element={<Testing selectedLanguage={selectedLanguage} />}
@@ -62,6 +61,7 @@ export default function App()
 					path="/login"
 					element={<LoginPage selectedLanguage={selectedLanguage} />}
 				/>
+				<Route path="*" element={<Navigate to="/" replace />} />
 				{/* if user is logged in, show profile route */}
 				<Route
 					path="/profile"

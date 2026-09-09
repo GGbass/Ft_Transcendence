@@ -46,6 +46,39 @@ export default {
   backendTitle: "Prueba de conexión con el backend",
   backendChecking: "comprobando la conexión con el backend...",
   backendFailed: "la conexión con el backend falló",
+  /* testing page */
+  heroTitle: "Llega a la arena",
+  heroSubtitle:
+    "Enfrenta a tus rivales, afina tus reflejos y domina la tabla de clasificación.",
+  heroButton: "Jugar ahora",
+  rosterTitle: "Luchadores destacados",
+  fighters: [
+    {
+      name: "Astra",
+      imageUrl: "https://images.unsplash.com/photo-1543132220-3ec99c593e63?auto=format&fit=crop&w=800&q=80",
+      description: "Un duelista ultra rápido con un ataque explosivo preciso.",
+    },
+    {
+      name: "Vortex",
+      imageUrl: "https://images.unsplash.com/photo-1529778873920-4da4926a72c2?auto=format&fit=crop&w=800&q=80",
+      description: "Controla el ritmo del combate con presión constante.",
+    },
+    {
+      name: "Nyx",
+      imageUrl: "https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
+      description: "Especialista defensivo que castiga la sobreextensión.",
+    },
+    {
+      name: "Rook",
+      imageUrl: "https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
+      description: "Un peleador resistente diseñado para aguantar y contraatacar.",
+    },
+  ],
+  featuresTitle: "Por qué les gusta",
+  ctaTitle: "¿Listo para empezar?",
+  ctaButton: "Crear cuenta",
+  /* testing page end */
+
   /* features */
   features: [
     {

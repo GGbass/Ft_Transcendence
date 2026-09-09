@@ -2,11 +2,11 @@ import { Body, Engine, Events} from "matter-js";
 
 
 //Calls of collision with given body
-export function onCollisionCallback(
-  eventLabel: string,
-  engine: Engine,
-  body: Body,
-  callback: (body: Body) => void)
+  export function onCollisionCallback(
+    eventLabel: string,
+    engine: Engine,
+    body: Body,
+    callback: (body: Body) => void)
   {
     Events.on(engine, eventLabel, (event: any) => {
       for (const pair of event.pairs)
@@ -18,4 +18,7 @@ export function onCollisionCallback(
       }
     })
   }
+
+  //should have a remove function or better yet a registry
+
 

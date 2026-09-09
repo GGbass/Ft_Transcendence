@@ -17,6 +17,7 @@ export interface Hitbox
   xOffset: number,
   yOffset: number,
   feetHeight: number,
+  scale: number,
   options?: any
 }
 
@@ -25,15 +26,17 @@ export enum CollisionTypes
   player = 0x0001,
   solid = 0x0002,
   attack = 0x0004,
-  projectile = 0x0008
+  projectile = 0x0008,
+  pickup = 0x0010
 }
 
 export enum CollisionMasks
 {
   player = CollisionTypes.solid | CollisionTypes.attack | CollisionTypes.projectile,
-  solid = CollisionTypes.player | CollisionTypes.projectile,
+  solid = CollisionTypes.player | CollisionTypes.projectile | CollisionTypes.pickup,
   attack = CollisionTypes.player,
-  projectile = CollisionTypes.player | CollisionTypes.solid
+  projectile = CollisionTypes.player | CollisionTypes.solid,
+  pickup = CollisionTypes.solid
 }
 
 export namespace Constructors

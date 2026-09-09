@@ -170,14 +170,14 @@ export class UIScene extends Phaser.Scene
     const keyNames = ["ATTACK", "SPEACIAL", "SECONDARY", "DODGE"];
     if (this.player.config.moves[2].type === EPlayerActionTypes.ranged)
       iconList[2] = "bow";
-    let image = this.add.image(pos.x + size * 1.5, pos.y - size, "icons", "blood");
+    let image = this.add.image(pos.x + size * 1.5, pos.y - size, "icons_atlas", "blood");
     const scale = size / image.width;
     image.setScale(scale);
-    image = this.add.image(pos.x + size * 3, pos.y - size, "icons", "energy_cost");
+    image = this.add.image(pos.x + size * 3, pos.y - size, "icons_atlas", "energy_cost");
     image.setScale(scale);
     for (let i = 0; i < 4; i++)
     {
-      let image = this.add.image(pos.x, pos.y, "icons", iconList[i]);
+      let image = this.add.image(pos.x, pos.y, "icons_atlas", iconList[i]);
       const text = `${(keys[keyNames[i]] as string).slice(0, 2)}:`
       let textPosY = pos.y - size / 2;
       this.add.bitmapText(pos.x - size * 2, textPosY, UI.font, text, size).setTint(COLOR_FONT);

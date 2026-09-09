@@ -13,8 +13,9 @@ export interface MatterData
   tick: number,
   lookahead: number,
   idObjectMap: Map<number, GameObject>,
+  idLast: number,
+  gravity: number,
   isActive: boolean,
-  idLast: number
 }
 
 export const mapTypeConstructor = new Map<GameObjectType, (arg: ObjectConstructData, id:number) => GameObject>(
@@ -42,7 +43,9 @@ export async function constructWorld(worldConfig: any, config: GameConstructData
 export function initializeMatter(worldConfig: any, config: GameConstructData): MatterData
 {
   const partMatter: Partial<MatterData> = {};
-  partMatter.engine = Engine.create(worldConfig.physics ?? { gravity: { y: 3, x: 0 } });
+  partMatter.engine = Engine.create({gravity: {x: 0, y: 0}});
+  partMatter.gravity = worldConfig.physics.gravity;
+  console.log("world gravity", partMatter.gravity);
   partMatter.world = partMatter.engine.world;
   partMatter.tick = 0;
   partMatter.isActive = false;

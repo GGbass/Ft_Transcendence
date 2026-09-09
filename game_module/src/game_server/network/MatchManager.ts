@@ -280,8 +280,10 @@ export class MatchManager{
     config.frames = objConf.frames;
     config.hitbox = objConf.hitbox as Hitbox;
     config.speed = objConf.speed;
+    config.typePickup = objConf.typePickup;
+    config.effect = objConf.effect;
     config.animModes = {idle:{label: '', numFrames: 0, duration: 0, ticksPerFrame: 1, inverseTPF: 1}};
-    config.frames.forEach((frame: IFrameData) => {
+    config.frames?.forEach((frame: IFrameData) => {
       config.animModes[frame.type] = this.createAnimData(frame);
     })
   }

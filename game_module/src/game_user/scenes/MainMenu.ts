@@ -356,7 +356,7 @@ export class MainMenu extends Scene
     this.config.gameObjects.forEach((obj: ObjectConstructData) =>{
       if (obj.data)
         this.load.json(obj.data.label, obj.data.fileName);
-      if (obj.atlas)
+      if (obj.atlas && !this.cache.atlas.has(obj.atlas.label))
         this.load.atlas(obj.atlas.label, obj.image.fileName, obj.atlas.fileName);
       else if (obj.image)
         this.load.image(obj.image.label, obj.image.fileName);
@@ -415,6 +415,10 @@ export class MainMenu extends Scene
       obj.frames = objConfig.frames;
       obj.hitbox = objConfig.hitbox;
       obj.speed = objConfig.speed;
+      obj.typePickup = objConfig.typePickup;
+      obj.effect = objConfig.effect;
+      if (obj.data.label === "platform_1")
+        console.log("constructor fo r platform", obj);
     });
   }
 }

@@ -12,7 +12,8 @@ export const enum GameObjectType
   spawnPoint,
   movingObstacle,
   trigger,
-  projectile
+  projectile,
+  pickup
 }
 
 export interface IObjectState
@@ -27,7 +28,8 @@ export const GameObjectTypesArray: Array<number> = [
   GameObjectType.spawnPoint,
   GameObjectType.movingObstacle,
   GameObjectType.trigger,
-  GameObjectType.projectile ]
+  GameObjectType.projectile,
+  GameObjectType.pickup ]
 
 export class GameObject
 {

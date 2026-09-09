@@ -8,7 +8,7 @@ import { Player } from "@/game_common/gameobjects/Player";
 
 
 export const DF_CHAR_SCALE = 2;
-const DEBUG_MODE = false;
+const DEBUG_MODE = true;
 
 export class EntitySprite
 {
@@ -34,8 +34,8 @@ export class EntitySprite
     this.body = parent.body;
     this.animator = parent.animator;
     this.facing = 1;
-    this.sprite.setScale(DF_CHAR_SCALE, DF_CHAR_SCALE);
     this.offset = {x:hitbox.xOffset, y: hitbox.yOffset};
+    this.sprite.setScale(hitbox.scale ?? 1);
     //debug
     if (DEBUG_MODE)
     {

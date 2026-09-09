@@ -7,8 +7,8 @@ import { HealthBar } from "../ui/HealthBar";
 import { EntitySprite } from "./EntitySprite";
 import { NickNameBar } from "../ui/Nickname";
 import { IProjectileData, Projectile } from "@/game_common/gameobjects/Projectile";
+import { IPickupConfig, Pickup } from "@/game_common/gameobjects/Pickup";
 
-type Sprite = Phaser.GameObjects.Sprite;
 
 export class SpriteFactory
 {
@@ -40,6 +40,8 @@ export class SpriteFactory
         return this.createPlayer(obj as Player);
       case GameObjectType.projectile:
         return this.createProjectile(obj as Projectile);
+      case GameObjectType.pickup:
+        return this.createPickup(obj as Pickup);
       default:
         return this.createGeneric(obj);
     }
@@ -112,7 +114,7 @@ export class SpriteFactory
     return animData;
   }
 
-  private createPlayer(obj: Player)
+  private createPlayer(obj: Player): EntitySprite
   {
     const playerData = this.config.characters.find((player: PlayerConfig) => player.label === obj.label) as PlayerConfig;
     const sprite = this.scene.add.sprite(-100, -100, playerData.image.label);
@@ -126,7 +128,7 @@ export class SpriteFactory
     return entity;
   }
 
-  private createProjectile(obj: Projectile)
+  private createProjectile(obj: Projectile): EntitySprite
   {
     const objData = this.constructors.get(obj.type)?.get(obj.label) as IProjectileData;
     const frame = this.scene.anims.get(objData.frames[0].label).frames[0];
@@ -137,10 +139,21 @@ export class SpriteFactory
     return entity;
   }
 
+  private createPickup(obj: Pickup): EntitySprite
+  {
+    const config = this.constructors.get(obj.type)?.get(obj.label) as IPickupConfig;
+    const sprite = this.scene.add.sprite(-100, -100, config.atlas.label, config.label);
+    const entity = new EntitySprite(sprite, obj, config.hitbox);
+    obj.sprite = entity;
+    this.spriteMap.set(obj.id, entity);
+    return entity;
+  }
+
   private createGeneric(obj: GameObject)
   {
     const objData = this.constructors.get(obj.type)?.get(obj.label);
-    const sprite = this.scene.add.sprite(-100, -100, obj.label);
+    const sprite = this.scene.add.sprite(-100, -100, objData?.image.label);
+    console.log("platform sprite", sprite, obj.label);
     const entity = new EntitySprite(sprite, obj, objData!.hitbox);
     obj.sprite = entity;
     this.spriteMap.set(obj.id, entity);

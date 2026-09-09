@@ -161,13 +161,11 @@ export default function RegisterPage({ selectedLanguage }) {
 
 	return (
 		<RegisterPageBackground>
-			<section className="mx-auto max-w-3xl px-6 py-16 text-left text-white">
-				<h1 className="text-4xl font-bold tracking-tight">
+			<section className="flex p-8 items-center justify-center px-6 text-red-300 hover:text-red-800">
+				<h2 className="flex  text-3xl font-bold tracking-tight">
 					{currentTranslations.registerTitle}
-				</h1>
-				<p className="mt-3 text-slate-200">
-					{currentTranslations.registerDescription}
-				</p>
+				</h2>
+		
 			</section>
 			<RegistrationForm currentTranslations={currentTranslations} />
 		</RegisterPageBackground>

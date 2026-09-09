@@ -1,6 +1,6 @@
 import "./Register.css";
 
-import backgroundImage from "../../../../images/RegisterPage.jpeg";
+import backgroundImage from "../../../../images/RegisterPage2.jpeg";
 
 export default function RegisterPageBackground({ children, className = "" })
 {

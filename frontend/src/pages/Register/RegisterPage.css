@@ -1,5 +1,6 @@
 /* @apply needs a reference to the file that actually imports "tailwindcss" */
-@reference "../../index.css";
+/* @reference "../../index.css"; */
+@import "tailwindcss";
 
 .RegistrationForm
 {
@@ -21,29 +22,29 @@
 
 .FormField
 {
-	@apply	flex
+	@apply flex
 			flex-col
-			gap-4
+			gap-6
 			text-sm
 			font-medium
 			tracking-wide
 			text-slate-100
+			backdrop-blur-md
 			uppercase;
 }
 
 .FormInput
 {
-	@apply	w-full
+	@apply	flex
+			w-full
+			border-white/20
 			rounded-lg
-		/* 	border
-			border-white/30 */
-			bg-white/90
+			bg-white/60
 			px-4
 			py-2.5
 			text-sm
-			text-slate-900
+			text-slate-650
 			outline-none
-			transition
 			placeholder:text-slate-400
 			focus:border-white
 			focus:ring-2
@@ -61,7 +62,6 @@
 			font-semibold
 			text-slate-900
 			shadow
-			transition
 			hover:bg-slate-200
 			active:scale-[0.99]
 			disabled:cursor-not-allowed

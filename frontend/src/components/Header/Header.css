@@ -6,7 +6,7 @@
 .header
 {
 	/* @apply	bg-transparent; */
-	background-color: rgba(56, 59, 60, 0.42); /* optional tint */
+	background-color: rgba(43, 74, 85, 0.42); /* optional tint */
 	/* color: var(--header-text-color); */
 	color: var(--header-text-color, #faf1f1);
 	--header-text-color: #ece2e2;

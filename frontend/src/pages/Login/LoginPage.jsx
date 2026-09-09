@@ -3,7 +3,8 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { translations } from "../../lib/translations";
 import { apiUrl } from "../../lib/serviceOrigins";
-import RegisterPageBackground from "../../components/imgs//RegisterPage/Register.jsx";
+// import RegisterPageBackground from "../../components/imgs//RegisterPage/Register.jsx";
+import LoginPageBackground from "../../components/imgs/LoginBackground/LoginBG.jsx";
 
 export default function LoginPage({ selectedLanguage }) {
 	const currentTranslations = translations[selectedLanguage.code];
@@ -39,7 +40,8 @@ export default function LoginPage({ selectedLanguage }) {
 	}
 
 	return (
-		<RegisterPageBackground>
+		// <RegisterPageBackground>
+			<LoginPageBackground>
 			<section className="LoginContainer">
 				<div className="LoginCard">
 					<h1 className="LoginTitle">
@@ -96,6 +98,6 @@ export default function LoginPage({ selectedLanguage }) {
 					</p>
 				</div>
 			</section>
-		</RegisterPageBackground>
+			</LoginPageBackground>
 	);
 }

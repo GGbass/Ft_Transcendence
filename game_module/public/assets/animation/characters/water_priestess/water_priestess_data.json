@@ -21,6 +21,7 @@
       "xOffset": -4,
       "yOffset": -90,
       "feetHeight": 10,
+      "scale": 2,
       "options": {
         "friction": 0,
         "restitution": 0,

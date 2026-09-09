@@ -8,6 +8,7 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+frontend/node_modules
 game_module/node_modules
 game_module/dist
 dist
@@ -53,3 +54,5 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+
+./frontend/.editorconfig

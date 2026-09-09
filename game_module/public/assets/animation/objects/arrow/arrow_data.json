@@ -11,6 +11,7 @@
     "width": 55,
     "xOffset": 0,
     "yOffset": 0,
+    "scale": 2,
     "options":{
       "friction": 0,
       "restitution": 0,

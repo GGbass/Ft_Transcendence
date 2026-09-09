@@ -1,5 +1,4 @@
 import { Scene } from 'phaser';
-import { EventBus } from '@/game_common/main/EventBus';
 import { EScenes } from '@/game_common/main/main';
 
 export enum UI
@@ -50,7 +49,7 @@ export class Preloader extends Scene {
     this.load.image(UI.compass, "assets/ui/compass.png");
     this.load.image(UI.message_board, "assets/ui/message_board.png");
     this.load.image(UI.portrait, "assets/ui/portrait_frame.png");
-    this.load.atlas("icons", "assets/ui/icons.png",  "assets/ui/icons_atlas.json");
+    this.load.atlas("icons_atlas", "assets/ui/icons.png",  "assets/ui/icons_atlas.json");
     this.load.bitmapFont(UI.font, "assets/ui/ThaleahFat.png", "assets/ui/ThaleahFat_atlas.xml");
   }
 

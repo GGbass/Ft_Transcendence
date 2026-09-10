@@ -9,14 +9,14 @@ import { Body, Engine, Events} from "matter-js";
     callback: (body: Body) => void)
   {
     Events.on(engine, eventLabel, (event: any) => {
+      //debug
       for (const pair of event.pairs)
-      {
-        if (pair.bodyA === body)
-          callback(pair.bodyB);
-        else if (pair.bodyB === body)
-          callback(pair.bodyA);
-      }
-    })
+        {
+          let other = pair.bodyA;
+          if (other === body)
+            other  = pair.bodyB;
+          callback(other);
+        }});
   }
 
   //should have a remove function or better yet a registry

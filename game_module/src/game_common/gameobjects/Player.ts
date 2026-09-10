@@ -50,6 +50,7 @@ export interface IPlayerState extends IObjectState
   energy: number,
   cooldown: number,
   charges: number,
+  lastHit: number,
   action: EPlayerActionTypes,
   isOnGround: boolean,
   isReady: boolean,
@@ -149,6 +150,7 @@ export class Player extends GameObject
     if (this.state.action === EPlayerActionTypes.block && this.state.facing === -dir)
       return ;
     this.state.hp -= damage;
+    this.state.lastHit = id;
     if (this.state.hp < 1)
     {
       this.die(id);

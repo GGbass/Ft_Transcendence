@@ -1,16 +1,16 @@
 import Matter, { Bodies, Body, Composite } from "matter-js";
 import { GameObject, GameObjectType, IObjectState } from "./GameObject";
-import { CollisionMasks, CollisionTypes, Hitbox, ObjectConstructData } from "../utility/Constructors";
+import { CollisionMasks, CollisionTypes, Hitbox, MatterData, ObjectConstructData } from "../utility/Constructors";
 import { IFile } from "../utility/SharedConfig";
-import { MatterData } from "@/game_server/utils/WorldConstructor";
 import { GameEvents } from "../gameplay/Simulation";
 
 
 export interface IPlatformConfig extends ObjectConstructData
 {
   hitbox: Hitbox,
-  atlas: IFile,
-  data: IFile
+  image:  IFile,
+  data:   IFile,
+  params: IPlatformState
 }
 
 export interface IPlatformState extends IObjectState
@@ -47,17 +47,17 @@ export class MovingPlatform extends GameObject
     this.body.plugin.gameObject = this;
   }
 
-  launch(points: Matter.Vector[], perdiodTicks: number, isYoyo: boolean = false)
+  launch(params: IPlatformState)
   {
-    if (perdiodTicks <= 0 || points.length !== 2)
+    if (params.periodTicks <= 0 || params.points.length !== 2)
       return ;
-    this.state.points = points;
-    this.state.periodTicks = perdiodTicks;
-    this.state.isYoyo = isYoyo;
-    const direction = Matter.Vector.sub(points[1], points[0]);
-    this.state.velocity = Matter.Vector.div(direction, perdiodTicks);
+    this.state.points = params.points;
+    this.state.periodTicks = params.periodTicks;
+    this.state.isYoyo = params.isYoyo;
+    const direction = Matter.Vector.sub(params.points[1], params.points[0]);
+    this.state.velocity = Matter.Vector.div(direction, params.periodTicks);
     this.state.endTick = this.matter.tick + this.state.periodTicks;
-    Body.setPosition(this.body, points[0]);
+    Body.setPosition(this.body, params.points[0]);
   }
 
   update()

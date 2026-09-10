@@ -147,6 +147,8 @@ export class MoverPlayer
 
   private move()
   {
+    if (this.state.isOnGround)
+      this.state.lastHit = 0;
     let velocity = this.body.velocity;
     let velocityAdded = {x: 0, y: 0};
     if (this.contact)

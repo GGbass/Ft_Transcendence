@@ -9,6 +9,8 @@
   "numPlayers": 2,
   "duration": 600,
   "mode": "ffa",
+  "playerRespawnTime": 120,
+  "itemRespawnTime": 600,
   "editorsettings":
       {
       "export":
@@ -131,6 +133,31 @@
                   "width":1024,
                   "x":-0.352260318846902,
                   "y":675.300502293077
+                  },
+                  {
+                    "type": 3,
+                    "label": "platform_1",
+                    "x":    400,
+                    "y":    500,
+                    "params": {
+                      "points": [{"x": 400, "y": 500}, {"x": 700, "y": 500}],
+                      "periodTicks":  120,
+                      "isYoyo":       true
+                    }
+                  },
+                  {
+                    "type": 7,
+                    "label": "lava_1",
+                    "x":    700,
+                    "y":    450,
+                    "hitbox": {"width": 200, "height": 200, "xOffset": 0, "yOffset": 0},
+                    "profile":  {"type": "heal", "factor": 0.1}
+                  },
+                  {
+                    "type": 6,
+                    "label": "potion_hp",
+                    "x": 400,
+                    "y": 250
                   }],
           "opacity":1,
           "type":"objectgroup",

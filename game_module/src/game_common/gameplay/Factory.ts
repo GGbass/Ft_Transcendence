@@ -7,7 +7,6 @@ import { Composite } from "matter-js";
 import { GameEvents } from "./Simulation";
 import { IProjectileData, Projectile } from "../gameobjects/Projectile";
 import { IPickupConfig, Pickup } from "../gameobjects/Pickup";
-import { IPlatformConfig, MovingPlatform } from "../gameobjects/Platform";
 
 export class GameObjectFactory
 {
@@ -101,12 +100,10 @@ export class GameObjectFactory
     this.constructorMap.set(GameObjectType.player, this.constructPlayer);
     this.constructorMap.set(GameObjectType.projectile, this.constructProjectile);
     this.constructorMap.set(GameObjectType.pickup, this.constructPickup);
-    this.constructorMap.set(GameObjectType.movingObstacle, this.constructObstacle);
     this.destructorMap = new Map<GameObjectType, (this: any, obj: GameObject) => void>;
     this.destructorMap.set(GameObjectType.player, this.destroyPlayer);
     this.destructorMap.set(GameObjectType.projectile, this.destroyProjectile);
     this.destructorMap.set(GameObjectType.pickup, this.destroyPickup);
-    this.destructorMap.set(GameObjectType.movingObstacle, this.destroyObstacle);
   }
 
   private constructPlayer(id:number, label: string): GameObject | undefined
@@ -154,18 +151,4 @@ export class GameObjectFactory
     pickup.destroy();
   }
 
-  private constructObstacle(id: number, label: string): GameObject | undefined
-  {
-    const config = this.config.gameObjects.find((obj: ObjectConstructData) => (obj.type === GameObjectType.movingObstacle && obj.label === label));
-    if (!config)
-      return undefined;
-    const pickup = new MovingPlatform(id, config as IPlatformConfig, this.matter, this.events);
-    return pickup;
-  }
-
-  private destroyObstacle(obj: GameObject)
-  {
-    const platform = obj as MovingPlatform;
-    platform.destroy();
-  }
 }

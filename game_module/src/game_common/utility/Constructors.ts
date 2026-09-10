@@ -1,5 +1,11 @@
-import { Bodies, Body } from "matter-js";
-import { GameObjectType } from "../gameobjects/GameObject";
+import { Bodies, Body, Composite, Engine, World } from "matter-js";
+import { GameObject, GameObjectType } from "../gameobjects/GameObject";
+import { DF_FPS, DF_LOOKAHEAD, GameConstructData, GameMap } from "./SharedConfig";
+import { GameEvents } from "../gameplay/Simulation";
+import { Timer } from "../gameplay/Timer";
+import { IPlatformConfig, MovingPlatform } from "../gameobjects/Platform";
+import { IZoneConfig, Zone } from "../gameobjects/Zone";
+import { IPickupConfig, Pickup } from "../gameobjects/Pickup";
 
 export interface ObjectConstructData
 {
@@ -8,6 +14,20 @@ export interface ObjectConstructData
   x: number,
   y: number,
   [key:string]: any
+}
+
+export interface MatterData
+{
+  engine: Engine,
+  world: World,
+  dynamics: Map<number, GameObject>,
+  timer: Timer,
+  tick: number,
+  lookahead: number,
+  idObjectMap: Map<number, GameObject>,
+  idLast: number,
+  gravity: number,
+  isActive: boolean,
 }
 
 export interface Hitbox
@@ -55,6 +75,114 @@ export namespace Constructors
     const layers = worldConfig.layers;
     const worldObjects = layers.filter((obj: any) => { return obj.type === "objectgroup"})[0].objects;
     return worldObjects;
+  }
+
+  export async function constructSimulation(mapConfig: GameMap, config: GameConstructData, events: GameEvents)
+  {
+    const matter = initializeMatter(mapConfig.worldConfig, config);
+    const constructData = getWolrdObjects(mapConfig.worldConfig);
+    constructData.forEach((data: ObjectConstructData) =>
+    {
+      const baseConfig = config.gameObjects.find((conf: ObjectConstructData) =>
+        conf.type === data.type && conf.label === data.label);
+      if (baseConfig)
+        Object.assign(data, baseConfig);
+      const newObject = objectConstructor(matter.idLast, data, matter, events, mapConfig);
+      if (!newObject)
+        return ;
+      if (newObject.body)
+        Composite.add(matter.world, newObject.body);
+      matter.idObjectMap.set(matter.idLast, newObject);
+      matter.idLast++;
+    })
+    return matter;
+
+    function initializeMatter(worldConfig: any, config: GameConstructData): MatterData
+    {
+      const partMatter: Partial<MatterData> = {};
+      partMatter.engine = Engine.create({gravity: {x: 0, y: 0}});
+      partMatter.gravity = worldConfig.physics.gravity;
+      partMatter.world = partMatter.engine.world;
+      partMatter.tick = 0;
+      partMatter.isActive = false;
+      partMatter.idLast = 0;
+      partMatter.idObjectMap = new Map<number, GameObject>;
+      partMatter.timer = new Timer(1000 / (config.server.fps ?? DF_FPS));
+      partMatter.dynamics = new Map<number, GameObject>;
+      partMatter.lookahead = config.server.lookahead ?? DF_LOOKAHEAD;
+      if (!worldConfig.minPlayers)
+        worldConfig = {...worldConfig, minPlayers: 1};
+      return partMatter as MatterData;
+    }
+
+    function objectConstructor(id: number, config: ObjectConstructData, matter: MatterData, events: GameEvents, mapConfig: GameMap): GameObject | undefined
+    {
+      switch(config.type)
+      {
+        case GameObjectType.staticObstacle:
+          return addStaticObject(id, config);
+        case GameObjectType.movingObstacle:
+          return addMovingObstacle(id, config, matter, events);
+        case GameObjectType.zone:
+          return addZone(id, config, matter, events);
+        case GameObjectType.pickup:
+          return addPickup(id, config, matter, events, mapConfig);
+        default:
+          return undefined;
+      }
+    }
+
+    function getWolrdObjects(worldConfig: any): ObjectConstructData[]
+    {
+      const layers = worldConfig.layers;
+      const worldObjects = layers.filter((obj: any) => { return obj.type === "objectgroup"})[0].objects;
+      return worldObjects;
+    }
+
+    function addStaticObject(id: number, config: ObjectConstructData)
+    {
+      let body: Body | undefined = undefined;
+      if (config.radius)
+        body = Bodies.circle(config.x + config.radius / 2, config.y + config.radius / 2, config.radius, {isStatic: true, ...config.physicsProps});
+      else if (config.width && config.height)
+        body = Bodies.rectangle(config.x + config.width / 2, config.y + config.height / 2, config.width, config.height, {isStatic: true,render:{fillStyle: "#7ca3b6",strokeStyle: "#1cb748"}, ...config.physicsProps});
+      const gameobject = new GameObject(id, config.type, config.label);
+      if (body)
+      {
+        gameobject.body = body;
+        body.plugin.gameObject = gameobject;
+        body.collisionFilter = {category: CollisionTypes.solid, mask: CollisionMasks.solid};
+        body.label = 'ground';
+      }
+      return gameobject;
+    }
+
+    function addMovingObstacle(id: number, config: ObjectConstructData, matter: MatterData, events: GameEvents)
+    {
+      const configObstacle = config as IPlatformConfig;
+      const obstacle = new MovingPlatform(id, configObstacle, matter, events);
+      obstacle.launch(configObstacle.params);
+      matter.dynamics.set(id, obstacle);
+      return obstacle;
+    }
+
+    function addZone(id: number, config: ObjectConstructData, matter: MatterData, events: GameEvents)
+    {
+      const configZone = config as IZoneConfig;
+      const zone = new Zone(id, config.label, matter, events);
+      zone.spawn(configZone);
+      matter.dynamics.set(id, zone);
+      return zone;
+    }
+
+    function addPickup(id: number, config: ObjectConstructData, matter: MatterData, events: GameEvents, mapConfig: GameMap)
+    {
+      const pickup = new Pickup(id, config as IPickupConfig, matter, events);
+      pickup.setParams({x: config.x, y: config.y}, true, mapConfig.worldConfig.itemRespawnTime);
+      pickup.spawn();
+      matter.dynamics.set(id, pickup);
+      return pickup;
+    }
   }
 
 }

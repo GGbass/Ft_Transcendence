@@ -53,7 +53,7 @@ export class Match {
     if (!this.state.isConstructed || !this.game.isActive())
       return ;
     let isUpdated = this.game.update();
-    if (isUpdated && (this.game.getTick() % 3 === 0))
+    if (isUpdated && (this.game.getTick() % 5 === 0))
       this.network.ioSock.to(this.id).emit("snapShot", this.game.exportState());
   }
 
@@ -107,9 +107,11 @@ export class Match {
 
   private addPlayerListen(socket: ServerSocket, localId: number)
   {
-    socket.once("playerReady", () => {
+    socket.once("playerReady", () =>
+    {
       socket.emit("playerReady", this.game.exportState(), localId);
-      socket.on("input", (tick: number, data: PlayerInput) => {
+      socket.on("input", (tick: number, data: PlayerInput) =>
+      {
         data.id = localId;
         this.game.addEvent(tick, {type:"input", input: data});
       });
@@ -117,19 +119,23 @@ export class Match {
     })
   }
 
-  private checkStartMatch(socket: ServerSocket)
+  private checkStartMatch(socket: ServerSocket): boolean
   {
     //left for debug
     if (this.state.isStarted)
     {
       const nickList = Array.from(this.playersMap.entries()).map(([playerId, localId]) => [playerId, localId] as [string, number]);
       socket.emit("gameReady", this.gameReadyExport(), nickList);
-      return ;
+      return true;
     }
     //placeholder, should probably start on some command
     let numReady = this.game.countReadyPlayers();
     if (numReady >= this.game.mapConfig.worldConfig.numPlayers)
+    {
       this.startMatch();
+      return true;
+    }
+    return false;
   }
 
   pauseMatch()

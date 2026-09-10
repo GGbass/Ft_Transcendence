@@ -106,11 +106,8 @@ export class UIScene extends Phaser.Scene
 
   update()
   {
-    if (this.health.fill !== this.state.hp)
-      this.fillBar(this.health, this.state.hp);
-    const energy = Math.trunc(this.state.energy);
-    if (this.energy.fill !== energy)
-      this.fillBar(this.energy, energy);
+    this.fillBar(this.health, this.state.hp);
+    this.fillBar(this.energy, this.state.energy);
     this.updateTimer();
   }
 
@@ -214,6 +211,9 @@ export class UIScene extends Phaser.Scene
 
   private fillBar(bar: IBar, fill: number)
   {
+    fill = Math.trunc(fill);
+    if (bar.fill === fill)
+      return ;
     bar.fill = fill;
     const fillPortion = bar.fill / bar.max;
     bar.bar.clear();

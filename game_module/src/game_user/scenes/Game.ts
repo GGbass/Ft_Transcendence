@@ -53,9 +53,9 @@ export class GameScene extends Scene
         this.player.player = this.sim.getObjectMap().get(id) as Player;
         this.addListeners();
         this.scene.launch(EScenes.UI, [this.player.player, this.sim]);
+        this.expectUpdates();
       })
       this.network.sock.emit("playerReady");
-      this.expectUpdates();
     })
     EventBus.emit('current-scene-ready', this);
   }

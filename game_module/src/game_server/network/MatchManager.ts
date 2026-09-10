@@ -59,10 +59,12 @@ export class MatchManager{
     this.matches.delete(matchId);
   }
 
-  update()
+  update(): number
   {
+    let time = performance.now();
     this.updateAvailableMatches();
     this.matches.forEach((value: Match) => {value.update()});
+    return performance.now() - time;
   }
 
   joinMatch(playerId: string, socket: ServerSocket, matchLabel: string, heroLabel: string): boolean
@@ -91,7 +93,6 @@ export class MatchManager{
 
   leave(playerId: string)
   {
-    console.log("removing plyaer", playerId);
     this.queueJoin.forEach((map) => map.delete(playerId));
     const match = this.getMatchByPlayerId(playerId);
     if (match)
@@ -103,7 +104,6 @@ export class MatchManager{
     }
     this.playerMatch.delete(playerId);
     this.playerSocket.delete(playerId);
-    console.log("after leaving, id, match, socket:", playerId, this.playerMatch.get(playerId), this.playerSocket.get(playerId));
   }
 
   getPlayerStatus(playerId: string): IPlayerGameParams

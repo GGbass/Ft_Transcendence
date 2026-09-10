@@ -6,9 +6,15 @@ const manager = new MatchManager();
 export async function StartServer(): Promise<void>
 {
   const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+  let start = 1;
+  let sum = 0;
   while (42 === 42)
   {
-    manager.update();
+    const frame = manager.update();
+    sum += frame * 1000;
+    process.stdout.write("\r\x1b[K");
+    process.stdout.write((sum / start).toString());
+    start++;
     await sleep(0);
   }
 }

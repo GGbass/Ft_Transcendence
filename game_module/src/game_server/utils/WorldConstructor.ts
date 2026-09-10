@@ -3,25 +3,8 @@ import { Engine, World, Bodies, Body, Composite } from "matter-js";
 import { Timer } from "@/game_common/gameplay/Timer";
 import { DF_FPS, DF_LOOKAHEAD, GameConstructData } from "../../game_common/utility/SharedConfig";
 import { GameObject, GameObjectType } from "@/game_common/gameobjects/GameObject";
+import { MovingPlatform } from "@/game_common/gameobjects/Platform";
 
-export interface MatterData
-{
-  engine: Engine,
-  world: World,
-  dynamics: Map<number, GameObject>,
-  timer: Timer,
-  tick: number,
-  lookahead: number,
-  idObjectMap: Map<number, GameObject>,
-  idLast: number,
-  gravity: number,
-  isActive: boolean,
-}
-
-export const mapTypeConstructor = new Map<GameObjectType, (arg: ObjectConstructData, id:number) => GameObject>(
-[
-  [GameObjectType.staticObstacle, addStaticObject]
-])
 
 export async function constructWorld(worldConfig: any, config: GameConstructData): Promise<MatterData>
 {
@@ -40,7 +23,7 @@ export async function constructWorld(worldConfig: any, config: GameConstructData
   return matter;
 }
 
-export function initializeMatter(worldConfig: any, config: GameConstructData): MatterData
+initializeMatter(worldConfig: any, config: GameConstructData): MatterData
 {
   const partMatter: Partial<MatterData> = {};
   partMatter.engine = Engine.create({gravity: {x: 0, y: 0}});
@@ -59,12 +42,12 @@ export function initializeMatter(worldConfig: any, config: GameConstructData): M
   return partMatter as MatterData;
 }
 
-export function addStaticObject(config: ObjectConstructData, id: number)
+addStaticObject(config: ObjectConstructData, id: number)
 {
   let body: Body | undefined = undefined;
   if (config.radius)
     body = Bodies.circle(config.x + config.radius / 2, config.y + config.radius / 2, config.radius, {isStatic: true, ...config.physicsProps});
-  if (config.width && config.height)
+  else if (config.width && config.height)
     body = Bodies.rectangle(config.x + config.width / 2, config.y + config.height / 2, config.width, config.height, {isStatic: true,render:{fillStyle: "#7ca3b6",strokeStyle: "#1cb748"}, ...config.physicsProps});
   const gameobject = new GameObject(id, config.type, config.label);
   if (body)
@@ -75,6 +58,11 @@ export function addStaticObject(config: ObjectConstructData, id: number)
     body.label = 'ground';
   }
   return gameobject;
+}
+
+addMovingObstacle(config: ObjectConstructData, id: number)
+{
+  const obstacle = new MovingPlatform(id, config, this.matter)
 }
 
 

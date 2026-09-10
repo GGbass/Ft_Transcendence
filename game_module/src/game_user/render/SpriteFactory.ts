@@ -8,6 +8,7 @@ import { EntitySprite } from "./EntitySprite";
 import { NickNameBar } from "../ui/Nickname";
 import { IProjectileData, Projectile } from "@/game_common/gameobjects/Projectile";
 import { IPickupConfig, Pickup } from "@/game_common/gameobjects/Pickup";
+import { Zone } from "@/game_common/gameobjects/Zone";
 
 
 export class SpriteFactory
@@ -42,6 +43,8 @@ export class SpriteFactory
         return this.createProjectile(obj as Projectile);
       case GameObjectType.pickup:
         return this.createPickup(obj as Pickup);
+      case GameObjectType.zone:
+        return this.createZone(obj);
       default:
         return this.createGeneric(obj);
     }
@@ -153,10 +156,17 @@ export class SpriteFactory
   {
     const objData = this.constructors.get(obj.type)?.get(obj.label);
     const sprite = this.scene.add.sprite(-100, -100, objData?.image.label);
-    console.log("platform sprite", sprite, obj.label);
     const entity = new EntitySprite(sprite, obj, objData!.hitbox);
     obj.sprite = entity;
     this.spriteMap.set(obj.id, entity);
+    return entity;
+  }
+
+  private createZone(obj: GameObject)
+  {
+    const zone = obj as Zone;
+    const sprite = this.scene.add.sprite(-100, -100, '');
+    const entity = new EntitySprite(sprite, zone, zone.hitbox);
     return entity;
   }
 

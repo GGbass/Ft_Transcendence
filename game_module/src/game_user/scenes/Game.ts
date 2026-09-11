@@ -123,7 +123,8 @@ export class GameScene extends Scene
     back.setScale(this.game.canvas.width / back.width, this.game.canvas.height / back.height);
     this.map = this.make.tilemap({key: mapConfig.tileMap.label});
     const tileset = this.map.addTilesetImage('tileset', mapConfig.tileSet.label);
-    this.map.createLayer('ground', tileset as Phaser.Tilemaps.Tileset);
+    ['back', 'middle', 'front'].forEach((layerName) =>
+      this.map.createLayer(layerName, tileset as Phaser.Tilemaps.Tileset));
   }
 
   private addListeners()

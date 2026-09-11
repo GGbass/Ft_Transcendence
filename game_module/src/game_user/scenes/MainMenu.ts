@@ -417,8 +417,7 @@ export class MainMenu extends Scene
       obj.speed = objConfig.speed;
       obj.typePickup = objConfig.typePickup;
       obj.effect = objConfig.effect;
-      if (obj.data.label === "platform_1")
-        console.log("constructor fo r platform", obj);
+      console.log("constructor ", obj);
     });
   }
 }

@@ -12,9 +12,9 @@ export const enum GameObjectType
   spawnPoint,
   movingObstacle,
   trigger,
-  projectile,
-  pickup,
-  zone
+  projectile = "projectile",
+  pickup = "pickup",
+  zone = "zone"
 }
 
 export interface IObjectState

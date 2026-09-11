@@ -142,7 +142,7 @@ export class Simulation
     if (!player)
       return ;
     //some game logic here
-    Body.setPosition(player.body, {x: 300, y: 400});
+    Body.setPosition(player.body, {x: 400, y: 200});
     if (reset)
       player.reset();
   }

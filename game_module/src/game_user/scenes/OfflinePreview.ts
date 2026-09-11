@@ -7,7 +7,9 @@ import { GameObject } from '@/game_common/gameobjects/GameObject';
 import { EntitySprite } from '../render/EntitySprite';
 import { EPlayerActionTypes, Player } from '@/game_common/gameobjects/Player';
 import { EventBus } from '@/game_common/main/EventBus';
-import { EScenes } from '@/game_common/main/main';
+import { DF_GAME_WIDTH, EScenes } from '@/game_common/main/main';
+import { MatterData } from '@/game_common/utility/Constructors';
+import Matter, { Body } from 'matter-js';
 
 export class OfflinePreview extends Scene
 {
@@ -15,6 +17,7 @@ export class OfflinePreview extends Scene
   map:        Phaser.Tilemaps.Tilemap;
   sim:        PlayerSimulation;
   spriteFactory:    SpriteFactory;
+  private back:       Phaser.GameObjects.Image;
   private config:     GameConstructData;
   private mapConfig:  GameMap;
 
@@ -23,10 +26,16 @@ export class OfflinePreview extends Scene
     super(EScenes.offline);
   }
 
+
+  preload()
+  {
+    this.load.image("test_tiles", "assets/tiles/cave.png");
+  }
+
   init(mapConfig: GameMap)
   {
     this.config = this.registry.get("g_config");
-    this.mapConfig = this.config.maps[0];
+    this.mapConfig = this.config.maps[1];
     this.spriteFactory = new SpriteFactory(this, this.config);
   }
 
@@ -38,12 +47,13 @@ export class OfflinePreview extends Scene
     this.events.once("worldConstructed", () => {
       const id = this.sim.offlineAddPlayer("water_priestess")!.id;
       this.reconcileSprites();
+      this.debugTiles();
       const playerSprite = this.spriteFactory.getSprite(id);
       this.player = new PlayerClient(playerSprite!.sprite);
       this.player.localId = id;
       this.player.player = this.sim.getObjectMap().get(id) as Player;
       this.addListeners();
-      this.scene.launch(EScenes.UI, [this.player.player, this.sim]).bringToTop();
+      this.scene.launch(EScenes.UI, [this.player.player, this.sim]).bringToTop(EScenes.UI);
       this.sim.spawnPlayer(id, true);
       this.sim.start();
     })
@@ -63,6 +73,8 @@ export class OfflinePreview extends Scene
       }
       this.reconcileSprites();
     }
+    const posCamera = this.player.camera.camera.midPoint;
+    this.back.setPosition(posCamera.x - this.back.width / 2, posCamera.y - this.back.height / 2);
   }
 
   reconcileSprites()
@@ -84,11 +96,16 @@ export class OfflinePreview extends Scene
 
   private constructTilemap(mapConfig: GameMap)
   {
-    const back = this.add.image(0, 0, mapConfig.background.label).setOrigin(0,0);
-    back.setScale(this.game.canvas.width / back.width, this.game.canvas.height / back.height);
-    this.map = this.make.tilemap({key: mapConfig.tileMap.label});
-    const tileset = this.map.addTilesetImage('tileset', mapConfig.tileSet.label);
-    this.map.createLayer('ground', tileset as Phaser.Tilemaps.Tileset);
+    this.back =  this.add.image(0, 0, mapConfig.background.label).setOrigin(0,0);
+    const scale = DF_GAME_WIDTH / this.back.width;
+    this.back.setScale(scale);
+    this.back.setSize(this.back.width * scale, this.back.height * scale);
+    const pos = mapConfig.worldConfig.offset as Matter.Vector;
+    this.add.image(pos.x, pos.y, "test_tiles").setScale(1.5);
+    // back.setScale(this.game.canvas.width / back.width, this.game.canvas.height / back.height);
+    // this.map = this.make.tilemap({key: mapConfig.tileMap.label});
+    // const tileset = this.map.addTilesetImage('tileset', mapConfig.tileSet.label);
+    // this.map.createLayer('ground', tileset as Phaser.Tilemaps.Tileset);
   }
 
   private addListeners()
@@ -96,5 +113,19 @@ export class OfflinePreview extends Scene
     this.events.on("move", (dir: number) => this.sim.addInput({id: this.player.localId, x: dir}));
     this.events.on("jump", () => this.sim.addInput({id: this.player.localId, jump: true}));
     this.events.on("action", (type: EPlayerActionTypes) => this.sim.addInput({id: this.player.localId, action: type}));
+  }
+
+  private debugTiles()
+  {
+    (this.sim.debugMatter() as MatterData).idObjectMap.forEach((tile: GameObject) =>
+    {
+      console.log("obj", tile.id, tile.label);
+      if (!tile.body || tile.body?.label !== 'ground')
+        return ;
+      const body = tile.body as Body;
+      const size = {x: body.bounds.max.x - body.bounds.min.x, y: body.bounds.max.y - body.bounds.min.y};
+      const pos = {x: body.position.x , y: body.position.y};
+      // this.add.rectangle(pos.x, pos.y, size.x, size.y, 0xff0000, 0.2);
+    })
   }
 }

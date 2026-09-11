@@ -6,6 +6,13 @@
       "tileSet": { "label": "cave_tiles", "fileName": "/assets/tiles/tileset1.png" },
       "background": { "label": "cave_background", "fileName": "/assets/tiles/lava-background.png" }
 
+    },
+    {
+      "label": "cave_1",
+      "tileMap": { "label": "cave_1_objects", "fileName": "/assets/maps/cave_1.json" },
+      "tileSet": { "label": "cave_1_tiles", "fileName": "/assets/tiles/tileset1.png" },
+      "background": { "label": "cave_1_background", "fileName": "/assets/tiles/lava-background.png" }
+
     }
   ],
   "characters":[
@@ -55,35 +62,35 @@
   "gameObjects":[
     {
       "label": "knife",
-      "type": 5,
+      "type": "projectile",
       "data": { "label": "knife_data", "fileName": "/assets/animation/objects/knife/knife_data.json" },
       "atlas": { "label": "knife_atlas", "fileName": "/assets/animation/objects/knife/knife_atlas.json" },
       "image": { "label": "knife_image", "fileName": "/assets/animation/objects/knife/knife.png" }
     },
     {
       "label": "arrow",
-      "type": 5,
+      "type": "projectile",
       "data": { "label": "arrow_data", "fileName": "/assets/animation/objects/arrow/arrow_data.json" },
       "atlas": { "label": "arrow_atlas", "fileName": "/assets/animation/objects/arrow/arrow_atlas.json" },
       "image": { "label": "arrow_image", "fileName": "/assets/animation/objects/arrow/arrow.png" }
     },
     {
       "label": "bolt",
-      "type": 5,
+      "type": "projectile",
       "data": { "label": "bolt_data", "fileName": "/assets/animation/objects/bolt/bolt_data.json" },
       "atlas": { "label": "bolt_atlas", "fileName": "/assets/animation/objects/bolt/bolt_atlas.json" },
       "image": { "label": "bolt_image", "fileName": "/assets/animation/objects/bolt/bolt.png" }
     },
     {
       "label": "potion_hp",
-      "type": 6,
+      "type": "pickup",
       "data": { "label": "potion_hp_data", "fileName": "/assets/animation/objects/pickups/potion_hp_data.json" },
       "atlas": { "label": "icons_atlas", "fileName": "/assets/ui/icons_atlas.json" },
       "image": { "label": "icons_image", "fileName": "/assets/ui/icons.png" }
     },
     {
       "label": "potion_energy",
-      "type": 6,
+      "type": "pickup",
       "data": { "label": "potion_energy_data", "fileName": "/assets/animation/objects/pickups/potion_energy_data.json" },
       "atlas": { "label": "icons_atlas", "fileName": "/assets/ui/icons_atlas.json" },
       "image": { "label": "icons_image", "fileName": "/assets/ui/icons.png" }

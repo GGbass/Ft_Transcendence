@@ -11,11 +11,16 @@ export async function StartServer(): Promise<void>
   while (42 === 42)
   {
     const frame = manager.update();
+    // printDelay(start, sum, frame);
+    await sleep(0);
+  }
+
+  function printDelay(start: number, sum: number, frame: number)
+  {
     sum += frame * 1000;
     process.stdout.write("\r\x1b[K");
     process.stdout.write((sum / start).toString());
     start++;
-    await sleep(0);
   }
 }
 

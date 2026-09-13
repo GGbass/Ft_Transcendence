@@ -122,6 +122,7 @@ export class Match {
   private checkStartMatch(socket: ServerSocket): boolean
   {
     //left for debug
+    console.log("checking start");
     if (this.state.isStarted)
     {
       const nickList = Array.from(this.playersMap.entries()).map(([playerId, localId]) => [playerId, localId] as [string, number]);

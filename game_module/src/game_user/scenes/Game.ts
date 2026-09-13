@@ -9,7 +9,7 @@ import { GameObject } from '@/game_common/gameobjects/GameObject';
 import { SpriteFactory } from '../render/SpriteFactory';
 import { EntitySprite } from '../render/EntitySprite';
 import { EventBus } from '@/game_common/main/EventBus';
-import { EScenes } from '@/game_common/main/main';
+import { DF_GAME_WIDTH, EScenes } from '@/game_common/main/main';
 
 
 
@@ -22,6 +22,8 @@ export class GameScene extends Scene
   sim:                PlayerSimulation;
   spriteFactory:      SpriteFactory;
   nickList:           Map<number, string>;
+  private back:       Phaser.GameObjects.Image;
+  private overlay:    Phaser.GameObjects.Image;
   private config:     GameConstructData;
   private mapConfig:  GameMap;
 
@@ -29,6 +31,12 @@ export class GameScene extends Scene
   {
     super(EScenes.game);
     //some loading screen probably
+  }
+
+  preload()
+  {
+    this.load.image("lava_bottom", "assets/animation/objects/obstacles/lava_bottom.png");
+    this.load.atlas("lava", "assets/animation/objects/obstacles/lava_long.png", "assets/animation/objects/obstacles/lava_long.json");
   }
 
   init(mapConfig: GameMap)
@@ -48,7 +56,7 @@ export class GameScene extends Scene
         this.sim.importSnapshot(snap);
         this.reconcileSprites();
         const playerSprite = this.spriteFactory.getSprite(id);
-        this.player = new PlayerClient(playerSprite!.sprite);
+        this.player = new PlayerClient(playerSprite!.sprite, this.overlay.getBounds());
         this.player.localId = id;
         this.player.player = this.sim.getObjectMap().get(id) as Player;
         this.addListeners();
@@ -75,6 +83,11 @@ export class GameScene extends Scene
         }
       }
       this.reconcileSprites();
+    }
+    if (this.player)
+    {
+      const posCamera = this.player.camera.camera.midPoint;
+      this.back.setPosition(posCamera.x - this.back.width / 2, posCamera.y - this.back.height / 2);
     }
   }
 
@@ -119,12 +132,29 @@ export class GameScene extends Scene
 
   private constructTilemap(mapConfig: GameMap)
   {
-    const back = this.add.image(0, 0, mapConfig.background.label).setOrigin(0,0);
-    back.setScale(this.game.canvas.width / back.width, this.game.canvas.height / back.height);
-    this.map = this.make.tilemap({key: mapConfig.tileMap.label});
-    const tileset = this.map.addTilesetImage('tileset', mapConfig.tileSet.label);
-    ['back', 'middle', 'front'].forEach((layerName) =>
-      this.map.createLayer(layerName, tileset as Phaser.Tilemaps.Tileset));
+    this.back =  this.add.image(0, 0, mapConfig.background.label).setOrigin(0,0);
+    const scale = DF_GAME_WIDTH / this.back.width;
+    this.back.setScale(scale);
+    this.back.setSize(this.back.width * scale, this.back.height * scale);
+    const pos = mapConfig.worldConfig.offset as Matter.Vector;
+    const overlayScale = mapConfig.worldConfig.scale;
+    this.overlay = this.add.image(pos.x * overlayScale, pos.y * overlayScale, this.mapConfig.mapImage.label);
+    this.overlay.setScale(overlayScale).setOrigin(0,0);
+    this.overlay.setSize(this.overlay.width * overlayScale, this.overlay.height * overlayScale);
+    this.anims.create({
+          key: "lava_flow",
+          frames: this.anims.generateFrameNames("lava", {
+            prefix: "lava_long_",
+            suffix: ".png",
+            start: 0,
+            end: 2
+          }),
+          frameRate: 4,
+          repeat: -1
+        });
+    const sprite = this.add.sprite(766, 830, "");
+    const bottom = this.add.image(766, 1250, "lava_bottom");
+    this.anims.play("lava_flow", sprite);
   }
 
   private addListeners()

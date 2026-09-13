@@ -12,12 +12,12 @@ export class PlayerClient
   sprite: Phaser.GameObjects.Sprite;
   localId: number;
 
-  constructor (sprite: Phaser.GameObjects.Sprite)
+  constructor (sprite: Phaser.GameObjects.Sprite, bounds: Phaser.Geom.Rectangle)
   {
     this.scene = sprite.scene;
     this.sprite = sprite;
     this.controller = new PlayerController(this.scene, 'keymap');
-    this.camera = new CameraController(this.sprite);
+    this.camera = new CameraController(this.sprite, bounds);
     console.log("Player constructed");
   }
 

@@ -73,7 +73,6 @@ export namespace Constructors
   export async function constructSimulation(mapConfig: GameMap, config: GameConstructData, events: GameEvents)
   {
     const matter = initializeMatter(mapConfig.worldConfig, config);
-    console.log("constructin", mapConfig);
     const constructData = mapConfig.worldConfig.objects;
     constructData.forEach((data: ObjectConstructData) =>
     {
@@ -81,6 +80,7 @@ export namespace Constructors
         conf.type === data.type && conf.label === data.label);
       if (baseConfig)
         Object.assign(data, baseConfig);
+      applyScaleToObject(data, mapConfig.worldConfig.scale);
       const newObject = objectConstructor(matter.idLast, data, matter, events, mapConfig);
       if (!newObject)
         return ;
@@ -109,6 +109,17 @@ export namespace Constructors
       return partMatter as MatterData;
     }
 
+    function applyScaleToObject(data: ObjectConstructData, scale: number)
+    {
+      data.x *= mapConfig.worldConfig.scale;
+      data.y *= mapConfig.worldConfig.scale;
+      if (data.width)
+      {
+        data.width *= scale;
+        data.height *= scale;
+      }
+    }
+
     function objectConstructor(id: number, config: ObjectConstructData, matter: MatterData, events: GameEvents, mapConfig: GameMap): GameObject | undefined
     {
       switch(config.type)
@@ -126,22 +137,13 @@ export namespace Constructors
       }
     }
 
-    function getWolrdObjects(worldConfig: any): ObjectConstructData[]
-    {
-      const layers = worldConfig.layers;
-      const worldObjects = layers.filter((obj: any) => { return obj.name === "platforms"})[0].objects;
-      console.log("world objects", worldObjects);
-      return worldObjects;
-    }
-
     function addStaticObject(id: number, config: ObjectConstructData)
     {
       let body: Body | undefined = undefined;
-      let mult  = 1.5
       if (config.radius)
         body = Bodies.circle(config.x + config.radius / 2, config.y + config.radius / 2, config.radius, {isStatic: true, ...config.physicsProps});
       else if (config.width && config.height)
-        body = Bodies.rectangle((config.x + config.width / 2) * mult, (config.y + config.height / 2) * mult, config.width * mult, config.height * mult, {isStatic: true,render:{fillStyle: "#7ca3b6",strokeStyle: "#1cb748"}, ...config.physicsProps});
+        body = Bodies.rectangle((config.x + config.width / 2), (config.y + config.height / 2), config.width, config.height, {isStatic: true,render:{fillStyle: "#7ca3b6",strokeStyle: "#1cb748"}, ...config.physicsProps});
       const gameobject = new GameObject(id, config.type, config.label);
       if (body)
       {
@@ -173,7 +175,6 @@ export namespace Constructors
 
     function addPickup(id: number, config: ObjectConstructData, matter: MatterData, events: GameEvents, mapConfig: GameMap)
     {
-      console.log("pickup config", config);
       const pickup = new Pickup(id, config as IPickupConfig, matter, events);
       pickup.setParams({x: config.x, y: config.y}, true, mapConfig.worldConfig.itemRespawnTime);
       pickup.spawn();

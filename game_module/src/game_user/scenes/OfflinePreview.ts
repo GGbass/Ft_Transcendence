@@ -18,6 +18,7 @@ export class OfflinePreview extends Scene
   sim:        PlayerSimulation;
   spriteFactory:    SpriteFactory;
   private back:       Phaser.GameObjects.Image;
+  private overlay:    Phaser.GameObjects.Image;
   private config:     GameConstructData;
   private mapConfig:  GameMap;
 
@@ -29,13 +30,14 @@ export class OfflinePreview extends Scene
 
   preload()
   {
-    this.load.image("test_tiles", "assets/tiles/cave.png");
+    this.load.image("lava_bottom", "assets/animation/objects/obstacles/lava_bottom.png");
+    this.load.atlas("lava", "assets/animation/objects/obstacles/lava_long.png", "assets/animation/objects/obstacles/lava_long.json");
   }
 
   init(mapConfig: GameMap)
   {
     this.config = this.registry.get("g_config");
-    this.mapConfig = this.config.maps[1];
+    this.mapConfig = this.config.maps[0];
     this.spriteFactory = new SpriteFactory(this, this.config);
   }
 
@@ -49,7 +51,7 @@ export class OfflinePreview extends Scene
       this.reconcileSprites();
       this.debugTiles();
       const playerSprite = this.spriteFactory.getSprite(id);
-      this.player = new PlayerClient(playerSprite!.sprite);
+      this.player = new PlayerClient(playerSprite!.sprite, this.overlay.getBounds());
       this.player.localId = id;
       this.player.player = this.sim.getObjectMap().get(id) as Player;
       this.addListeners();
@@ -75,6 +77,7 @@ export class OfflinePreview extends Scene
     }
     const posCamera = this.player.camera.camera.midPoint;
     this.back.setPosition(posCamera.x - this.back.width / 2, posCamera.y - this.back.height / 2);
+    // console.log("camera right", this.player.camera.camera.midPoint.x + this.player.camera.camera.width / 2);
   }
 
   reconcileSprites()
@@ -101,11 +104,24 @@ export class OfflinePreview extends Scene
     this.back.setScale(scale);
     this.back.setSize(this.back.width * scale, this.back.height * scale);
     const pos = mapConfig.worldConfig.offset as Matter.Vector;
-    this.add.image(pos.x, pos.y, "test_tiles").setScale(1.5);
-    // back.setScale(this.game.canvas.width / back.width, this.game.canvas.height / back.height);
-    // this.map = this.make.tilemap({key: mapConfig.tileMap.label});
-    // const tileset = this.map.addTilesetImage('tileset', mapConfig.tileSet.label);
-    // this.map.createLayer('ground', tileset as Phaser.Tilemaps.Tileset);
+    const overlayScale = mapConfig.worldConfig.scale;
+    this.overlay = this.add.image(pos.x * overlayScale, pos.y * overlayScale, this.mapConfig.mapImage.label);
+    this.overlay.setScale(overlayScale).setOrigin(0,0);
+    this.overlay.setSize(this.overlay.width * overlayScale, this.overlay.height * overlayScale);
+    this.anims.create({
+          key: "lava_flow",
+          frames: this.anims.generateFrameNames("lava", {
+            prefix: "lava_long_",
+            suffix: ".png",
+            start: 0,
+            end: 2
+          }),
+          frameRate: 4,
+          repeat: -1
+        });
+    const sprite = this.add.sprite(766, 830, "");
+    const bottom = this.add.image(766, 1250, "lava_bottom");
+    this.anims.play("lava_flow", sprite);
   }
 
   private addListeners()
@@ -119,13 +135,12 @@ export class OfflinePreview extends Scene
   {
     (this.sim.debugMatter() as MatterData).idObjectMap.forEach((tile: GameObject) =>
     {
-      console.log("obj", tile.id, tile.label);
       if (!tile.body || tile.body?.label !== 'ground')
         return ;
       const body = tile.body as Body;
       const size = {x: body.bounds.max.x - body.bounds.min.x, y: body.bounds.max.y - body.bounds.min.y};
       const pos = {x: body.position.x , y: body.position.y};
-      // this.add.rectangle(pos.x, pos.y, size.x, size.y, 0xff0000, 0.2);
+      // this.add.rectangle(pos.x, pos.y, size.x, size.y, 0xff0000, 0.3);
     })
   }
 }

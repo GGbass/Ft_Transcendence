@@ -1,15 +1,14 @@
 import { randomUUID } from 'crypto';
 import { Match } from '../gameplay/Match';
-import { EPlayerActionTypes, G_AnimActionMap, IPlayerParams, PlayerConfig } from '@/game_common/gameobjects/Player';
+import { PlayerConfig } from '@/game_common/gameobjects/Player';
 import { existsSync, readFileSync } from 'fs';
 import { GameNetwork } from './Network';
 import EventEmitter from 'eventemitter3';
 import { EPlayerGameStatus, IPlayerGameParams, ManagerEvents, ServerSocket } from '../../game_common/network/Interfaces';
-import { Hitbox, ObjectConstructData} from '@/game_common/utility/Constructors';
+import { ObjectConstructData} from '@/game_common/utility/Constructors';
 import { DF_PORT, GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
 import { GameResult, PUBLIC_FOLDER } from '../gameplay/ServerSimulation';
-import { IAnimationData, IFrameData } from '@/game_common/animation/Animator';
-import { IAttackProfile } from '@/game_common/gameobjects/PlayerActions';
+import * as Parsers from '@/game_common/utility/Parsers';
 
 export class MatchManager{
   private network: GameNetwork;
@@ -232,71 +231,24 @@ export class MatchManager{
   private readConfig()
   {
     const configFileName = PUBLIC_FOLDER + "/config/config.json";
-    if (!existsSync(configFileName))
-      throw new Error("Couldn't read game config file.")
     var confString = readFileSync(configFileName, "utf-8");
     this.config = JSON.parse(confString) as GameConstructData;
     this.config.maps.forEach((map: GameMap) =>
     {
-      confString = readFileSync(PUBLIC_FOLDER + map.tileMap.fileName, "utf-8");
+      confString = readFileSync(PUBLIC_FOLDER + map.data.fileName, "utf-8");
       map.worldConfig = JSON.parse(confString);
     })
     this.config.characters.forEach((char: PlayerConfig) =>
     {
       confString = readFileSync(PUBLIC_FOLDER + char.data.fileName, "utf-8");
-      this.parseCharacter(char, confString);
+      Parsers.parseCharacter(char, JSON.parse(confString));
     })
     this.config.gameObjects.forEach((obj: ObjectConstructData) =>
     {
       confString = readFileSync(PUBLIC_FOLDER + obj.data.fileName, "utf-8");
-      this.parseGameObject(obj, confString);
+      Parsers.parseGameObject(obj, JSON.parse(confString));
     });
     this.config.server.frameTime = 1000 / (this.config.server.fps ?? 60);
-  }
-
-  private parseCharacter(config: PlayerConfig, confString: string)
-  {
-      const charConf = JSON.parse(confString);
-      config.frames = charConf.frames;
-      config.hitbox = charConf.gameplay.hitbox as Hitbox;
-      config.params = charConf.gameplay.params as IPlayerParams;
-      config.animModes = {idle:{label: '', numFrames: 0, duration: 0, ticksPerFrame: 1, inverseTPF: 1}};
-      config.frames.forEach((frame: IFrameData) => {
-        config.animModes[frame.type] = this.createAnimData(frame);
-      })
-      config.moves = charConf.gameplay.moves as IAttackProfile[];
-      config.durations = new Array<number>(EPlayerActionTypes.dead + 1);
-      config.frames.forEach((frame: IFrameData) => {
-        const action = G_AnimActionMap.get(frame.type) as EPlayerActionTypes;
-        config.durations[action] = frame.duration;
-        if (action === EPlayerActionTypes.ranged)
-          config.durations[EPlayerActionTypes.block] = frame.duration;
-      })
-  }
-
-  private parseGameObject(config: ObjectConstructData, confString: string)
-  {
-    const objConf = JSON.parse(confString);
-    config.frames = objConf.frames;
-    config.hitbox = objConf.hitbox as Hitbox;
-    config.speed = objConf.speed;
-    config.typePickup = objConf.typePickup;
-    config.effect = objConf.effect;
-    config.animModes = {idle:{label: '', numFrames: 0, duration: 0, ticksPerFrame: 1, inverseTPF: 1}};
-    config.frames?.forEach((frame: IFrameData) => {
-      config.animModes[frame.type] = this.createAnimData(frame);
-    })
-  }
-
-  private createAnimData(frame: IFrameData): IAnimationData
-  {
-    return {
-      label: frame.label,
-      numFrames: frame.numberFrames,
-      duration: frame.duration,
-      ticksPerFrame: frame.duration / frame.numberFrames,
-      inverseTPF: frame.numberFrames / frame.duration
-    }
   }
 
   private getMatchByPlayerId(playerId: string): Match | undefined
@@ -305,7 +257,6 @@ export class MatchManager{
     if (matchId === undefined)
       return undefined;
     const match = this.matches.get(matchId);
-    console.log("got match", match?.id, "from", playerId);
     return match;
   }
 }

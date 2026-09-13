@@ -1,5 +1,4 @@
 import { GameConstructData, GameMap } from "../utility/SharedConfig";
-import { MatterData } from "@/game_server/utils/WorldConstructor";
 import { PlayerInput } from "../network/Interfaces";
 import { Body, Composite, Engine} from "matter-js";
 import { GameObject, GameObjectType, IObjectState } from "../gameobjects/GameObject";
@@ -10,7 +9,7 @@ import { EventQueue } from "../utility/EventQueue";
 import EventEmitter from "eventemitter3";
 import { IProjectileParams } from "../gameobjects/Projectile";
 import { Pickup } from "../gameobjects/Pickup";
-import { Constructors } from "../utility/Constructors";
+import { Constructors, MatterData } from "../utility/Constructors";
 
 type EventInput = { type: "input", input: PlayerInput };
 type EventSpawn = { type: "spawnPlayer", id: number };

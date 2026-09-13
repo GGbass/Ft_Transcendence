@@ -5,7 +5,7 @@ import { EPlayerActionTypes, G_AnimActionMap, PlayerConfig } from '@/game_common
 import { ObjectConstructData } from '@/game_common/utility/Constructors';
 import { IPlayerParams } from '@/game_common/gameobjects/Player';
 import { IAttackProfile } from '@/game_common/gameobjects/PlayerActions';
-import { IFrameData } from '@/game_common/animation/Animator';
+import { IAnimationData, IAnimationModes, IFrameData } from '@/game_common/animation/Animator';
 import { DF_GAME_HEIGHT, DF_GAME_WIDTH, EScenes } from '@/game_common/main/main';
 import { UI } from './Preloader';
 import { TextBoard } from '../ui/TextBoard';
@@ -14,6 +14,7 @@ import { MenuGrid } from '../ui/MenuGrid';
 import { MenuButton } from '../ui/Button';
 import { EPlayerGameStatus, IPlayerGameParams } from '@/game_common/network/Interfaces';
 import { IDialogue, IDialogueEnglish, IDictionaries } from '../ui/Dictionary';
+import * as Parsers from '@/game_common/utility/Parsers';
 
 const MM_MAX_MSGS = 7;
 const MM_MAX_MSG_LENGTH = 50;
@@ -231,6 +232,7 @@ export class MainMenu extends Scene
     this.network = new PlayerNetwork();
     this.network.setCallback("reconnect_attempt", this.callbackConnectionFail, this);
     this.network.setCallback("open", () => {
+      this.connectionAttempts = 1;
       this.requestStatus();
       this.log(this.dialogue.MSG_CONNECTION_SUCCESS);
     }, this);
@@ -342,9 +344,8 @@ export class MainMenu extends Scene
   private preloadTextures()
   {
     this.config.maps.forEach((map: GameMap) => {
-      this.load.tilemapTiledJSON(map.tileMap.label, map.tileMap.fileName);
-      this.load.json(map.tileMap.label, map.tileMap.fileName);
-      this.load.image(map.tileSet.label, map.tileSet.fileName);
+      this.load.json(map.data.label, map.data.fileName);
+      this.load.image(map.mapImage.label, map.mapImage.fileName);
       this.load.image(map.background.label, map.background.fileName);
     });
     this.events.emit("progress", 0.5);
@@ -368,56 +369,18 @@ export class MainMenu extends Scene
   private parseConfig()
   {
     this.config.maps.forEach((map: GameMap) => {
-      const mapfound = this.cache.json.get(map.tileMap.label);
-      map.worldConfig = mapfound;
-      map.title = mapfound.title;
+      const mapfound = this.cache.json.get(map.data.label);
+      Parsers.parseMap(map, mapfound);
     });
-    this.config.characters.forEach((player: PlayerConfig) => {
-      const playerConfig = this.cache.json.get(player.data.label);
-      player.title = playerConfig.title;
-      player.hitbox = playerConfig.gameplay.hitbox;
-      player.frames = playerConfig.frames;
-      player.animModes = {idle:{label: '', numFrames: 0, duration: 0, ticksPerFrame: 1, inverseTPF: 1}};
-      const idleFrame = player.frames.find((frame: IFrameData) => frame.type === 'idle');
-      if (idleFrame)
-      {
-        this.anims.create({
-          key: idleFrame.label,
-          frames: this.anims.generateFrameNames(player.atlas.label, {
-            prefix: idleFrame.prefix,
-            suffix: ".png",
-            start: 0,
-            end: idleFrame.numberFrames - 1
-          }),
-          frameRate: 1,
-          repeat: -1
-        });
-        player.animModes.idle = {
-          label: idleFrame.label,
-          numFrames: idleFrame.numberFrames,
-          duration: idleFrame.duration,
-          ticksPerFrame: idleFrame.duration / idleFrame.numberFrames,
-          inverseTPF: idleFrame.numberFrames / idleFrame.duration
-        };
-      }
-      player.params = playerConfig.gameplay.params as IPlayerParams;
-      player.moves = playerConfig.gameplay.moves as IAttackProfile[];
-      player.durations = new Array<number>(EPlayerActionTypes.dead + 1);
-      player.frames.forEach((frame: IFrameData) => {
-        const action = G_AnimActionMap.get(frame.type) as EPlayerActionTypes;
-        player.durations[action] = frame.duration;
-        if (action === EPlayerActionTypes.ranged)
-          player.durations[EPlayerActionTypes.block] = frame.duration;
-      })
+    this.config.characters.forEach((playerConfig: PlayerConfig) => {
+      const playerData = this.cache.json.get(playerConfig.data.label);
+      Parsers.parseCharacter(playerConfig, playerData);
+      playerConfig.frames.forEach((frame: IFrameData) => Parsers.cutFrames(this, playerConfig.atlas.label, frame));
     });
     this.config.gameObjects.forEach((obj: ObjectConstructData) => {
       const objConfig = this.cache.json.get(obj.data.label);
-      obj.frames = objConfig.frames;
-      obj.hitbox = objConfig.hitbox;
-      obj.speed = objConfig.speed;
-      obj.typePickup = objConfig.typePickup;
-      obj.effect = objConfig.effect;
-      console.log("constructor ", obj);
+      Parsers.parseGameObject(obj, objConfig);
+      obj.frames?.forEach((frame: IFrameData) => Parsers.cutFrames(this, obj.atlas.label, frame));
     });
   }
 }

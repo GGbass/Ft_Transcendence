@@ -16,8 +16,8 @@ export interface GameMap
 {
   label:string,
   title: string,
-  tileMap: IFile,
-  tileSet: IFile,
+  data: IFile,
+  mapImage: IFile,
   background: IFile,
   worldConfig: any
 }

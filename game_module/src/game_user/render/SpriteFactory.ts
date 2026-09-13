@@ -15,22 +15,20 @@ export class SpriteFactory
 {
   private scene: Phaser.Scene;
   private config: GameConstructData;
-  private constructors: Map<number, Map<string, ObjectConstructData>>;
+  private constructors: Map<string, Map<string, ObjectConstructData>>;
   private spriteMap: Map<number, EntitySprite>;
 
   constructor(scene: Phaser.Scene, config: GameConstructData)
   {
     this.scene = scene;
     this.config = config;
-    this.createFrames();
     this.spriteMap = new Map<number, EntitySprite>();
-    this.constructors = new Map<number, Map<string, ObjectConstructData>>();
+    this.constructors = new Map<string, Map<string, ObjectConstructData>>();
     for (const type of GameObjectTypesArray){
       this.constructors.set(type, new Map<string, ObjectConstructData>());
     }
     this.config.gameObjects.forEach((objectConfig: ObjectConstructData) =>
       this.constructors.get(objectConfig.type)?.set(objectConfig.label, objectConfig));
-    // console.log("sprite factory constructors", this.constructors);
   }
 
   insert(obj: GameObject): EntitySprite
@@ -69,52 +67,6 @@ export class SpriteFactory
   getSpriteMap()
   {
     return this.spriteMap;
-  }
-
-  private createFrames()
-  {
-    this.config.characters.forEach((player: PlayerConfig) => {
-      player.animModes = {idle:{label: '', numFrames: 0, duration: 0, ticksPerFrame: 1, inverseTPF: 1}};
-      for (const frame of player.frames)
-      {
-        var animData = this.cutFrames(player.atlas.label, frame);
-        player.animModes[frame.type as keyof IAnimationModes] = animData;
-      }
-    })
-    this.config.gameObjects.forEach((objData: ObjectConstructData) => {
-      if (objData.atlas && objData.frames)
-      {
-        objData.animModes = {idle:{label: '', numFrames: 0, duration: 0, ticksPerFrame: 1, inverseTPF: 1}};
-        for (const frame of objData.frames as IFrameData[])
-        {
-          var animData = this.cutFrames(objData.atlas.label, frame);
-          objData.animModes[frame.type as keyof IAnimationModes] = animData;
-        }
-      }
-    })
-  }
-
-  private cutFrames(label: string, frame: IFrameData): IAnimationData
-  {
-      this.scene.anims.create({
-      key: frame.label,
-      frames: this.scene.anims.generateFrameNames(label,{
-          prefix: frame.prefix,
-          suffix: ".png",
-          start: 0,
-          end: frame.numberFrames - 1
-        }),
-      frameRate: 1,
-      repeat: -1
-    });
-    const animData: IAnimationData = {
-      label: frame.label,
-      numFrames: frame.numberFrames,
-      duration: frame.duration,
-      ticksPerFrame: frame.duration / frame.numberFrames,
-      inverseTPF: frame.numberFrames / frame.duration
-    }
-    return animData;
   }
 
   private createPlayer(obj: Player): EntitySprite

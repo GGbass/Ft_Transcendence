@@ -4,11 +4,10 @@ import Matter, { Body } from "matter-js";
 import { Animator } from "@/game_common/animation/Animator";
 import { NickNameBar } from "../ui/Nickname";
 import { Hitbox } from "@/game_common/utility/Constructors";
-import { Player } from "@/game_common/gameobjects/Player";
 
 
 export const DF_CHAR_SCALE = 2;
-const DEBUG_MODE = true;
+const DEBUG_MODE = false;
 
 export class EntitySprite
 {

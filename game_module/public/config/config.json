@@ -1,16 +1,9 @@
 {
   "maps":[
     {
-      "label": "cave",
-      "tileMap": { "label": "cave_tilemap", "fileName": "/assets/maps/cave.json" },
-      "tileSet": { "label": "cave_tiles", "fileName": "/assets/tiles/tileset1.png" },
-      "background": { "label": "cave_background", "fileName": "/assets/tiles/lava-background.png" }
-
-    },
-    {
       "label": "cave_1",
-      "tileMap": { "label": "cave_1_objects", "fileName": "/assets/maps/cave_1.json" },
-      "tileSet": { "label": "cave_1_tiles", "fileName": "/assets/tiles/tileset1.png" },
+      "data": { "label": "cave_1_objects", "fileName": "/assets/maps/cave_1.json" },
+      "mapImage": { "label": "cave_1_map_image", "fileName": "/assets/tiles/cave_2.1.png" },
       "background": { "label": "cave_1_background", "fileName": "/assets/tiles/lava-background.png" }
 
     }

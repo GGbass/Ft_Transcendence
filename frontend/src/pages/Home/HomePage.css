@@ -1,106 +1,173 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 @import "tailwindcss";
 
-.ToolsToggleButton
-{
-	@apply	flex
-			justify-center;
+.HeroSection {
+	@apply flex
+		flex-col
+		items-center
+		justify-center
+		text-center
+		gap-6
+		min-h-[80vh]
+		px-4;
 }
 
-.ToolsUsed 
-{
-	@apply items-center
-		gap-4
-		text-4xl
-		p-12
-		text-red-300
-		duration-500
+.HeroTitle {
+	@apply font-[Anton]
+		text-6xl
+		text-yellow-400
+		tracking-wide;
+}
+
+.HeroSubtitle {
+	@apply text-lg
+		text-indigo-200
+		max-w-xl;
+}
+
+.HeroButton {
+	@apply bg-orange-600
+		hover:bg-orange-500
+		text-white
+		font-semibold
+		rounded-lg
+		px-6
+		py-3
+		duration-300
 		cursor-pointer;
 }
 
-.ToolsUsed:hover 
-{
-	@apply text-red-900
-		text-shadow-lg
-		text-shadow-blue-300;
-		transition: color 2.5s;
+.RosterSection {
+	@apply flex
+		flex-col
+		items-center
+		gap-8
+		px-4
+		py-16
+		max-w-6xl
+		mx-auto;
+}
+
+.SectionTitle {
+	@apply font-[Anton]
+		text-3xl
+		text-yellow-400
+		text-center
+		tracking-wide;
+}
+
+.RosterGrid {
+	@apply grid
+		grid-cols-1
+		sm:grid-cols-2
+		lg:grid-cols-4
+		gap-6
+		w-full;
+}
+
+.FighterCard {
+	@apply bg-indigo-950/60
+		border
+		border-indigo-800
+		rounded-2xl
+		p-4
+		flex
+		flex-col
+		items-center
+		gap-2
+		duration-300
+		hover:border-orange-500;
+}
+
+.FighterImage {
+	@apply w-full
+		h-40
+		object-cover
+		rounded-lg;
+}
+
+.FighterName {
+	@apply text-white
+		font-semibold
+		text-lg;
+}
+
+.FighterDescription {
+	@apply text-indigo-300
+		text-sm
+		text-center;
 }
 
 .FeaturesSection {
-	@apply 	mt-20
-			px-4
-			sm:px-6 
-			lg:px-8;
+	@apply flex
+		flex-col
+		items-center
+		gap-8
+		px-4
+		py-16
+		max-w-6xl
+		mx-auto;
 }
 
 .FeaturesGrid {
-	@apply	grid
-			sm:grid-cols-3;
+	@apply grid
+		grid-cols-1
+		sm:grid-cols-2
+		lg:grid-cols-3
+		gap-6
+		w-full;
 }
 
 .FeatureCard {
-  @apply 	rounded-[5rem]
-  			border-0
-			border-slate-200
-			bg-transparent
-			p-9
-			pb-[1.25px]
-			mr-20
-			shadow-[0_1px_2px_0_rgb(255,255,255)]
-			transition-shadow
-			duration-150;
+	@apply bg-indigo-950/60
+		border
+		border-indigo-800
+		rounded-2xl
+		p-6
+		flex
+		flex-col
+		gap-2;
 }
 
 .FeatureTitle {
-  @apply 	text-sm
-  			font-semibold
-			text-[#e7eaf0];
+	@apply text-yellow-400
+		font-semibold
+		text-xl;
 }
 
 .FeatureText {
-  @apply 	mt-2
-			text-sm
-			text-white;
+	@apply text-indigo-200
+		text-sm;
 }
 
-.ConnectionTest
-{
-	@apply 	flex
-			justify-center
-			mt-[25.5rem]
-			border
-			border-transparent
-			bg-transparent
-			p-12;
+.CtaSection {
+	@apply flex
+		flex-col
+		items-center
+		gap-6
+		px-4
+		py-20
+		text-center;
 }
 
-.TextInsideConnectionTest
-{
-	@apply text-2xl
-			font-semibold
-			tracking-tight
-			text-white;
+.CtaTitle {
+	@apply font-[Anton]
+		text-4xl
+		text-white
+		tracking-wide;
 }
 
-.BackendStatusText
-{
-	@apply 	flex justify-center
-			mt-1
-			text-sm
-			text-slate-600;
-}
-
-.BackendStatusConnected {
-	@apply text-[#07cd14];
-}
-
-.BackendStatusFailed {
-	@apply text-[#fcfcfc];
-}
-
-@media (min-width: 640px)
-{
-	.FeaturesGrid
-	{
-		grid-template-columns: repeat(6, minmax(4, 1fr));
-	}
+.CtaButton {
+	@apply bg-orange-600
+		hover:bg-orange-500
+		text-white
+		font-semibold
+		rounded-lg
+		px-8
+		py-3
+		duration-300
+		cursor-pointer;
 }

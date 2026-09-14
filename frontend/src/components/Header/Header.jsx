@@ -6,7 +6,6 @@ import { languages, translations } from "../../lib/translations";
 const navLinks = [
 	{ href: "/", key: "navHome" },
 	{ href: "/register", key: "navRegister" },
-	{ href: "/about", key: "navAbout" }, /* currently unused */
 	{ href: "/testing", key: "navTesting" }, /* should be also deleted later */
 	{ href: "/play", key: "navPlay" },
 	{ href: "/login", key: "navLogin" },

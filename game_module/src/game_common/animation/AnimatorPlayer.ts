@@ -28,7 +28,7 @@ export class AnimatorPlayer extends Animator
   private updateMoveAnim(): boolean
   {
     const velocity = this.body.velocity;
-    if (!IsZero(velocity.y))
+    if (!this.playerState.isOnGround)
     {
       if (velocity.y < 0)
         return this.playAnim('jump', true);

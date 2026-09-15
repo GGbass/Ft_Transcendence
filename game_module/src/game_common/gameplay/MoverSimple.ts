@@ -154,6 +154,8 @@ export class MoverPlayer
     let velocityAdded = {x: 0, y: 0};
     if (this.contact)
       velocityAdded = this.contact.state.velocity;
+    if (IsZero(velocity.y))
+      velocity.y = velocityAdded.y;
     if (this.state.isOnGround && this.state.InputVelocity === 0)
     {
       Body.setVelocity(this.body, {x: velocityAdded.x, y: velocity.y});

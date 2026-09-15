@@ -141,7 +141,7 @@ export class Simulation
     if (!player)
       return ;
     //some game logic here
-    Body.setPosition(player.body, {x: 400, y: 200});
+    Body.setPosition(player.body, {x: 400, y: 300});
     if (reset)
       player.reset();
   }
@@ -283,14 +283,14 @@ export class Simulation
     const gameObject = this.matter.dynamics.get(id);
     if (!gameObject)
       return ;
-    if (gameObject.type !== GameObjectType.pickup)
+    if (gameObject.type !== GameObjectType.pickup || !(gameObject as Pickup).state.isRespawner)
     {
       this.factory.remove(gameObject);
       return ;
     }
     const pickup = gameObject as Pickup;
     pickup.despawn();
-    this.addEvent(pickup.state.respawnDelay + this.matter.tick, {type: "spawnItem", pickup});
+    this.addEvent(pickup.state.respawnDelay! + this.matter.tick, {type: "spawnItem", pickup});
   }
 
   debugPlayerState()

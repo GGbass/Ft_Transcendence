@@ -48,7 +48,7 @@ export default function App() {
 	const isLoadingAuth = status === "loading" || status === "idle"; */
 
 	/* debug only */
-	const isAuthenticated = true;
+	const isAuthenticated = false;
 	const isLoadingAuth = false;
 	/* end of debug */
 

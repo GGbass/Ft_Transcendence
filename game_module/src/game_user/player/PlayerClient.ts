@@ -18,7 +18,6 @@ export class PlayerClient
     this.sprite = sprite;
     this.controller = new PlayerController(this.scene, 'keymap');
     this.camera = new CameraController(this.sprite, bounds);
-    console.log("Player constructed");
   }
 
 }

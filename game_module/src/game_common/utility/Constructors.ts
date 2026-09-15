@@ -65,7 +65,7 @@ export namespace Constructors
   {
     const collisionOpts = hitbox.options?.collisionFilter ?? {category: CollisionTypes.player, mask: CollisionMasks.player};
     const body = Bodies.rectangle(0, 0, hitbox.width, hitbox.height, {...hitbox.options, render:{fillStyle: "#c2bd30",strokeStyle: "#211cb7"}, collisionFilter: collisionOpts, label: 'torso'});
-    const feet = Bodies.rectangle(0, hitbox.height / 2 + hitbox.feetHeight / 2 + 2, hitbox.width - 2, hitbox.feetHeight, {...hitbox.options, isSensor: true, label: 'feet', render:{fillStyle: "#E53935",strokeStyle: "#1cb748"}, collisionFilter: collisionOpts});
+    const feet = Bodies.rectangle(0, hitbox.height / 2 + hitbox.feetHeight / 2 - 1, hitbox.width - 2, hitbox.feetHeight, {...hitbox.options, isSensor: true, label: 'feet', render:{fillStyle: "#E53935",strokeStyle: "#1cb748"}, collisionFilter: collisionOpts});
     const compound = Body.create({ parts: [body, feet], ...hitbox.options, collisionFilter: collisionOpts });
     return compound;
   }
@@ -127,9 +127,9 @@ export namespace Constructors
         case GameObjectType.staticObstacle:
           return addStaticObject(id, config);
         case GameObjectType.movingObstacle:
-          return addMovingObstacle(id, config, matter, events);
+          return addMovingObstacle(id, config, matter, events, mapConfig);
         case GameObjectType.zone:
-          return addZone(id, config, matter, events);
+          return addZone(id, config, matter, events, mapConfig);
         case GameObjectType.pickup:
           return addPickup(id, config, matter, events, mapConfig);
         default:
@@ -155,18 +155,21 @@ export namespace Constructors
       return gameobject;
     }
 
-    function addMovingObstacle(id: number, config: ObjectConstructData, matter: MatterData, events: GameEvents)
+    function addMovingObstacle(id: number, config: ObjectConstructData, matter: MatterData, events: GameEvents, mapConfig: GameMap)
     {
       const configObstacle = config as IPlatformConfig;
+      scaleHitbox(configObstacle.hitbox, mapConfig.worldConfig.scale);
+      scalePoints(configObstacle.params.points, mapConfig.worldConfig.scale);
       const obstacle = new MovingPlatform(id, configObstacle, matter, events);
       obstacle.launch(configObstacle.params);
       matter.dynamics.set(id, obstacle);
       return obstacle;
     }
 
-    function addZone(id: number, config: ObjectConstructData, matter: MatterData, events: GameEvents)
+    function addZone(id: number, config: ObjectConstructData, matter: MatterData, events: GameEvents, mapConfig: GameMap)
     {
       const configZone = config as IZoneConfig;
+      scaleHitbox(config.hitbox, mapConfig.worldConfig.scale);
       const zone = new Zone(id, config.label, matter, events);
       zone.spawn(configZone);
       matter.dynamics.set(id, zone);
@@ -180,6 +183,20 @@ export namespace Constructors
       pickup.spawn();
       matter.dynamics.set(id, pickup);
       return pickup;
+    }
+
+    function scaleHitbox(hitbox: Hitbox, scale: number)
+    {
+      hitbox.width *= scale;
+      hitbox.height *= scale;
+      hitbox.xOffset *= scale;
+      hitbox.yOffset *= scale;
+      hitbox.scale *= scale;
+    }
+
+    function scalePoints(points: {x: number, y: number}[], scale: number)
+    {
+      points.forEach((point) => {point.x *= scale; point.y *= scale});
     }
   }
 

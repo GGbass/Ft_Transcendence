@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import { Match } from '../gameplay/Match';
 import { PlayerConfig } from '@/game_common/gameobjects/Player';
-import { existsSync, readFileSync } from 'fs';
+import { readFileSync } from 'fs';
 import { GameNetwork } from './Network';
 import EventEmitter from 'eventemitter3';
 import { EPlayerGameStatus, IPlayerGameParams, ManagerEvents, ServerSocket } from '../../game_common/network/Interfaces';
@@ -85,7 +85,6 @@ export class MatchManager{
       return false;
     }
     this.addPlayerToMatch(playerId, socket.id, match, heroLabel);
-    console.log("emitting queue", playerId);
     socket.emit("playerStatus", {state: EPlayerGameStatus.queue, hero: heroLabel, map: matchLabel});
     return true;
   }
@@ -236,7 +235,7 @@ export class MatchManager{
     this.config.maps.forEach((map: GameMap) =>
     {
       confString = readFileSync(PUBLIC_FOLDER + map.data.fileName, "utf-8");
-      map.worldConfig = JSON.parse(confString);
+      Parsers.parseMap(map, JSON.parse(confString));
     })
     this.config.characters.forEach((char: PlayerConfig) =>
     {
@@ -245,6 +244,8 @@ export class MatchManager{
     })
     this.config.gameObjects.forEach((obj: ObjectConstructData) =>
     {
+      if (!obj.data)
+        return ;
       confString = readFileSync(PUBLIC_FOLDER + obj.data.fileName, "utf-8");
       Parsers.parseGameObject(obj, JSON.parse(confString));
     });

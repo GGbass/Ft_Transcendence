@@ -12,10 +12,10 @@ import { Body, Engine, Events} from "matter-js";
       //debug
       for (const pair of event.pairs)
         {
-          let other = pair.bodyA;
-          if (other === body)
-            other  = pair.bodyB;
-          callback(other);
+          if (pair.bodyA === body)
+            callback(pair.bodyB);
+          else if (pair.bodyB === body)
+            callback(pair.bodyA);
         }});
   }
 

@@ -14,12 +14,13 @@ export function parseCharacter(config: PlayerConfig, readConfig: any)
 {
   Object.assign(config, readConfig);
   config.animModes = {idle:{label: '', numFrames: 0, duration: 0, ticksPerFrame: 1, inverseTPF: 1}};
+  config.durations = new Array<number>(EPlayerActionTypes.dead + 1);
   config.frames.forEach((frame: IFrameData) =>
   {
     createAnimData(config.animModes, frame);
-    config.durations = new Array<number>(EPlayerActionTypes.dead + 1);
-    const action = G_AnimActionMap.get(frame.type) as EPlayerActionTypes;
-    config.durations[action] = frame.duration;
+    const action = G_AnimActionMap.get(frame.type) as number;
+    if (action !== undefined)
+      config.durations[action as number] = frame.duration;
     if (action === EPlayerActionTypes.ranged)
       config.durations[EPlayerActionTypes.block] = frame.duration;
   });

@@ -141,20 +141,8 @@ export class GameScene extends Scene
     this.overlay = this.add.image(pos.x * overlayScale, pos.y * overlayScale, this.mapConfig.mapImage.label);
     this.overlay.setScale(overlayScale).setOrigin(0,0);
     this.overlay.setSize(this.overlay.width * overlayScale, this.overlay.height * overlayScale);
-    this.anims.create({
-          key: "lava_flow",
-          frames: this.anims.generateFrameNames("lava", {
-            prefix: "lava_long_",
-            suffix: ".png",
-            start: 0,
-            end: 2
-          }),
-          frameRate: 4,
-          repeat: -1
-        });
-    const sprite = this.add.sprite(766, 830, "");
-    const bottom = this.add.image(766, 1250, "lava_bottom");
-    this.anims.play("lava_flow", sprite);
+    const decorObjects = this.mapConfig.worldConfig.decor;
+    decorObjects.forEach((item: any) => this.placeDecorItem(item, this.mapConfig.worldConfig.scale));
   }
 
   private addListeners()
@@ -162,6 +150,22 @@ export class GameScene extends Scene
     this.events.on("move", (dir: number) => this.sim.addInput({id: this.player.localId, x: dir}));
     this.events.on("jump", () => this.sim.addInput({id: this.player.localId, jump: true}));
     this.events.on("action", (type: EPlayerActionTypes) => this.sim.addInput({id: this.player.localId, action: type}));
+  }
+
+    private placeDecorItem(item: any, scale: number)
+  {
+    item.x *= scale;
+    item.y *= scale;
+    if (item.type === 'anim')
+    {
+      const sprite = this.add.sprite(item.x, item.y, "");
+      this.anims.play(item.label, sprite);
+      sprite.setScale(scale);
+    }
+    if (item.type === "image")
+    {
+      this.add.image(item.x, item.y, item.label).setScale(scale);
+    }
   }
 
   private setNicknames()

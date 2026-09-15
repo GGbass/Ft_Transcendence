@@ -9,7 +9,7 @@
     { "label": "water_fall"   , "type": "fall"   , "prefix": "water_fall_"   , "numberFrames": 3 , "duration": 18  },
     { "label": "water_roll"   , "type": "dodge"  , "prefix": "water_roll_"   , "numberFrames": 6 , "duration": 30  },
     { "label": "water_atk"    , "type": "attack1", "prefix": "water_atk_"    , "numberFrames": 7 , "duration": 28  },
-    { "label": "water_special", "type": "special", "prefix": "water_special_", "numberFrames": 32, "duration": 96 },
+    { "label": "water_special", "type": "special", "prefix": "water_special_", "numberFrames": 32, "duration": 96  },
     { "label": "water_hit"    , "type": "hit"    , "prefix": "water_hit_"    , "numberFrames": 7 , "duration": 42  },
     { "label": "water_death"  , "type": "dead"   , "prefix": "water_death_"  , "numberFrames": 16, "duration": 32  },
     { "label": "water_atk2"   , "type": "attack2", "prefix": "water_atk2_"   , "numberFrames": 8 , "duration": 32  }

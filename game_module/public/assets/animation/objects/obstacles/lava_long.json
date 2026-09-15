@@ -1,4 +1,6 @@
 {
+  "label": "lava_sprite_atlas",
+  "fileName": "./assets/animation/objects/osbtacles/lava_long.json",
   "frames": [
     {
       "filename": "lava_long_0.png",

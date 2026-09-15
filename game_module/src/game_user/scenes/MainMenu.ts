@@ -378,7 +378,7 @@ export class MainMenu extends Scene
       playerConfig.frames.forEach((frame: IFrameData) => Parsers.cutFrames(this, playerConfig.atlas.label, frame));
     });
     this.config.gameObjects.forEach((obj: ObjectConstructData) => {
-      const objConfig = this.cache.json.get(obj.data.label);
+      const objConfig = this.cache.json.get(obj.data?.label);
       Parsers.parseGameObject(obj, objConfig);
       obj.frames?.forEach((frame: IFrameData) => Parsers.cutFrames(this, obj.atlas.label, frame));
     });

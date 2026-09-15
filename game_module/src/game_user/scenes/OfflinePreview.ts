@@ -75,9 +75,11 @@ export class OfflinePreview extends Scene
       }
       this.reconcileSprites();
     }
-    const posCamera = this.player.camera.camera.midPoint;
-    this.back.setPosition(posCamera.x - this.back.width / 2, posCamera.y - this.back.height / 2);
-    // console.log("camera right", this.player.camera.camera.midPoint.x + this.player.camera.camera.width / 2);
+    if (this.player)
+    {
+      const posCamera = this.player.camera.camera.midPoint;
+      this.back.setPosition(posCamera.x - this.back.width / 2, posCamera.y - this.back.height / 2);
+    }
   }
 
   reconcileSprites()
@@ -108,20 +110,8 @@ export class OfflinePreview extends Scene
     this.overlay = this.add.image(pos.x * overlayScale, pos.y * overlayScale, this.mapConfig.mapImage.label);
     this.overlay.setScale(overlayScale).setOrigin(0,0);
     this.overlay.setSize(this.overlay.width * overlayScale, this.overlay.height * overlayScale);
-    this.anims.create({
-          key: "lava_flow",
-          frames: this.anims.generateFrameNames("lava", {
-            prefix: "lava_long_",
-            suffix: ".png",
-            start: 0,
-            end: 2
-          }),
-          frameRate: 4,
-          repeat: -1
-        });
-    const sprite = this.add.sprite(766, 830, "");
-    const bottom = this.add.image(766, 1250, "lava_bottom");
-    this.anims.play("lava_flow", sprite);
+    const decorObjects = this.mapConfig.worldConfig.decor;
+    decorObjects.forEach((item: any) => this.placeDecorItem(item, this.mapConfig.worldConfig.scale));
   }
 
   private addListeners()
@@ -131,16 +121,32 @@ export class OfflinePreview extends Scene
     this.events.on("action", (type: EPlayerActionTypes) => this.sim.addInput({id: this.player.localId, action: type}));
   }
 
+  private placeDecorItem(item: any, scale: number)
+  {
+    item.x *= scale;
+    item.y *= scale;
+    if (item.type === 'anim')
+    {
+      const sprite = this.add.sprite(item.x, item.y, "");
+      this.anims.play(item.label, sprite);
+      sprite.setScale(scale);
+    }
+    if (item.type === "image")
+    {
+      this.add.image(item.x, item.y, item.label).setScale(scale);
+    }
+  }
+
   private debugTiles()
   {
     (this.sim.debugMatter() as MatterData).idObjectMap.forEach((tile: GameObject) =>
     {
-      if (!tile.body || tile.body?.label !== 'ground')
+      if (!tile.body)
         return ;
       const body = tile.body as Body;
       const size = {x: body.bounds.max.x - body.bounds.min.x, y: body.bounds.max.y - body.bounds.min.y};
       const pos = {x: body.position.x , y: body.position.y};
-      // this.add.rectangle(pos.x, pos.y, size.x, size.y, 0xff0000, 0.3);
+      this.add.rectangle(pos.x, pos.y, size.x, size.y, 0xff0000, 0.3);
     })
   }
 }

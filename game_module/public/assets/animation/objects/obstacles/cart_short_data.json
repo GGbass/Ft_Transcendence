@@ -1,12 +1,12 @@
 
 
 {
-  "label": "platform_1",
-  "fileName": "./assets/animation/objects/osbtacles/platform_1_data.json",
+  "label": "cart_short",
+  "fileName": "./assets/animation/objects/osbtacles/cart_short_data.json",
   "hitbox":
   {
-    "height": 21,
-    "width": 114,
+    "height": 16,
+    "width": 96,
     "xOffset": 0,
     "yOffset": 0,
     "scale": 1,

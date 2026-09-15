@@ -109,6 +109,7 @@ export class MoverPlayer
 
   update()
   {
+    // console.log("player state", this.state.action, this.state.actionEnd, this.matter.tick);
     if (this.state.action === EPlayerActionTypes.dead)
     {
       if (this.state.actionStep > this.state.actionEnd)

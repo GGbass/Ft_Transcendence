@@ -56,7 +56,7 @@ export class Zone extends GameObject
 
   spawn(config: IZoneConfig)
   {
-    this.body = Bodies.rectangle(config.x, config.y,
+    this.body = Bodies.rectangle(config.x + config.hitbox.width / 2, config.y + config.hitbox.height / 2,
       config.hitbox.width, config.hitbox.height,
       {isStatic: true, isSensor: true,
       collisionFilter: {category: CollisionTypes.solid, mask: CollisionMasks.solid}});

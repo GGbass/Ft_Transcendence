@@ -4,7 +4,6 @@ import { translations } from "../../lib/translations";
 import PageBackground from "../../components/imgs/PageBackground/HomeBackground.jsx";
 import "./HomePage.css";
 
-
 function renderHeroSection(currentTranslations) {
 	return (
 		<section className="HeroSection">
@@ -69,7 +68,7 @@ function renderCtaSection(currentTranslations) {
 	);
 }
 
-export default function Testing({ selectedLanguage })
+export default function HomePage({ selectedLanguage })
 {
 	const currentTranslations = translations[selectedLanguage.code];
 

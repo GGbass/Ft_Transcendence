@@ -1,11 +1,11 @@
 @import "tailwindcss";
-/* @tailwind base;
+@tailwind base;
 @tailwind components;
-@tailwind utilities; */
+@tailwind utilities;
 
 .header
 {
-	/* @apply	bg-transparent; */
+	@apply	bg-transparent;
 	background-color: rgba(43, 74, 85, 0.42); /* optional tint */
 	/* color: var(--header-text-color); */
 	color: var(--header-text-color, #faf1f1);
@@ -169,4 +169,93 @@
 .LanguageMenuItem--active {
 	color: #ffffff;
 	background-color: rgba(194, 29, 10, 0.22);
+}
+
+
+/* DropDown component styles */
+
+.DropDownWrapper {
+	@apply	relative
+			inline-block
+			left-220;
+}
+
+.ProfileTrigger {
+	@apply flex
+		items-center
+		justify-center
+		w-10
+		h-10
+		rounded-full
+		bg-indigo-950/60
+		border
+		border-indigo-800
+		hover:border-orange-500
+		cursor-pointer;
+}
+
+.ProfileIcon {
+	@apply w-6
+		h-6
+		text-indigo-200;
+}
+
+
+.ProfileIcon {
+	@apply	w-24
+			h-24
+			text-indigo-200;
+}
+
+.DropDown {
+	@apply absolute
+		items-center
+		right-0
+		mt-2
+		w-48
+		bg-indigo-950/90
+		border
+		border-indigo-800
+		rounded-xl
+		shadow-lg
+		shadow-black/40
+		z-50
+		opacity-0
+		invisible
+		translate-y-1
+		group-hover:opacity-100
+		group-hover:visible
+		group-hover:translate-y-0
+		duration-200;
+}
+
+.DropDownList {
+	@apply flex
+			flex-col
+			py-4;
+}
+
+.DropDownItem {
+	@apply flex
+		items-center
+		gap-3
+		px-4
+		py-2
+		text-indigo-200
+		hover:bg-indigo-900/60
+		hover:text-yellow-400
+		cursor-pointer
+		duration-200;
+}
+
+.DropDownIcon {
+	@apply w-5
+		h-5
+		px-2
+		shrink-0;
+}
+
+.DropDownLabel {
+	@apply text-sm
+		font-medium;
 }

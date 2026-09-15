@@ -68,7 +68,7 @@ function checkBackendConnection(
 	);
 }
 
-export default function HomePage({ selectedLanguage }) {
+export default function TestingPage({ selectedLanguage }) {
 	const currentTranslations = translations[selectedLanguage.code];
 	const [backendStatus, setBackendStatus] = useState(
 		currentTranslations.backendChecking,

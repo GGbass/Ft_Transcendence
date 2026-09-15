@@ -1,6 +1,9 @@
-.page-background {
-	min-height: 100vh;
-	background-size: cover;
-	background-position: center;
-	background-repeat: no-repeat;
+@import "tailwindcss";
+
+.page-background
+{
+	@apply	min-h-screen
+			bg-cover
+			bg-center
+			bg-no-repeat;
 }

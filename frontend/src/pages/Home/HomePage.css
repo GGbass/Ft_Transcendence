@@ -1,25 +1,22 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
 @import "tailwindcss";
 
 .HeroSection {
-	@apply flex
-		flex-col
-		items-center
-		justify-center
-		text-center
-		gap-6
-		min-h-[80vh]
-		px-4;
+	@apply	flex
+			flex-col
+			items-center
+			justify-center
+			text-center
+			gap-6
+			/* min-h-[80vh] for zooming */
+			px-6;
 }
 
 .HeroTitle {
 	@apply font-[Anton]
 		text-6xl
 		text-yellow-400
-		tracking-wide;
+		tracking-wide
+		p-8;
 }
 
 .HeroSubtitle {

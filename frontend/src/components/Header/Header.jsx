@@ -1,32 +1,122 @@
 import "./Header.css";
-import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useContext, useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { AuthContext } from "../../context/AuthProvider.jsx";
 import { languages, translations } from "../../lib/translations";
 
-const navLinks = [
+const navLinksOn = [
 	{ href: "/", key: "navHome" },
-	{ href: "/register", key: "navRegister" },
-	{ href: "/testing", key: "navTesting" }, /* should be also deleted later */
+	{ href: "/testing", key: "navTesting" },
 	{ href: "/play", key: "navPlay" },
-	{ href: "/login", key: "navLogin" },
-	{ href: "/profile", key: "navProfile" }
+	{ href: "/profile", key: "navProfile" },
 ];
 
-function LanguageSwitcher({ selectedLanguage, onSelect })
-{
+const navLinksOff = [
+	{ href: "/", key: "navHome" },
+	{ href: "/login", key: "navLogin" },
+	{ href: "/register", key: "navRegister" },
+	{ href: "/testing", key: "navTesting" },
+];
+
+const dropDownLinksOn = [
+	{ id: "1", key: "navProfile", href: "/profile", icon: "profile-icon" },
+	{ id: "2", key: "navPlay", href: "/play", icon: "play-icon" },
+	{ id: "4", key: "navLogout", href: "/logout", icon: "logout-icon" },
+];
+
+const dropDownLinksOff = [
+	{ id: "1", key: "navRegister", href: "/register", icon: "register-icon" },
+	{ id: "3", key: "navLogin", href: "/login", icon: "sign-in-icon" },
+];
+
+function renderDropDownItem(link, currentTranslations, onSelect) {
+	return (
+		<li
+			key={link.id}
+			className="DropDownItem"
+			onClick={() => onSelect(link.href)}
+		>
+			<span className={`DropDownIcon ${link.icon}`} />
+			<span className="DropDownLabel">
+				{currentTranslations[link.key] ?? link.key}
+			</span>
+		</li>
+	);
+}
+
+function renderDropDownList(dropDownLinks, currentTranslations, onSelect) {
+	return (
+		<div className="DropDown">
+			<ul className="DropDownList">
+				{dropDownLinks.map((link) =>
+					renderDropDownItem(link, currentTranslations, onSelect),
+				)}
+			</ul>
+		</div>
+	);
+}
+
+function renderTriggerButton() {
+	return (
+		<button type="button" className="ProfileTrigger">
+			<svg
+				className="ProfileIcon"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				strokeWidth={1.5}
+			>
+				<path
+					strokeLinecap="round"
+					strokeLinejoin="round"
+					d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.964 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+				/>
+			</svg>
+		</button>
+	);
+}
+
+function DropDown({ selectedLanguage, isLogIn, onLogout }) {
+	const currentTranslations = translations[selectedLanguage.code];
+	const dropDownLinks = isLogIn ? dropDownLinksOn : dropDownLinksOff;
+	const navigate = useNavigate();
+
+	async function handleSelect(href) {
+		if (href === "/logout") {
+			await onLogout();
+			navigate("/login");
+			return;
+		}
+
+		navigate(href);
+	}
+
+	return (
+		<div className="DropDownWrapper group">
+			{renderTriggerButton()}
+			{renderDropDownList(
+				dropDownLinks,
+				currentTranslations,
+				handleSelect,
+			)}
+		</div>
+	);
+}
+
+function LanguageSwitcher({ selectedLanguage, onSelect }) {
 	const [showLanguages, setShowLanguages] = useState(false);
 	const menuRef = useRef(null);
 
 	useEffect(() => {
-		function handleOutsideClick(event)
-		{
+		function handleOutsideClick(event) {
 			if (menuRef.current && !menuRef.current.contains(event.target)) {
 				setShowLanguages(false);
 			}
 		}
 
 		document.addEventListener("mousedown", handleOutsideClick);
-		return () => document.removeEventListener("mousedown", handleOutsideClick);
+		return () =>
+			document.removeEventListener("mousedown", handleOutsideClick);
 	}, []);
 
 	function handleSelect(language) {
@@ -42,7 +132,7 @@ function LanguageSwitcher({ selectedLanguage, onSelect })
 				onClick={() => setShowLanguages((prev) => !prev)}
 				aria-expanded={showLanguages}
 				aria-haspopup="menu"
-		>
+			>
 				<svg
 					xmlns="http://www.w3.org/2000/svg"
 					viewBox="0 0 24 24"
@@ -62,8 +152,12 @@ function LanguageSwitcher({ selectedLanguage, onSelect })
 				</span>
 			</button>
 
-			{ showLanguages && (
-				<div className="LanguageMenu" role="menu" aria-label="Choose language">
+			{showLanguages && (
+				<div
+					className="LanguageMenu"
+					role="menu"
+					aria-label="Choose language"
+				>
 					{languages.map((language) => (
 						<button
 							key={language.code}
@@ -75,7 +169,9 @@ function LanguageSwitcher({ selectedLanguage, onSelect })
 							}`}
 							onClick={() => handleSelect(language)}
 							role="menuitemradio"
-							aria-checked={selectedLanguage.code === language.code}
+							aria-checked={
+								selectedLanguage.code === language.code
+							}
 						>
 							{language.title}
 						</button>
@@ -86,11 +182,19 @@ function LanguageSwitcher({ selectedLanguage, onSelect })
 	);
 }
 
-export default function Header({ selectedLanguage, onSelectLanguage })
-{
-	const	location = useLocation();
-	const	currentPath = `${location.pathname}${location.search}${location.hash}`;
-	const	currentTranslations = translations[selectedLanguage.code];
+export default function Header({ selectedLanguage, onSelectLanguage }) {
+	const location = useLocation();
+	const currentPath = `${location.pathname}${location.search}${location.hash}`;
+	const currentTranslations = translations[selectedLanguage.code];
+	const { status, logout } = useContext(AuthContext);
+
+	/* const isLogIn = status === "authenticated"; */
+	/* debug only */
+	/* const isLogIn = false; */
+	const isLogIn = true
+	/* end of debug */
+
+	const navLinks = isLogIn ? navLinksOn : navLinksOff;
 	return (
 		<header className="header">
 			<div className="header__inner">
@@ -106,7 +210,11 @@ export default function Header({ selectedLanguage, onSelectLanguage })
 						</span>
 					</p>
 				</div>
-
+				<DropDown
+					selectedLanguage={selectedLanguage}
+					isLogIn={isLogIn}
+					onLogout={logout}
+				/>
 				<nav className="header__nav">
 					{navLinks.map((link) => (
 						<Link

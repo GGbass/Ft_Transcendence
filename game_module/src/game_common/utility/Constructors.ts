@@ -65,7 +65,7 @@ export namespace Constructors
   {
     const collisionOpts = hitbox.options?.collisionFilter ?? {category: CollisionTypes.player, mask: CollisionMasks.player};
     const body = Bodies.rectangle(0, 0, hitbox.width, hitbox.height, {...hitbox.options, render:{fillStyle: "#c2bd30",strokeStyle: "#211cb7"}, collisionFilter: collisionOpts, label: 'torso'});
-    const feet = Bodies.rectangle(0, hitbox.height / 2 + hitbox.feetHeight / 2 - 1, hitbox.width - 2, hitbox.feetHeight, {...hitbox.options, isSensor: true, label: 'feet', render:{fillStyle: "#E53935",strokeStyle: "#1cb748"}, collisionFilter: collisionOpts});
+    const feet = Bodies.rectangle(0, hitbox.height / 2 + hitbox.feetHeight / 2 + 2, hitbox.width - 2, hitbox.feetHeight, {...hitbox.options, isSensor: true, label: 'feet', render:{fillStyle: "#E53935",strokeStyle: "#1cb748"}, collisionFilter: collisionOpts});
     const compound = Body.create({ parts: [body, feet], ...hitbox.options, collisionFilter: collisionOpts });
     return compound;
   }
@@ -159,7 +159,7 @@ export namespace Constructors
     {
       const configObstacle = config as IPlatformConfig;
       scaleHitbox(configObstacle.hitbox, mapConfig.worldConfig.scale);
-      scalePoints(configObstacle.params.points, mapConfig.worldConfig.scale);
+      configObstacle.params.points = scalePoints(configObstacle.params.points, mapConfig.worldConfig.scale);
       const obstacle = new MovingPlatform(id, configObstacle, matter, events);
       obstacle.launch(configObstacle.params);
       matter.dynamics.set(id, obstacle);
@@ -191,12 +191,18 @@ export namespace Constructors
       hitbox.height *= scale;
       hitbox.xOffset *= scale;
       hitbox.yOffset *= scale;
-      hitbox.scale *= scale;
+      hitbox.scale = scale;
     }
 
     function scalePoints(points: {x: number, y: number}[], scale: number)
     {
-      points.forEach((point) => {point.x *= scale; point.y *= scale});
+      const modified = Array.from(points, (point) =>
+      {
+        point.x *= scale;
+        point.y *= scale;
+        return point;
+      })
+      return modified;
     }
   }
 

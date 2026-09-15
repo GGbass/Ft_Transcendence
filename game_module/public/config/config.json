@@ -95,6 +95,18 @@
       "image": { "label": "cart_short_image", "fileName": "/assets/animation/objects/obstacles/cart_short.png" }
     },
     {
+      "label": "cart_long",
+      "type": "movingObstacle",
+      "data": { "label": "cart_long_data", "fileName": "/assets/animation/objects/obstacles/cart_long_data.json" },
+      "image": { "label": "cart_long_image", "fileName": "/assets/animation/objects/obstacles/cart_long.png" }
+    },
+    {
+      "label": "cart_elevator",
+      "type": "movingObstacle",
+      "data": { "label": "cart_elevator_data", "fileName": "/assets/animation/objects/obstacles/cart_elevator_data.json" },
+      "image": { "label": "cart_elevator_image", "fileName": "/assets/animation/objects/obstacles/cart_elevator.png" }
+    },
+    {
       "label": "lava_sprite",
       "type": "decor",
       "data": { "label": "lava_sprite_data", "fileName": "/assets/animation/objects/obstacles/lava_data.json" },

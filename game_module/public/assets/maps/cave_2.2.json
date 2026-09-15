@@ -48,13 +48,17 @@
     {"id": 96, "x": -20.1515, "y": -193.023, "type": "staticObstacle", "width": 1692, "height": 110},
     {"id": 97, "x": -186.152, "y": -193.023, "type": "staticObstacle", "width": 162, "height": 53},
     {"id": 99, "x": 25.8485, "y": -82.0227, "type": "staticObstacle", "width": 189.333, "height": 31.6667},
-    {"id": 100, "x": -143.485, "y": 810.311, "type": "zone", "hitbox":{"width": 1878, "height": 228}, "profile":{"type": "deadly"}},
     {"id": 102, "x": 217, "y": 5, "type": "zone", "hitbox":{"width": 159, "height": 60}, "profile":{"type":"heal", "factor":0.2}},
     {"id": 104, "x": 1204, "y": 33, "type": "zone", "hitbox":{"width": 229, "height": 63}, "profile":{"type": "energy", "factor": 0.2}},
     {"id": 105, "x": 1087.18166666667, "y": 518.311, "type": "zone", "hitbox":{"width": 119.333333333333, "height": 72}, "profile":{"type": "energy", "factor": 0.2}},
     {"id": 106, "x": 362.181666666667, "y": 554.977666666667, "type": "zone", "hitbox":{"width": 159.333333333333, "height": 69}, "profile":{"type": "energy", "factor": 0.2}},
     {"id": 107, "x": -105.985, "y": 110.311, "type": "pickup", "label": "potion_energy"},
-    {"type": "movingObstacle", "label": "cart_short", "x": 400, "y": 500, "params": {"points": [{"x": 42, "y": 230}, {"x": 490, "y": 230}], "periodTicks":  120, "isYoyo": true}}
+    {"id": 100, "x": -143.485, "y": 810.311, "type": "zone", "hitbox":{"width": 1878, "height": 228}, "profile":{"type": "deadly"}},
+    {"type": "movingObstacle", "label": "cart_short", "params": {"points": [{"x": 42, "y": 230}, {"x": 490, "y": 230}], "periodTicks":  180, "isYoyo": true}},
+    {"type": "movingObstacle", "label": "cart_long", "params": {"points": [{"x": 380, "y": 775}, {"x": 28, "y": 775}], "periodTicks":  180, "isYoyo": true}},
+    {"type": "movingObstacle", "label": "cart_elevator", "params": {"points": [{"x": 650, "y": 780}, {"x": 650, "y": 50}], "periodTicks":  300, "isYoyo": true}},
+    {"type": "movingObstacle", "label": "cart_long", "params": {"points": [{"x": 1178, "y": 775}, {"x": 923, "y": 775}], "periodTicks":  180, "isYoyo": true}},
+    {"type": "movingObstacle", "label": "cart_short", "params": {"points": [{"x": 1577, "y": 775}, {"x": 1418, "y": 775}], "periodTicks":  120, "isYoyo": true}}
   ],
   "decor": [
     {"type": "anim", "x": 766, "y": 830, "label": "lava_sprite"},

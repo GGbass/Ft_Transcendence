@@ -20,4 +20,10 @@ export class PlayerClient
     this.camera = new CameraController(this.sprite, bounds);
   }
 
+  destroy()
+  {
+    this.controller.destroy();
+    this.camera.destroy();
+  }
+
 }

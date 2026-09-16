@@ -89,19 +89,36 @@ export class MatchManager{
     return true;
   }
 
-  leave(playerId: string)
+  disconnect(playerId: string)
+  {
+    this.abandonMatch(playerId);
+    const socketId = this.playerSocket.get(playerId);
+    if (socketId)
+      this.network.getSock(socketId)?.removeAllListeners();
+    this.playerSocket.delete(playerId);
+  }
+
+  abandonMatch(playerId: string)
+  {
+    const match = this.leaveMatch(playerId);
+    if (match)
+      match.removePlayer(playerId);
+    this.playerMatch.delete(playerId);
+  }
+
+  leaveMatch(playerId: string): Match | undefined
   {
     this.queueJoin.forEach((map) => map.delete(playerId));
     const match = this.getMatchByPlayerId(playerId);
     if (match)
     {
-      match.removePlayer(playerId);
+      match.despawn(playerId);
       const socketId = this.playerSocket.get(playerId);
       if (socketId)
         this.network.leaveRoom(socketId, match.id);
+      return match;
     }
-    this.playerMatch.delete(playerId);
-    this.playerSocket.delete(playerId);
+    return undefined;
   }
 
   getPlayerStatus(playerId: string): IPlayerGameParams
@@ -179,7 +196,8 @@ export class MatchManager{
       socket.on("requestMatches", () => socket.emit("matchList", this.mapLabelList));
       socket.on("requestStatus", () => socket.emit("playerStatus", this.getPlayerStatus(playerToken)));
       socket.on("joinMatch", (matchId: string, hero: string) => this.joinMatch(playerToken, socket, matchId, hero));
-      socket.on("leaveMatch", () => this.leave(playerToken));
+      socket.on("leaveMatch", () => this.leaveMatch(playerToken));
+      socket.on("abandonMatch", () => this.abandonMatch(playerToken));
       socket.on("disconnect", () => this.scheduleDisconnect(playerToken, socket.id));
     })
     this.events.on("worldConstructed", (id: string) => {
@@ -214,7 +232,7 @@ export class MatchManager{
     this.clearDisconnectTimer(playerId);
     this.disconnectTimers.set(playerId, setTimeout(() => {
       if (this.playerSocket.get(playerId) === socketId)
-        this.leave(playerId);
+        this.disconnect(playerId);
       this.disconnectTimers.delete(playerId);
     }, this.config.server.timeout));
   }
@@ -232,11 +250,6 @@ export class MatchManager{
     const configFileName = PUBLIC_FOLDER + "/config/config.json";
     var confString = readFileSync(configFileName, "utf-8");
     this.config = JSON.parse(confString) as GameConstructData;
-    this.config.maps.forEach((map: GameMap) =>
-    {
-      confString = readFileSync(PUBLIC_FOLDER + map.data.fileName, "utf-8");
-      Parsers.parseMap(map, JSON.parse(confString));
-    })
     this.config.characters.forEach((char: PlayerConfig) =>
     {
       confString = readFileSync(PUBLIC_FOLDER + char.data.fileName, "utf-8");
@@ -249,6 +262,12 @@ export class MatchManager{
       confString = readFileSync(PUBLIC_FOLDER + obj.data.fileName, "utf-8");
       Parsers.parseGameObject(obj, JSON.parse(confString));
     });
+    //parse the maps last
+    this.config.maps.forEach((map: GameMap) =>
+    {
+      confString = readFileSync(PUBLIC_FOLDER + map.data.fileName, "utf-8");
+      Parsers.parseMap(this.config, map, JSON.parse(confString));
+    })
     this.config.server.frameTime = 1000 / (this.config.server.fps ?? 60);
   }
 

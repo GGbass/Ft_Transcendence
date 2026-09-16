@@ -13,4 +13,9 @@ export class CameraController
     this.camera.setZoom(1.3);
     this.camera.setDeadzone(config.deadzone.width, config.deadzone.height);
   }
+
+  destroy()
+  {
+    this.sprite.scene.cameras.main.stopFollow();
+  }
 }

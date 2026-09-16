@@ -80,7 +80,7 @@ export class EntitySprite
     if (this.facing !== this.parent.state.facing)
     {
       this.facing = this.parent.state.facing;
-      this.sprite.setScale(this.facing * DF_CHAR_SCALE, this.sprite.scaleY);
+      this.sprite.setScale(this.facing * Math.abs(this.sprite.scaleX), this.sprite.scaleY);
     }
     this.health?.update();
     this.nick?.update();

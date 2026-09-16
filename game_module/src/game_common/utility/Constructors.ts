@@ -76,11 +76,6 @@ export namespace Constructors
     const constructData = mapConfig.worldConfig.objects;
     constructData.forEach((data: ObjectConstructData) =>
     {
-      const baseConfig = config.gameObjects.find((conf: ObjectConstructData) =>
-        conf.type === data.type && conf.label === data.label);
-      if (baseConfig)
-        Object.assign(data, baseConfig);
-      applyScaleToObject(data, mapConfig.worldConfig.scale);
       const newObject = objectConstructor(matter.idLast, data, matter, events, mapConfig);
       if (!newObject)
         return ;
@@ -109,17 +104,6 @@ export namespace Constructors
       return partMatter as MatterData;
     }
 
-    function applyScaleToObject(data: ObjectConstructData, scale: number)
-    {
-      data.x *= mapConfig.worldConfig.scale;
-      data.y *= mapConfig.worldConfig.scale;
-      if (data.width)
-      {
-        data.width *= scale;
-        data.height *= scale;
-      }
-    }
-
     function objectConstructor(id: number, config: ObjectConstructData, matter: MatterData, events: GameEvents, mapConfig: GameMap): GameObject | undefined
     {
       switch(config.type)
@@ -127,9 +111,9 @@ export namespace Constructors
         case GameObjectType.staticObstacle:
           return addStaticObject(id, config);
         case GameObjectType.movingObstacle:
-          return addMovingObstacle(id, config, matter, events, mapConfig);
+          return addMovingObstacle(id, config, matter, events);
         case GameObjectType.zone:
-          return addZone(id, config, matter, events, mapConfig);
+          return addZone(id, config, matter, events);
         case GameObjectType.pickup:
           return addPickup(id, config, matter, events, mapConfig);
         default:
@@ -155,21 +139,18 @@ export namespace Constructors
       return gameobject;
     }
 
-    function addMovingObstacle(id: number, config: ObjectConstructData, matter: MatterData, events: GameEvents, mapConfig: GameMap)
+    function addMovingObstacle(id: number, config: ObjectConstructData, matter: MatterData, events: GameEvents)
     {
       const configObstacle = config as IPlatformConfig;
-      scaleHitbox(configObstacle.hitbox, mapConfig.worldConfig.scale);
-      configObstacle.params.points = scalePoints(configObstacle.params.points, mapConfig.worldConfig.scale);
       const obstacle = new MovingPlatform(id, configObstacle, matter, events);
       obstacle.launch(configObstacle.params);
       matter.dynamics.set(id, obstacle);
       return obstacle;
     }
 
-    function addZone(id: number, config: ObjectConstructData, matter: MatterData, events: GameEvents, mapConfig: GameMap)
+    function addZone(id: number, config: ObjectConstructData, matter: MatterData, events: GameEvents)
     {
       const configZone = config as IZoneConfig;
-      scaleHitbox(config.hitbox, mapConfig.worldConfig.scale);
       const zone = new Zone(id, config.label, matter, events);
       zone.spawn(configZone);
       matter.dynamics.set(id, zone);
@@ -183,26 +164,6 @@ export namespace Constructors
       pickup.spawn();
       matter.dynamics.set(id, pickup);
       return pickup;
-    }
-
-    function scaleHitbox(hitbox: Hitbox, scale: number)
-    {
-      hitbox.width *= scale;
-      hitbox.height *= scale;
-      hitbox.xOffset *= scale;
-      hitbox.yOffset *= scale;
-      hitbox.scale = scale;
-    }
-
-    function scalePoints(points: {x: number, y: number}[], scale: number)
-    {
-      const modified = Array.from(points, (point) =>
-      {
-        point.x *= scale;
-        point.y *= scale;
-        return point;
-      })
-      return modified;
     }
   }
 

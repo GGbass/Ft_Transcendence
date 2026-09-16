@@ -108,7 +108,10 @@ export class SpriteFactory
   {
     const objData = this.constructors.get(obj.type)?.get(obj.label);
     const sprite = this.scene.add.sprite(-100, -100, objData?.image.label);
-    const entity = new EntitySprite(sprite, obj, objData!.hitbox);
+    let hitbox = objData?.hitbox;
+    if (obj.hitbox)
+      hitbox = obj.hitbox;
+    const entity = new EntitySprite(sprite, obj, hitbox!);
     obj.sprite = entity;
     this.spriteMap.set(obj.id, entity);
     return entity;

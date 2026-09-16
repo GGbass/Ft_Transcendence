@@ -17,7 +17,6 @@ import { DF_GAME_WIDTH, EScenes } from '@/game_common/main/main';
 export class GameScene extends Scene
 {
   player:             PlayerClient;
-  map:                Phaser.Tilemaps.Tilemap;
   network:            PlayerNetwork;
   sim:                PlayerSimulation;
   spriteFactory:      SpriteFactory;
@@ -66,6 +65,7 @@ export class GameScene extends Scene
       this.network.sock.emit("playerReady");
     })
     EventBus.emit('current-scene-ready', this);
+    console.log("game scene ready");
   }
 
 	update(time: number, delta: number): void
@@ -91,6 +91,12 @@ export class GameScene extends Scene
     }
   }
 
+  destroy()
+  {
+    this.sim.destroy();
+    this.player.destroy();
+  }
+
   reconcileSprites()
   {
     const gameObjects = this.sim.getObjectMap();
@@ -113,6 +119,7 @@ export class GameScene extends Scene
   private expectUpdates()
   {
     this.network.sock.once("gameReady", (snap: Snapshot, nickList: [string, number][]) => {
+      console.log("game ready received");
       this.sim.importSnapshot(snap);
       this.reconcileSprites();
       this.nickList = new Map<number, string>(nickList.map(([playerId, localId]) => [localId, playerId]));
@@ -147,7 +154,10 @@ export class GameScene extends Scene
 
   private addListeners()
   {
-    this.events.on("move", (dir: number) => this.sim.addInput({id: this.player.localId, x: dir}));
+    this.events.on("move", (dir: number) => {
+      console.log("move received");
+      this.sim.addInput({id: this.player.localId, x: dir});
+      });
     this.events.on("jump", () => this.sim.addInput({id: this.player.localId, jump: true}));
     this.events.on("action", (type: EPlayerActionTypes) => this.sim.addInput({id: this.player.localId, action: type}));
   }

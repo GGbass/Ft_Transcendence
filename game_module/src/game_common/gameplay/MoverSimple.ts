@@ -151,6 +151,7 @@ export class MoverPlayer
     if (this.state.isOnGround)
       this.state.lastHit = 0;
     let velocity = this.body.velocity;
+    //sees if the player is standing on a platform
     let velocityAdded = {x: 0, y: 0};
     if (this.contact)
       velocityAdded = this.contact.state.velocity;

@@ -62,7 +62,8 @@ export interface GameClientEvents
   requestMatches: () => void,
   requestStatus: () => void,
   joinMatch: (map: string, hero: string) => void,
-  leaveMatch: () => void
+  leaveMatch: () => void,
+  abandonMatch: () => void
 }
 
 export interface ManagerEvents

@@ -82,7 +82,7 @@ export class Match {
     this.playerSockets.set(playerId, socketId);
     socket.emit("joinStatus", 0);
     this.addPlayerListen(socket, localId);
-    this.game.spawnPlayer(localId, false);
+    this.game.spawnPlayer(localId, true);
     socket.emit("playerReady", this.game.exportState(), localId);
     return true;
   }
@@ -92,6 +92,9 @@ export class Match {
     const player = this.playersMap.get(playerId);
     if (!player)
       return ;
+    const socketId = this.playerSockets.get(playerId);
+    if (socketId)
+      this.network.getSock(socketId)?.removeAllListeners();
     this.game.removePlayer(player);
     this.playersMap.delete(playerId);
     this.playerSockets.delete(playerId);

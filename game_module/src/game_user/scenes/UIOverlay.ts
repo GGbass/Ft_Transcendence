@@ -5,6 +5,7 @@ import { PlayerNetwork } from "../player/PlayerNetwork";
 import { PlayerSimulation } from "../gameplay/PlayerSimulation";
 import { UI } from "./Preloader";
 import { TextBoard } from "../ui/TextBoard";
+import { MenuButton } from "../ui/Button";
 
 const R_BAR_SIZE = {width: 0.125, height: 0.020};
 const R_BAR_POSX_HP = 0.3930;
@@ -16,6 +17,7 @@ const R_TIMER_POS = 0.002;
 const R_TIMER_SIZE = 0.046;
 const R_TEXT_OFFSETX = 0.71;
 const R_TEXT_OFFSETY = 0.03;
+const R_BUTTON_SIZE = 0.2;
 const F_MAX_LINES = 5;
 const F_LINE_LENGTH = 41;
 const COLOR_HEALTH = 0xc41d00;
@@ -74,6 +76,7 @@ export class UIScene extends Phaser.Scene
   energy: IBar;
   timer: ITimer;
   messages: TextWindow;
+  buttonMenu: MenuButton;
 
   constructor()
   {
@@ -90,16 +93,13 @@ export class UIScene extends Phaser.Scene
     this.network = this.registry.get("g_network");
   }
 
-  preload()
-  {
-  }
-
   create()
   {
     this.placeBars();
     this.placeIcons();
     this.placeTimer();
     this.placeMessageBoard();
+    this.placeMenuButton();
     if (this.network)
       this.network.sock.on("announce", (msg: string) => this.messages.board.push(msg));
   }
@@ -109,6 +109,17 @@ export class UIScene extends Phaser.Scene
     this.fillBar(this.health, this.state.hp);
     this.fillBar(this.energy, this.state.energy);
     this.updateTimer();
+  }
+
+  private placeMenuButton()
+  {
+    this.buttonMenu = new MenuButton(this, UI.find_game, UI.font, UI.color_aux, this.window.w * R_BUTTON_SIZE);
+    const posX = this.window.w - R_EDGE_OFFSET - this.buttonMenu.image.width / 2;
+    const posY = this.window.h - R_EDGE_OFFSET - this.buttonMenu.image.height / 2;
+    this.buttonMenu.setPosition(posX, posY);
+    this.buttonMenu.setText("LEAVE");
+    this.buttonMenu.setVisible(true);
+    this.buttonMenu.setCallback(this.callbackMenu, this);
   }
 
   private placeHUDElement(label: string): Phaser.GameObjects.Image
@@ -224,6 +235,14 @@ export class UIScene extends Phaser.Scene
     let text: string = bar.fill.toString() + '/' + bar.max.toString();
     text = text.padStart(7, " ");
     bar.text.setText(text);
+  }
+
+  private callbackMenu()
+  {
+    this.scene.wake(EScenes.mainMenu).bringToTop();
+    this.scene.sleep(EScenes.game);
+    this.scene.sleep(EScenes.UI);
+    this.network.sock.emit("leaveMatch");
   }
 
 }

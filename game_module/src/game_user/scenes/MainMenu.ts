@@ -85,13 +85,14 @@ export class MainMenu extends Scene
     background.setScale(this.window.w / background.width, this.window.h / background.height);
     this.registry.set("g_config", this.config);
     const offlineMode = new URLSearchParams(window.location.search).get("mode") === "offline";
-    if (offlineMode)
-    {
-      this.scene.start(EScenes.offline);
-      return;
-    }
     this.placeMessageBoard();
     this.createMenus();
+    if (offlineMode)
+    {
+      this.scene.launch(EScenes.offline);
+      this.scene.sleep();
+      return;
+    }
     this.connectToServer();
     this.registry.set("g_network", this.network);
   }
@@ -110,8 +111,23 @@ export class MainMenu extends Scene
 
   startGame ()
   {
-    this.scene.launch(EScenes.game, this.config.maps[this.options.map]);
+    if (this.scene.isSleeping(EScenes.game))
+    {
+      this.scene.wake(EScenes.game)
+      this.scene.wake(EScenes.UI);
+      this.scene.sleep();
+      this.network.sock.emit("playerReady");
+    }
+    else
+      this.scene.launch(EScenes.game, this.config.maps[this.options.map]);
     this.scene.bringToTop();
+    this.network.sock.once("gameReady", () => this.setStatus(EPlayerGameStatus.game));
+  }
+
+  stopGame()
+  {
+    this.scene.stop(EScenes.game);
+    this.scene.stop(EScenes.UI);
   }
 
   log(msg: string)
@@ -215,15 +231,17 @@ export class MainMenu extends Scene
     {
       this.network.sock.emit("leaveMatch");
       this.setStatus(EPlayerGameStatus.ready);
+      this.stopGame();
       this.log(this.dialogue.MSG_SEARCH_CANCELLED);
     }
   }
 
   private callbackLeaveButton()
   {
-    this.network.sock.emit("leaveMatch");
+    this.network.sock.emit("abandonMatch");
     this.setStatus(EPlayerGameStatus.ready);
     this.setMenu(EActiveMenu.start);
+    this.stopGame();
     this.log(this.dialogue.MSG_GAME_ABANDONDED);
   }
 
@@ -368,10 +386,6 @@ export class MainMenu extends Scene
 
   private parseConfig()
   {
-    this.config.maps.forEach((map: GameMap) => {
-      const mapfound = this.cache.json.get(map.data.label);
-      Parsers.parseMap(map, mapfound);
-    });
     this.config.characters.forEach((playerConfig: PlayerConfig) => {
       const playerData = this.cache.json.get(playerConfig.data.label);
       Parsers.parseCharacter(playerConfig, playerData);
@@ -381,6 +395,11 @@ export class MainMenu extends Scene
       const objConfig = this.cache.json.get(obj.data?.label);
       Parsers.parseGameObject(obj, objConfig);
       obj.frames?.forEach((frame: IFrameData) => Parsers.cutFrames(this, obj.atlas.label, frame));
+    });
+    //parse the maps last
+    this.config.maps.forEach((map: GameMap) => {
+      const mapfound = this.cache.json.get(map.data.label);
+      Parsers.parseMap(this.config, map, mapfound);
     });
   }
 }

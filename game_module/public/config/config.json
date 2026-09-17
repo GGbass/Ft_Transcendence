@@ -2,209 +2,121 @@
   "maps":[
     {
       "label": "cave",
-      "tileMap":
-      {
-        "label": "cave_tilemap",
-        "fileName": "/assets/maps/cave.json"
-      },
-      "tileSet":
-      {
-        "label": "cave_tiles",
-        "fileName": "/assets/tiles/tileset1.png"
-      },
-      "background":
-      {
-        "label": "cave_background",
-        "fileName": "/assets/tiles/lava-background.png"
-      }
+      "data": { "label": "cave_1_objects", "fileName": "/assets/maps/cave_2.2.json" },
+      "mapImage": { "label": "cave_1_map_image", "fileName": "/assets/tiles/cave_2.2.png" },
+      "background": { "label": "cave_1_background", "fileName": "/assets/tiles/lava-background.png" }
 
     }
   ],
   "characters":[
     {
       "label": "crystal_mauler",
-      "data":
-      {
-        "label": "crystal_mauler_data",
-        "fileName": "/assets/animation/characters/crystal_mauler/crystal_mauler_data.json"
-      },
-      "atlas":
-      {
-        "label": "crystal_mauler_atlas",
-        "fileName": "/assets/animation/characters/crystal_mauler/crystal_mauler_atlas.json"
-      },
-      "image":
-      {
-        "label": "crystal_mauler_image",
-        "fileName": "/assets/animation/characters/crystal_mauler/crystal_mauler.png"
-      }
+      "data": { "label": "crystal_mauler_data", "fileName": "/assets/animation/characters/crystal_mauler/crystal_mauler_data.json"},
+      "atlas": { "label": "crystal_mauler_atlas", "fileName": "/assets/animation/characters/crystal_mauler/crystal_mauler_atlas.json" },
+      "image": { "label": "crystal_mauler_image", "fileName": "/assets/animation/characters/crystal_mauler/crystal_mauler.png" }
     },
     {
       "label": "fire_knight",
-      "data":
-      {
-        "label": "fire_knight_data",
-        "fileName": "/assets/animation/characters/fire_knight/fire_knight_data.json"
-      },
-      "atlas":
-      {
-        "label": "fire_knight_atlas",
-        "fileName": "/assets/animation/characters/fire_knight/fire_knight_atlas.json"
-      },
-      "image":
-      {
-        "label": "fire_knight_image",
-        "fileName": "/assets/animation/characters/fire_knight/fire_knight.png"
-      }
+      "data": { "label": "fire_knight_data", "fileName": "/assets/animation/characters/fire_knight/fire_knight_data.json" },
+      "atlas": { "label": "fire_knight_atlas", "fileName": "/assets/animation/characters/fire_knight/fire_knight_atlas.json" },
+      "image": { "label": "fire_knight_image", "fileName": "/assets/animation/characters/fire_knight/fire_knight.png" }
     },
     {
       "label": "leaf_ranger",
-      "data":
-      {
-        "label": "leaf_ranger_data",
-        "fileName": "/assets/animation/characters/leaf_ranger/leaf_ranger_data.json"
-      },
-      "atlas":
-      {
-        "label": "leaf_ranger_atlas",
-        "fileName": "/assets/animation/characters/leaf_ranger/leaf_ranger_atlas.json"
-      },
-      "image":
-      {
-        "label": "leaf_ranger_image",
-        "fileName": "/assets/animation/characters/leaf_ranger/leaf_ranger.png"
-      }
+      "data": { "label": "leaf_ranger_data", "fileName": "/assets/animation/characters/leaf_ranger/leaf_ranger_data.json" },
+      "atlas": { "label": "leaf_ranger_atlas", "fileName": "/assets/animation/characters/leaf_ranger/leaf_ranger_atlas.json" },
+      "image": { "label": "leaf_ranger_image", "fileName": "/assets/animation/characters/leaf_ranger/leaf_ranger.png" }
     },
     {
       "label": "metal_bladekeeper",
-      "data":
-      {
-        "label": "metal_bladekeeper_data",
-        "fileName": "/assets/animation/characters/metal_bladekeeper/metal_bladekeeper_data.json"
-      },
-      "atlas":
-      {
-        "label": "metal_bladekeeper_atlas",
-        "fileName": "/assets/animation/characters/metal_bladekeeper/metal_bladekeeper_atlas.json"
-      },
-      "image":
-      {
-        "label": "metal_bladekeeper_image",
-        "fileName": "/assets/animation/characters/metal_bladekeeper/metal_bladekeeper.png"
-      }
+      "data": { "label": "metal_bladekeeper_data", "fileName": "/assets/animation/characters/metal_bladekeeper/metal_bladekeeper_data.json" },
+      "atlas": { "label": "metal_bladekeeper_atlas", "fileName": "/assets/animation/characters/metal_bladekeeper/metal_bladekeeper_atlas.json" },
+      "image": { "label": "metal_bladekeeper_image", "fileName": "/assets/animation/characters/metal_bladekeeper/metal_bladekeeper.png" }
     },
     {
       "label": "water_priestess",
-      "data":
-      {
-        "label": "water_priestess_data",
-        "fileName": "/assets/animation/characters/water_priestess/water_priestess_data.json"
-      },
-      "atlas":
-      {
-        "label": "water_priestess_atlas",
-        "fileName": "/assets/animation/characters/water_priestess/water_priestess_atlas.json"
-      },
-      "image":
-      {
-        "label": "water_priestess_image",
-        "fileName": "/assets/animation/characters/water_priestess/water_priestess.png"
-      }
+      "data": { "label": "water_priestess_data", "fileName": "/assets/animation/characters/water_priestess/water_priestess_data.json" },
+      "atlas": { "label": "water_priestess_atlas", "fileName": "/assets/animation/characters/water_priestess/water_priestess_atlas.json" },
+      "image": { "label": "water_priestess_image", "fileName": "/assets/animation/characters/water_priestess/water_priestess.png" }
     },
     {
       "label": "ground_monk",
-      "data":
-      {
-        "label": "ground_monk_data",
-        "fileName": "/assets/animation/characters/ground_monk/ground_monk_data.json"
-      },
-      "atlas":
-      {
-        "label": "ground_monk_atlas",
-        "fileName": "/assets/animation/characters/ground_monk/ground_monk_atlas.json"
-      },
-      "image":
-      {
-        "label": "ground_monk_image",
-        "fileName": "/assets/animation/characters/ground_monk/ground_monk.png"
-      }
+      "data": { "label": "ground_monk_data", "fileName": "/assets/animation/characters/ground_monk/ground_monk_data.json" },
+      "atlas": { "label": "ground_monk_atlas", "fileName": "/assets/animation/characters/ground_monk/ground_monk_atlas.json" },
+      "image": { "label": "ground_monk_image", "fileName": "/assets/animation/characters/ground_monk/ground_monk.png" }
     },
     {
       "label": "wizard",
-      "data":
-      {
-        "label": "wizard_data",
-        "fileName": "/assets/animation/characters/wizard/wizard_data.json"
-      },
-      "atlas":
-      {
-        "label": "wizard_atlas",
-        "fileName": "/assets/animation/characters/wizard/wizard_atlas.json"
-      },
-      "image":
-      {
-        "label": "wizard_image",
-        "fileName":"/assets/animation/characters/wizard/wizard_atlas.png"
-      }
+      "data": { "label": "wizard_data", "fileName": "/assets/animation/characters/wizard/wizard_data.json" },
+      "atlas": { "label": "wizard_atlas", "fileName": "/assets/animation/characters/wizard/wizard_atlas.json" },
+      "image": { "label": "wizard_image", "fileName": "/assets/animation/characters/wizard/wizard_atlas.png" }
     }
   ],
   "gameObjects":[
     {
       "label": "knife",
-      "type": 5,
-      "data":
-      {
-        "label": "knife_data",
-        "fileName": "/assets/animation/objects/knife/knife_data.json"
-      },
-      "atlas":
-      {
-        "label": "knife_atlas",
-        "fileName": "/assets/animation/objects/knife/knife_atlas.json"
-      },
-      "image":
-      {
-        "label": "knife_image",
-        "fileName": "/assets/animation/objects/knife/knife.png"
-      }
+      "type": "projectile",
+      "data": { "label": "knife_data", "fileName": "/assets/animation/objects/knife/knife_data.json" },
+      "atlas": { "label": "knife_atlas", "fileName": "/assets/animation/objects/knife/knife_atlas.json" },
+      "image": { "label": "knife_image", "fileName": "/assets/animation/objects/knife/knife.png" }
     },
     {
       "label": "arrow",
-      "type": 5,
-      "data":
-      {
-        "label": "arrow_data",
-        "fileName": "/assets/animation/objects/arrow/arrow_data.json"
-      },
-      "atlas":
-      {
-        "label": "arrow_atlas",
-        "fileName": "/assets/animation/objects/arrow/arrow_atlas.json"
-      },
-      "image":
-      {
-        "label": "arrow_image",
-        "fileName": "/assets/animation/objects/arrow/arrow.png"
-      }
+      "type": "projectile",
+      "data": { "label": "arrow_data", "fileName": "/assets/animation/objects/arrow/arrow_data.json" },
+      "atlas": { "label": "arrow_atlas", "fileName": "/assets/animation/objects/arrow/arrow_atlas.json" },
+      "image": { "label": "arrow_image", "fileName": "/assets/animation/objects/arrow/arrow.png" }
     },
     {
       "label": "bolt",
-      "type": 5,
-      "data":
-      {
-        "label": "bolt_data",
-        "fileName": "/assets/animation/objects/bolt/bolt_data.json"
-      },
-      "atlas":
-      {
-        "label": "bolt_atlas",
-        "fileName": "/assets/animation/objects/bolt/bolt_atlas.json"
-      },
-      "image":
-      {
-        "label": "bolt_image",
-        "fileName": "/assets/animation/objects/bolt/bolt.png"
-      }
+      "type": "projectile",
+      "data": { "label": "bolt_data", "fileName": "/assets/animation/objects/bolt/bolt_data.json" },
+      "atlas": { "label": "bolt_atlas", "fileName": "/assets/animation/objects/bolt/bolt_atlas.json" },
+      "image": { "label": "bolt_image", "fileName": "/assets/animation/objects/bolt/bolt.png" }
+    },
+    {
+      "label": "potion_hp",
+      "type": "pickup",
+      "data": { "label": "potion_hp_data", "fileName": "/assets/animation/objects/pickups/potion_hp_data.json" },
+      "atlas": { "label": "icons_atlas", "fileName": "/assets/ui/icons_atlas.json" },
+      "image": { "label": "icons_image", "fileName": "/assets/ui/icons.png" }
+    },
+    {
+      "label": "potion_energy",
+      "type": "pickup",
+      "data": { "label": "potion_energy_data", "fileName": "/assets/animation/objects/pickups/potion_energy_data.json" },
+      "atlas": { "label": "icons_atlas", "fileName": "/assets/ui/icons_atlas.json" },
+      "image": { "label": "icons_image", "fileName": "/assets/ui/icons.png" }
+    },
+    {
+      "label": "cart_short",
+      "type": "movingObstacle",
+      "data": { "label": "cart_short_data", "fileName": "/assets/animation/objects/obstacles/cart_short_data.json" },
+      "image": { "label": "cart_short_image", "fileName": "/assets/animation/objects/obstacles/cart_short.png" }
+    },
+    {
+      "label": "cart_long",
+      "type": "movingObstacle",
+      "data": { "label": "cart_long_data", "fileName": "/assets/animation/objects/obstacles/cart_long_data.json" },
+      "image": { "label": "cart_long_image", "fileName": "/assets/animation/objects/obstacles/cart_long.png" }
+    },
+    {
+      "label": "cart_elevator",
+      "type": "movingObstacle",
+      "data": { "label": "cart_elevator_data", "fileName": "/assets/animation/objects/obstacles/cart_elevator_data.json" },
+      "image": { "label": "cart_elevator_image", "fileName": "/assets/animation/objects/obstacles/cart_elevator.png" }
+    },
+    {
+      "label": "lava_sprite",
+      "type": "decor",
+      "data": { "label": "lava_sprite_data", "fileName": "/assets/animation/objects/obstacles/lava_data.json" },
+      "atlas": { "label": "lava_sprite_atlas", "fileName": "/assets/animation/objects/obstacles/lava_long.json" },
+      "image": { "label": "lava_sprite_image", "fileName": "/assets/animation/objects/obstacles/lava_long.png" }
+    },
+    {
+      "label": "lava_bottom",
+      "type": "decor",
+      "image": { "label": "lava_sprite_image", "fileName": "/assets/animation/objects/obstacles/lava_bottom.png" }
     }
   ],
   "server":{

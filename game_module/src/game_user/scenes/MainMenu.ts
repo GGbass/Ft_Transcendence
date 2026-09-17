@@ -5,7 +5,7 @@ import { EPlayerActionTypes, G_AnimActionMap, PlayerConfig } from '@/game_common
 import { ObjectConstructData } from '@/game_common/utility/Constructors';
 import { IPlayerParams } from '@/game_common/gameobjects/Player';
 import { IAttackProfile } from '@/game_common/gameobjects/PlayerActions';
-import { IFrameData } from '@/game_common/animation/Animator';
+import { IAnimationData, IAnimationModes, IFrameData } from '@/game_common/animation/Animator';
 import { DF_GAME_HEIGHT, DF_GAME_WIDTH, EScenes } from '@/game_common/main/main';
 import { UI } from './Preloader';
 import { TextBoard } from '../ui/TextBoard';
@@ -14,6 +14,7 @@ import { MenuGrid } from '../ui/MenuGrid';
 import { MenuButton } from '../ui/Button';
 import { EPlayerGameStatus, IPlayerGameParams } from '@/game_common/network/Interfaces';
 import { IDialogue, IDialogueEnglish, IDictionaries } from '../ui/Dictionary';
+import * as Parsers from '@/game_common/utility/Parsers';
 
 const MM_MAX_MSGS = 7;
 const MM_MAX_MSG_LENGTH = 50;
@@ -84,13 +85,14 @@ export class MainMenu extends Scene
     background.setScale(this.window.w / background.width, this.window.h / background.height);
     this.registry.set("g_config", this.config);
     const offlineMode = new URLSearchParams(window.location.search).get("mode") === "offline";
-    if (offlineMode)
-    {
-      this.scene.start(EScenes.offline);
-      return;
-    }
     this.placeMessageBoard();
     this.createMenus();
+    if (offlineMode)
+    {
+      this.scene.launch(EScenes.offline);
+      this.scene.sleep();
+      return;
+    }
     this.connectToServer();
     this.registry.set("g_network", this.network);
   }
@@ -109,8 +111,23 @@ export class MainMenu extends Scene
 
   startGame ()
   {
-    this.scene.launch(EScenes.game, this.config.maps[this.options.map]);
+    if (this.scene.isSleeping(EScenes.game))
+    {
+      this.scene.wake(EScenes.game)
+      this.scene.wake(EScenes.UI);
+      this.scene.sleep();
+      this.network.sock.emit("playerReady");
+    }
+    else
+      this.scene.launch(EScenes.game, this.config.maps[this.options.map]);
     this.scene.bringToTop();
+    this.network.sock.once("gameReady", () => this.setStatus(EPlayerGameStatus.game));
+  }
+
+  stopGame()
+  {
+    this.scene.stop(EScenes.game);
+    this.scene.stop(EScenes.UI);
   }
 
   log(msg: string)
@@ -214,15 +231,17 @@ export class MainMenu extends Scene
     {
       this.network.sock.emit("leaveMatch");
       this.setStatus(EPlayerGameStatus.ready);
+      this.stopGame();
       this.log(this.dialogue.MSG_SEARCH_CANCELLED);
     }
   }
 
   private callbackLeaveButton()
   {
-    this.network.sock.emit("leaveMatch");
+    this.network.sock.emit("abandonMatch");
     this.setStatus(EPlayerGameStatus.ready);
     this.setMenu(EActiveMenu.start);
+    this.stopGame();
     this.log(this.dialogue.MSG_GAME_ABANDONDED);
   }
 
@@ -231,6 +250,7 @@ export class MainMenu extends Scene
     this.network = new PlayerNetwork();
     this.network.setCallback("reconnect_attempt", this.callbackConnectionFail, this);
     this.network.setCallback("open", () => {
+      this.connectionAttempts = 1;
       this.requestStatus();
       this.log(this.dialogue.MSG_CONNECTION_SUCCESS);
     }, this);
@@ -342,9 +362,8 @@ export class MainMenu extends Scene
   private preloadTextures()
   {
     this.config.maps.forEach((map: GameMap) => {
-      this.load.tilemapTiledJSON(map.tileMap.label, map.tileMap.fileName);
-      this.load.json(map.tileMap.label, map.tileMap.fileName);
-      this.load.image(map.tileSet.label, map.tileSet.fileName);
+      this.load.json(map.data.label, map.data.fileName);
+      this.load.image(map.mapImage.label, map.mapImage.fileName);
       this.load.image(map.background.label, map.background.fileName);
     });
     this.events.emit("progress", 0.5);
@@ -356,7 +375,7 @@ export class MainMenu extends Scene
     this.config.gameObjects.forEach((obj: ObjectConstructData) =>{
       if (obj.data)
         this.load.json(obj.data.label, obj.data.fileName);
-      if (obj.atlas)
+      if (obj.atlas && !this.cache.atlas.has(obj.atlas.label))
         this.load.atlas(obj.atlas.label, obj.image.fileName, obj.atlas.fileName);
       else if (obj.image)
         this.load.image(obj.image.label, obj.image.fileName);
@@ -367,54 +386,20 @@ export class MainMenu extends Scene
 
   private parseConfig()
   {
-    this.config.maps.forEach((map: GameMap) => {
-      const mapfound = this.cache.json.get(map.tileMap.label);
-      map.worldConfig = mapfound;
-      map.title = mapfound.title;
-    });
-    this.config.characters.forEach((player: PlayerConfig) => {
-      const playerConfig = this.cache.json.get(player.data.label);
-      player.title = playerConfig.title;
-      player.hitbox = playerConfig.gameplay.hitbox;
-      player.frames = playerConfig.frames;
-      player.animModes = {idle:{label: '', numFrames: 0, duration: 0, ticksPerFrame: 1, inverseTPF: 1}};
-      const idleFrame = player.frames.find((frame: IFrameData) => frame.type === 'idle');
-      if (idleFrame)
-      {
-        this.anims.create({
-          key: idleFrame.label,
-          frames: this.anims.generateFrameNames(player.atlas.label, {
-            prefix: idleFrame.prefix,
-            suffix: ".png",
-            start: 0,
-            end: idleFrame.numberFrames - 1
-          }),
-          frameRate: 1,
-          repeat: -1
-        });
-        player.animModes.idle = {
-          label: idleFrame.label,
-          numFrames: idleFrame.numberFrames,
-          duration: idleFrame.duration,
-          ticksPerFrame: idleFrame.duration / idleFrame.numberFrames,
-          inverseTPF: idleFrame.numberFrames / idleFrame.duration
-        };
-      }
-      player.params = playerConfig.gameplay.params as IPlayerParams;
-      player.moves = playerConfig.gameplay.moves as IAttackProfile[];
-      player.durations = new Array<number>(EPlayerActionTypes.dead + 1);
-      player.frames.forEach((frame: IFrameData) => {
-        const action = G_AnimActionMap.get(frame.type) as EPlayerActionTypes;
-        player.durations[action] = frame.duration;
-        if (action === EPlayerActionTypes.ranged)
-          player.durations[EPlayerActionTypes.block] = frame.duration;
-      })
+    this.config.characters.forEach((playerConfig: PlayerConfig) => {
+      const playerData = this.cache.json.get(playerConfig.data.label);
+      Parsers.parseCharacter(playerConfig, playerData);
+      playerConfig.frames.forEach((frame: IFrameData) => Parsers.cutFrames(this, playerConfig.atlas.label, frame));
     });
     this.config.gameObjects.forEach((obj: ObjectConstructData) => {
-      const objConfig = this.cache.json.get(obj.data.label);
-      obj.frames = objConfig.frames;
-      obj.hitbox = objConfig.hitbox;
-      obj.speed = objConfig.speed;
+      const objConfig = this.cache.json.get(obj.data?.label);
+      Parsers.parseGameObject(obj, objConfig);
+      obj.frames?.forEach((frame: IFrameData) => Parsers.cutFrames(this, obj.atlas.label, frame));
+    });
+    //parse the maps last
+    this.config.maps.forEach((map: GameMap) => {
+      const mapfound = this.cache.json.get(map.data.label);
+      Parsers.parseMap(this.config, map, mapfound);
     });
   }
 }

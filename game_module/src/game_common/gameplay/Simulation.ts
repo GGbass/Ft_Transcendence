@@ -1,5 +1,4 @@
 import { GameConstructData, GameMap } from "../utility/SharedConfig";
-import { constructWorld, MatterData } from "@/game_server/utils/WorldConstructor";
 import { PlayerInput } from "../network/Interfaces";
 import { Body, Composite, Engine} from "matter-js";
 import { GameObject, GameObjectType, IObjectState } from "../gameobjects/GameObject";
@@ -8,15 +7,17 @@ import { Player } from "../gameobjects/Player";
 import { IAnimationModes } from "../animation/Animator";
 import { EventQueue } from "../utility/EventQueue";
 import EventEmitter from "eventemitter3";
-import { World } from "matter";
 import { IProjectileParams } from "../gameobjects/Projectile";
+import { Pickup } from "../gameobjects/Pickup";
+import { Constructors, MatterData } from "../utility/Constructors";
 
 type EventInput = { type: "input", input: PlayerInput };
-type EventSpawn = { type: "spawn", id: number };
-type EventDespawn = { type: "despawn", id: number };
+type EventSpawn = { type: "spawnPlayer", id: number };
+type EventDespawn = { type: "despawnPlayer", id: number };
+type EventSpawnItem = { type: "spawnItem", pickup: Pickup };
 type EventGameEnd = { type: "gameEnd" };
 
-type TickEvents = EventInput | EventSpawn | EventDespawn | EventGameEnd;
+type TickEvents = EventInput | EventSpawn | EventDespawn | EventGameEnd | EventSpawnItem;
 
 export interface IGameEventTypes
 {
@@ -86,8 +87,9 @@ export class Simulation
     this.eventQueue = new EventQueue<TickEvents>(config.server.lookback);
     this.eventsGame = new GameEvents();
     this.initializeParams(mapConfig.worldConfig);
-    constructWorld(mapConfig.worldConfig, config).then((value: MatterData) => {
-      this.matter = value;
+    Constructors.constructSimulation(mapConfig, config, this.eventsGame).then((matter) =>
+    {
+      this.matter = matter;
       this.factory = new GameObjectFactory(this.matter, config, this.eventsGame);
       this.isConstructed = true;
       this.addListeners();
@@ -139,7 +141,7 @@ export class Simulation
     if (!player)
       return ;
     //some game logic here
-    Body.setPosition(player.body, {x: 300, y: 400});
+    Body.setPosition(player.body, {x: 400, y: 300});
     if (reset)
       player.reset();
   }
@@ -149,7 +151,6 @@ export class Simulation
     const player = this.matter.dynamics.get(id) as Player;
     if (!player)
       return ;
-    console.log("despawning", player.id);
     Body.setPosition(player.body, {x: -100, y: -100});
     player.state.isReady = false;
   }
@@ -240,13 +241,9 @@ export class Simulation
 
   private addListeners()
   {
-    this.eventsGame.on("dead", (id: number) =>
-    {
-      this.eventQueue.add(this.matter.tick + 120, {type:"spawn", id: id}); //time should be in config
-      this.despawnPlayer(id);
-    });
-    this.eventsGame.on("destroy", (id: number) => this.factory.remove(id));
-  };
+    this.eventsGame.on("dead", (id: number) => this.playerDead(id));
+    this.eventsGame.on("destroy", (id: number) => this.handleItemDestroy(id));
+  }
 
   private executeEvent(event: TickEvents)
   {
@@ -255,16 +252,45 @@ export class Simulation
       case "input":
         this.applyInput(event.input);
         break ;
-      case "spawn":
+      case "spawnPlayer":
         this.spawnPlayer(event.id, true);
         break ;
-      case "despawn":
+      case "despawnPlayer":
         this.despawnPlayer(event.id);
+        break ;
+      case "spawnItem":
+        event.pickup.spawn();
         break ;
       case "gameEnd":
         this.endGame();
         break ;
     }
+  }
+
+  private playerDead(id: number)
+  {
+    this.eventQueue.add(this.matter.tick + this.mapConfig.worldConfig.playerRespawnTime, {type:"spawnPlayer", id: id}); //time should be in config
+    const heal = this.factory.create(GameObjectType.pickup, "potion_hp") as Pickup;
+    const player = this.matter.dynamics.get(id) as Player;
+    heal.setParams(player.body.position, false);
+    heal.spawn();
+    heal.jump(5);
+    this.despawnPlayer(id);
+  }
+
+  private handleItemDestroy(id: number)
+  {
+    const gameObject = this.matter.dynamics.get(id);
+    if (!gameObject)
+      return ;
+    if (gameObject.type !== GameObjectType.pickup || !(gameObject as Pickup).state.isRespawner)
+    {
+      this.factory.remove(gameObject);
+      return ;
+    }
+    const pickup = gameObject as Pickup;
+    pickup.despawn();
+    this.addEvent(pickup.state.respawnDelay! + this.matter.tick, {type: "spawnItem", pickup});
   }
 
   debugPlayerState()

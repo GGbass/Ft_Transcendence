@@ -2,11 +2,11 @@ import { GameModes, Simulation } from "../../game_common/gameplay/Simulation";
 import EventEmitter from "eventemitter3";
 import { ManagerEvents, PlayerInput } from "@/game_common/network/Interfaces";
 import { GameConstructData, GameMap } from "../../game_common/utility/SharedConfig";
-import { GameObjectType } from "@/game_common/gameobjects/GameObject";
+import { GameObject, GameObjectType } from "@/game_common/gameobjects/GameObject";
 import path from 'path';
 import { Player } from "@/game_common/gameobjects/Player";
 import { ScoreMap } from "./ScoreMap";
-
+import { EZoneType, IZoneConfig, Zone } from "@/game_common/gameobjects/Zone";
 
 export const PUBLIC_FOLDER = path.resolve("./public");
 
@@ -45,6 +45,7 @@ export class ServerSimulation extends Simulation
     this.id = id;
     this.players = new Set<Player>();
     this.playerIds = new Map<number, string>();
+    this.playerIds.set(0, "Game");
     this.score = new ScoreMap();
   }
 
@@ -149,6 +150,8 @@ export class ServerSimulation extends Simulation
 
   private updateScore(id: number, author: number)
   {
+    if (author === 0)
+      return console.log(`${id}dies in lava`);
     let oldScoreAuthor = this.score.get(author) as [number, number];
     let oldScoreSubject = this.score.get(id) as [number, number];
     this.score.set(author, [oldScoreAuthor[0] + 1, oldScoreAuthor[1]]);

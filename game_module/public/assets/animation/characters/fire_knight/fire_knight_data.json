@@ -14,67 +14,66 @@
     { "label": "fire_special", "type": "special", "prefix": "fire_special_", "numberFrames": 18, "duration": 72 },
     { "label": "fire_hit"    , "type": "hit"    , "prefix": "fire_hit_"    , "numberFrames": 6 , "duration": 36 }
   ],
-  "gameplay": {
-    "hitbox": {
-      "height": 86,
-      "width": 52,
-      "xOffset": 0,
-      "yOffset": -82,
-      "feetHeight": 10,
-      "options": {
-        "friction": 0,
-        "restitution": 0,
-        "inertia": "Infinity"
-      }
-    },
-    "params": {
-      "speedBase": 5,
-      "maxHP": 100,
-      "maxEnergy": 100,
-      "jumpForce": 20,
-      "airDamping": 0.7,
-      "poise": 0.1,
-      "gravity": 0.015,
-      "regen": 0.5,
-      "cooldown": 60
-    },
-    "moves": [
-      {
-        "type": 0,
-        "duration": 28,
-        "start": 16,
-        "end": 24,
-        "damage": 30,
-        "cost": 20,
-        "box": { "x": 50, "y": -30, "height": 150, "width": 150 }
-      },
-      {
-        "type": 1,
-        "duration": 72,
-        "start": 30,
-        "end": 72,
-        "damage": 50,
-        "cost": 35,
-        "box": { "x": 110, "y": -10, "height": 100, "width": 160 }
-      },
-      {
-        "type": 3,
-        "duration": 40,
-        "start": 10,
-        "end": 40,
-        "damage": 0,
-        "cost": 10
-      },
-      {
-        "type": 4,
-        "duration": 32,
-        "start": 0,
-        "end": 32,
-        "damage": 0,
-        "cost": 20
-      }
-    ]
+  "hitbox": {
+    "height": 86,
+    "width": 52,
+    "xOffset": 0,
+    "yOffset": -82,
+    "feetHeight": 10,
+    "scale": 2,
+    "options": {
+      "friction": 0,
+      "restitution": 0,
+      "inertia": "Infinity"
+    }
   },
+  "params": {
+    "speedBase": 5,
+    "maxHP": 100,
+    "maxEnergy": 100,
+    "jumpForce": 20,
+    "airDamping": 0.7,
+    "poise": 0.1,
+    "gravity": 0.015,
+    "regen": 0.5,
+    "cooldown": 60
+  },
+  "moves": [
+    {
+      "type": 0,
+      "duration": 28,
+      "start": 16,
+      "end": 24,
+      "damage": 30,
+      "cost": 20,
+      "box": { "x": 50, "y": -30, "height": 150, "width": 150 }
+    },
+    {
+      "type": 1,
+      "duration": 72,
+      "start": 30,
+      "end": 72,
+      "damage": 50,
+      "cost": 35,
+      "box": { "x": 110, "y": -10, "height": 100, "width": 160 }
+    },
+    {
+      "type": 3,
+      "duration": 40,
+      "start": 10,
+      "end": 40,
+      "damage": 0,
+      "cost": 10
+    },
+    {
+      "type": 4,
+      "duration": 32,
+      "start": 0,
+      "end": 32,
+      "damage": 0,
+      "cost": 20
+    }
+  ],
   "meta": {
     "atlas": "fire_knight_atlas.json"
   }

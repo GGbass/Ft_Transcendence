@@ -28,16 +28,15 @@ export class AnimatorPlayer extends Animator
   private updateMoveAnim(): boolean
   {
     const velocity = this.body.velocity;
-    if (!IsZero(velocity.y))
+    if (!this.playerState.isOnGround)
     {
       if (velocity.y < 0)
         return this.playAnim('jump', true);
       else
         return this.playAnim('fall', true);
     }
-    else if (!IsZero(velocity.x))
+    else if (this.playerState.InputVelocity !== 0)
       return this.playAnim('walk', true);
     return this.playAnim('idle', true);
   }
-
 }

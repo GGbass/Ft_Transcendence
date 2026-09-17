@@ -1,15 +1,14 @@
 import { randomUUID } from 'crypto';
 import { Match } from '../gameplay/Match';
-import { EPlayerActionTypes, G_AnimActionMap, IPlayerParams, PlayerConfig } from '@/game_common/gameobjects/Player';
-import { existsSync, readFileSync } from 'fs';
+import { PlayerConfig } from '@/game_common/gameobjects/Player';
+import { readFileSync } from 'fs';
 import { GameNetwork } from './Network';
 import EventEmitter from 'eventemitter3';
 import { EPlayerGameStatus, IPlayerGameParams, ManagerEvents, ServerSocket } from '../../game_common/network/Interfaces';
-import { Hitbox, ObjectConstructData} from '@/game_common/utility/Constructors';
+import { ObjectConstructData} from '@/game_common/utility/Constructors';
 import { DF_PORT, GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
 import { GameResult, PUBLIC_FOLDER } from '../gameplay/ServerSimulation';
-import { IAnimationData, IFrameData } from '@/game_common/animation/Animator';
-import { IAttackProfile } from '@/game_common/gameobjects/PlayerActions';
+import * as Parsers from '@/game_common/utility/Parsers';
 
 export class MatchManager{
   private network: GameNetwork;
@@ -59,10 +58,12 @@ export class MatchManager{
     this.matches.delete(matchId);
   }
 
-  update()
+  update(): number
   {
+    let time = performance.now();
     this.updateAvailableMatches();
     this.matches.forEach((value: Match) => {value.update()});
+    return performance.now() - time;
   }
 
   joinMatch(playerId: string, socket: ServerSocket, matchLabel: string, heroLabel: string): boolean
@@ -84,26 +85,40 @@ export class MatchManager{
       return false;
     }
     this.addPlayerToMatch(playerId, socket.id, match, heroLabel);
-    console.log("emitting queue", playerId);
     socket.emit("playerStatus", {state: EPlayerGameStatus.queue, hero: heroLabel, map: matchLabel});
     return true;
   }
 
-  leave(playerId: string)
+  disconnect(playerId: string)
   {
-    console.log("removing plyaer", playerId);
+    this.abandonMatch(playerId);
+    const socketId = this.playerSocket.get(playerId);
+    if (socketId)
+      this.network.getSock(socketId)?.removeAllListeners();
+    this.playerSocket.delete(playerId);
+  }
+
+  abandonMatch(playerId: string)
+  {
+    const match = this.leaveMatch(playerId);
+    if (match)
+      match.removePlayer(playerId);
+    this.playerMatch.delete(playerId);
+  }
+
+  leaveMatch(playerId: string): Match | undefined
+  {
     this.queueJoin.forEach((map) => map.delete(playerId));
     const match = this.getMatchByPlayerId(playerId);
     if (match)
     {
-      match.removePlayer(playerId);
+      match.despawn(playerId);
       const socketId = this.playerSocket.get(playerId);
       if (socketId)
         this.network.leaveRoom(socketId, match.id);
+      return match;
     }
-    this.playerMatch.delete(playerId);
-    this.playerSocket.delete(playerId);
-    console.log("after leaving, id, match, socket:", playerId, this.playerMatch.get(playerId), this.playerSocket.get(playerId));
+    return undefined;
   }
 
   getPlayerStatus(playerId: string): IPlayerGameParams
@@ -181,7 +196,8 @@ export class MatchManager{
       socket.on("requestMatches", () => socket.emit("matchList", this.mapLabelList));
       socket.on("requestStatus", () => socket.emit("playerStatus", this.getPlayerStatus(playerToken)));
       socket.on("joinMatch", (matchId: string, hero: string) => this.joinMatch(playerToken, socket, matchId, hero));
-      socket.on("leaveMatch", () => this.leave(playerToken));
+      socket.on("leaveMatch", () => this.leaveMatch(playerToken));
+      socket.on("abandonMatch", () => this.abandonMatch(playerToken));
       socket.on("disconnect", () => this.scheduleDisconnect(playerToken, socket.id));
     })
     this.events.on("worldConstructed", (id: string) => {
@@ -216,7 +232,7 @@ export class MatchManager{
     this.clearDisconnectTimer(playerId);
     this.disconnectTimers.set(playerId, setTimeout(() => {
       if (this.playerSocket.get(playerId) === socketId)
-        this.leave(playerId);
+        this.disconnect(playerId);
       this.disconnectTimers.delete(playerId);
     }, this.config.server.timeout));
   }
@@ -232,69 +248,27 @@ export class MatchManager{
   private readConfig()
   {
     const configFileName = PUBLIC_FOLDER + "/config/config.json";
-    if (!existsSync(configFileName))
-      throw new Error("Couldn't read game config file.")
     var confString = readFileSync(configFileName, "utf-8");
     this.config = JSON.parse(confString) as GameConstructData;
-    this.config.maps.forEach((map: GameMap) =>
-    {
-      confString = readFileSync(PUBLIC_FOLDER + map.tileMap.fileName, "utf-8");
-      map.worldConfig = JSON.parse(confString);
-    })
     this.config.characters.forEach((char: PlayerConfig) =>
     {
       confString = readFileSync(PUBLIC_FOLDER + char.data.fileName, "utf-8");
-      this.parseCharacter(char, confString);
+      Parsers.parseCharacter(char, JSON.parse(confString));
     })
     this.config.gameObjects.forEach((obj: ObjectConstructData) =>
     {
+      if (!obj.data)
+        return ;
       confString = readFileSync(PUBLIC_FOLDER + obj.data.fileName, "utf-8");
-      this.parseGameObject(obj, confString);
+      Parsers.parseGameObject(obj, JSON.parse(confString));
     });
-    this.config.server.frameTime = 1000 / (this.config.server.fps ?? 60);
-  }
-
-  private parseCharacter(config: PlayerConfig, confString: string)
-  {
-      const charConf = JSON.parse(confString);
-      config.frames = charConf.frames;
-      config.hitbox = charConf.gameplay.hitbox as Hitbox;
-      config.params = charConf.gameplay.params as IPlayerParams;
-      config.animModes = {idle:{label: '', numFrames: 0, duration: 0, ticksPerFrame: 1, inverseTPF: 1}};
-      config.frames.forEach((frame: IFrameData) => {
-        config.animModes[frame.type] = this.createAnimData(frame);
-      })
-      config.moves = charConf.gameplay.moves as IAttackProfile[];
-      config.durations = new Array<number>(EPlayerActionTypes.dead + 1);
-      config.frames.forEach((frame: IFrameData) => {
-        const action = G_AnimActionMap.get(frame.type) as EPlayerActionTypes;
-        config.durations[action] = frame.duration;
-        if (action === EPlayerActionTypes.ranged)
-          config.durations[EPlayerActionTypes.block] = frame.duration;
-      })
-  }
-
-  private parseGameObject(config: ObjectConstructData, confString: string)
-  {
-    const objConf = JSON.parse(confString);
-    config.frames = objConf.frames;
-    config.hitbox = objConf.hitbox as Hitbox;
-    config.speed = objConf.speed;
-    config.animModes = {idle:{label: '', numFrames: 0, duration: 0, ticksPerFrame: 1, inverseTPF: 1}};
-    config.frames.forEach((frame: IFrameData) => {
-      config.animModes[frame.type] = this.createAnimData(frame);
+    //parse the maps last
+    this.config.maps.forEach((map: GameMap) =>
+    {
+      confString = readFileSync(PUBLIC_FOLDER + map.data.fileName, "utf-8");
+      Parsers.parseMap(this.config, map, JSON.parse(confString));
     })
-  }
-
-  private createAnimData(frame: IFrameData): IAnimationData
-  {
-    return {
-      label: frame.label,
-      numFrames: frame.numberFrames,
-      duration: frame.duration,
-      ticksPerFrame: frame.duration / frame.numberFrames,
-      inverseTPF: frame.numberFrames / frame.duration
-    }
+    this.config.server.frameTime = 1000 / (this.config.server.fps ?? 60);
   }
 
   private getMatchByPlayerId(playerId: string): Match | undefined
@@ -303,7 +277,6 @@ export class MatchManager{
     if (matchId === undefined)
       return undefined;
     const match = this.matches.get(matchId);
-    console.log("got match", match?.id, "from", playerId);
     return match;
   }
 }

@@ -50,6 +50,7 @@ export interface IPlayerState extends IObjectState
   energy: number,
   cooldown: number,
   charges: number,
+  lastHit: number,
   action: EPlayerActionTypes,
   isOnGround: boolean,
   isReady: boolean,
@@ -96,6 +97,7 @@ export class Player extends GameObject
   controller: MoverPlayer;
   animator: AnimatorPlayer;
   animModes: IAnimationModes;
+  gravity: Matter.Vector;
 
   constructor(id:number, matter: MatterData, config: PlayerConfig, events: GameEvents, factory: GameObjectFactory)
   {
@@ -107,6 +109,7 @@ export class Player extends GameObject
     this.matter = matter;
     this.events = events;
     this.body = Constructors.constructBodyWithFeet(config.hitbox);
+    this.gravity = {x: 0, y: matter.gravity * this.body.mass};
     this.body.plugin.gameObject = this;
     this.animModes = config.animModes;
     this.controller = new MoverPlayer(this, this.matter, factory);
@@ -135,7 +138,7 @@ export class Player extends GameObject
     this.perTickStatusUpdate();
     this.controller.update();
     this.animator.update();
-    Body.applyForce(this.body, this.body.position, {x: 0, y: this.params.gravity});
+    Body.applyForce(this.body, this.body.position, this.gravity);
     this.checkDead();
   }
 
@@ -147,6 +150,7 @@ export class Player extends GameObject
     if (this.state.action === EPlayerActionTypes.block && this.state.facing === -dir)
       return ;
     this.state.hp -= damage;
+    this.state.lastHit = id;
     if (this.state.hp < 1)
     {
       this.die(id);
@@ -164,18 +168,24 @@ export class Player extends GameObject
     this.events.emit("frag", this.id, id);
   }
 
-  restoreEnergy(amount: number)
+  restoreEnergy(amount: number): boolean
   {
+    if (this.state.energy === this.params.maxEnergy)
+      return false;
     this.state.energy += amount;
     if (this.state.energy > this.params.maxEnergy)
       this.state.energy = this.params.maxEnergy;
+    return true;
   }
 
-  heal(amount: number)
+  heal(amount: number): boolean
   {
+    if (this.state.hp === this.params.maxHP)
+      return false;
     this.state.hp += amount;
     if (this.state.hp > this.params.maxHP)
       this.state.hp = this.params.maxHP;
+    return true;
   }
 
   reset()
@@ -188,10 +198,8 @@ export class Player extends GameObject
 
   destroy()
   {
-    // The event bus is shared by the whole simulation; clearing all listeners here
-    // wipes out the simulation-wide destroy/dead handlers and prevents later events
-    // from reaching the simulation.
     Composite.remove(this.matter.world, this.body);
+    this.controller.destroy();
     this.sprite = undefined;
   }
 

@@ -7,12 +7,14 @@ export interface Transform
 
 export const enum GameObjectType
 {
-  player,
-  staticObstacle,
-  spawnPoint,
-  movingObstacle,
-  trigger,
-  projectile
+  player = "player",
+  staticObstacle = "staticObstacle",
+  spawnPoint = "spawnPoint",
+  movingObstacle = "movingObstacle",
+  projectile = "projectile",
+  pickup = "pickup",
+  zone = "zone",
+  decor = "decor"
 }
 
 export interface IObjectState
@@ -21,13 +23,15 @@ export interface IObjectState
   facing: number
 }
 
-export const GameObjectTypesArray: Array<number> = [
+export const GameObjectTypesArray: Array<string> = [
   GameObjectType.player,
   GameObjectType.staticObstacle,
   GameObjectType.spawnPoint,
   GameObjectType.movingObstacle,
-  GameObjectType.trigger,
-  GameObjectType.projectile ]
+  GameObjectType.projectile,
+  GameObjectType.pickup,
+  GameObjectType.zone,
+  GameObjectType.decor ]
 
 export class GameObject
 {

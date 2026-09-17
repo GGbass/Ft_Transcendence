@@ -4,7 +4,6 @@ import Matter, { Body } from "matter-js";
 import { Animator } from "@/game_common/animation/Animator";
 import { NickNameBar } from "../ui/Nickname";
 import { Hitbox } from "@/game_common/utility/Constructors";
-import { Player } from "@/game_common/gameobjects/Player";
 
 
 export const DF_CHAR_SCALE = 2;
@@ -34,8 +33,8 @@ export class EntitySprite
     this.body = parent.body;
     this.animator = parent.animator;
     this.facing = 1;
-    this.sprite.setScale(DF_CHAR_SCALE, DF_CHAR_SCALE);
     this.offset = {x:hitbox.xOffset, y: hitbox.yOffset};
+    this.sprite.setScale(hitbox.scale ?? 1);
     //debug
     if (DEBUG_MODE)
     {
@@ -81,7 +80,7 @@ export class EntitySprite
     if (this.facing !== this.parent.state.facing)
     {
       this.facing = this.parent.state.facing;
-      this.sprite.setScale(this.facing * DF_CHAR_SCALE, this.sprite.scaleY);
+      this.sprite.setScale(this.facing * Math.abs(this.sprite.scaleX), this.sprite.scaleY);
     }
     this.health?.update();
     this.nick?.update();

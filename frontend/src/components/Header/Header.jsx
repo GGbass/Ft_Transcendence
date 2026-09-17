@@ -8,7 +8,6 @@ const navLinksOn = [
 	{ href: "/", key: "navHome" },
 	{ href: "/testing", key: "navTesting" },
 	{ href: "/play", key: "navPlay" },
-	{ href: "/profile", key: "navProfile" },
 ];
 
 const navLinksOff = [

@@ -71,7 +71,6 @@ export class PlayerSimulation extends Simulation
 
   reconcile()
   {
-    console.log("snap applied", this.snaps.isApplied);
     if (this.snaps.isApplied)
       return ;
     let currentTick = this.matter.tick;
@@ -169,6 +168,12 @@ export class PlayerSimulation extends Simulation
   offlineAddPlayer(label: string): GameObject | undefined
   {
     return this.factory.create(GameObjectType.player, label);
+  }
+
+  override endGame()
+  {
+    this.matter.isActive = false;
+    this.eventsScene?.emit("endGame");
   }
 
   // getInputCurrent(): PlayerInput | undefined

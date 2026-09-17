@@ -51,7 +51,8 @@ export interface GameServerEvents
   snapShot: (snapshot: Snapshot) => void,
   matchList: (maps: string[]) => void,
   gamePause: (tick: number, isPaused: boolean) => void,
-  announce: (message: string) => void
+  announce: (message: string) => void,
+  scores: (scores: [number, number, number][]) => void
 }
 
 export interface GameClientEvents

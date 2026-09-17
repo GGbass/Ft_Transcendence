@@ -55,7 +55,7 @@ export class OfflinePreview extends Scene
       this.player.localId = id;
       this.player.player = this.sim.getObjectMap().get(id) as Player;
       this.addListeners();
-      this.scene.launch(EScenes.UI, [this.player.player, this.sim]).bringToTop(EScenes.UI);
+      this.scene.launch(EScenes.UI, [this.player.player, this.sim, this]).bringToTop(EScenes.UI);
       this.sim.spawnPlayer(id, true);
       this.sim.start();
     })

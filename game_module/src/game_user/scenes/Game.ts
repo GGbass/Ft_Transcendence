@@ -12,8 +12,6 @@ import { EventBus } from '@/game_common/main/EventBus';
 import { DF_GAME_WIDTH, EScenes } from '@/game_common/main/main';
 
 
-
-
 export class GameScene extends Scene
 {
   player:             PlayerClient;
@@ -21,6 +19,7 @@ export class GameScene extends Scene
   sim:                PlayerSimulation;
   spriteFactory:      SpriteFactory;
   nickList:           Map<number, string>;
+  scores:             Array<[string, number, number]>;
   private back:       Phaser.GameObjects.Image;
   private overlay:    Phaser.GameObjects.Image;
   private config:     GameConstructData;
@@ -59,13 +58,12 @@ export class GameScene extends Scene
         this.player.localId = id;
         this.player.player = this.sim.getObjectMap().get(id) as Player;
         this.addListeners();
-        this.scene.launch(EScenes.UI, [this.player.player, this.sim]);
+        this.scene.launch(EScenes.UI, [this.player.player, this.sim, this]);
         this.expectUpdates();
       })
       this.network.sock.emit("playerReady");
     })
     EventBus.emit('current-scene-ready', this);
-    console.log("game scene ready");
   }
 
 	update(time: number, delta: number): void
@@ -119,7 +117,7 @@ export class GameScene extends Scene
   private expectUpdates()
   {
     this.network.sock.once("gameReady", (snap: Snapshot, nickList: [string, number][]) => {
-      console.log("game ready received");
+      // console.log("game ready received");
       this.sim.importSnapshot(snap);
       this.reconcileSprites();
       this.nickList = new Map<number, string>(nickList.map(([playerId, localId]) => [localId, playerId]));
@@ -128,12 +126,9 @@ export class GameScene extends Scene
       this.sim.setTick(snap.tick);
       this.sim.start();
       this.network.sock.on("snapShot", (snapshot: Snapshot) => this.sim.setLastSnap(snapshot));
+      this.network.sock.on("scores", (scores) => this.updateScores(scores));
+      this.network.sock.on("disconnect", this.returnToMenu);
       this.events.on('resume', () => this.sim.refreshTimer());
-      // this.network.sock.on("gamePause", (tick: number, isPaused: boolean) => {
-      //   if (isPaused)
-      //     this.sim.pause();
-      //   else
-      //     this.sim.unpause()});
     })
   }
 
@@ -154,10 +149,8 @@ export class GameScene extends Scene
 
   private addListeners()
   {
-    this.events.on("move", (dir: number) => {
-      console.log("move received");
-      this.sim.addInput({id: this.player.localId, x: dir});
-      });
+    this.events.on("move", (dir: number) =>
+      this.sim.addInput({id: this.player.localId, x: dir}));
     this.events.on("jump", () => this.sim.addInput({id: this.player.localId, jump: true}));
     this.events.on("action", (type: EPlayerActionTypes) => this.sim.addInput({id: this.player.localId, action: type}));
   }
@@ -180,11 +173,32 @@ export class GameScene extends Scene
 
   private setNicknames()
   {
+    const maxLength = this.config.server.maxNickLength ?? 8;
     this.nickList.forEach((nick: string, id: number) => {
+      if (nick.length > maxLength)
+      {
+        nick = nick.slice(0, maxLength - 1) + '.';
+        this.nickList.set(id, nick);
+      }
       const sprite = this.spriteFactory.getSprite(id);
       if (!sprite)
         return ;
       sprite.nick?.setNick(nick);
     })
+    const scores = Array.from(this.nickList.values(), (nick: string) => [nick, 0, 0]);
+    this.events.emit("scores", scores);
+  }
+
+  private updateScores(scores: [number, number, number][])
+  {
+    const table = scores.map((item: [number, number, number]) => [this.nickList.get(item[0]), item[1], item[2]]);
+    this.events.emit("scores", table);
+  }
+
+  private returnToMenu()
+  {
+    this.scene.wake(EScenes.mainMenu).bringToTop();
+    this.scene.stop(EScenes.UI);
+    this.scene.stop(EScenes.game);
   }
 }

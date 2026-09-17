@@ -123,6 +123,11 @@ export class ServerSimulation extends Simulation
     this.players.forEach((player: Player) => this.removePlayer(player.id));
   }
 
+  exportScore(): Array<[number, number, number]>
+  {
+    return this.score.getValues();
+  }
+
   exportResult(): GameResult
   {
     let result: GameResult = {
@@ -164,7 +169,7 @@ export class ServerSimulation extends Simulation
     }
 
     this.eventsManager.emit("frag", this.playerIds.get(id)!, this.playerIds.get(author)!);
-    console.log("new scores", this.score.values(), this.params.teamScores);
+    console.log("new scores", this.score.getValues(), this.params.teamScores);
   }
 
   private assignWinner(result: GameResult)

@@ -44,8 +44,9 @@ export class Match {
     this.network.ioSock.to(this.id).emit("gameReady", this.gameReadyExport(), nickList);
     this.network.ioSock.to(this.id).emit("announce", "Game started");
     this.events.on("frag", (id: string, author: string) => {
-      const line: string = `${id}'s head was pwnder by ${author}`;
+      const line: string = `${id.slice(0, this.config.server.maxNickLength)}'s head was pwned by ${author.slice(0, this.config.server.maxNickLength)}`;
       this.network.ioSock.to(this.id).emit("announce", line);
+      this.network.ioSock.to(this.id).emit("scores", this.game.exportScore());
     })
   }
 
@@ -84,6 +85,7 @@ export class Match {
     this.addPlayerListen(socket, localId);
     this.game.spawnPlayer(localId, true);
     socket.emit("playerReady", this.game.exportState(), localId);
+    socket.emit("scores", this.game.exportScore());
     return true;
   }
 

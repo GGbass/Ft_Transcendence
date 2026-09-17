@@ -6,6 +6,10 @@ import { PlayerSimulation } from "../gameplay/PlayerSimulation";
 import { UI } from "./Preloader";
 import { TextBoard } from "../ui/TextBoard";
 import { MenuButton } from "../ui/Button";
+import { UICounter } from "../ui/Counter";
+import { GameConstructData } from "@/game_common/utility/SharedConfig";
+import { ObjectConstructData } from "@/game_common/utility/Constructors";
+import { ListBoard } from "../ui/ListBoard";
 
 const R_BAR_SIZE = {width: 0.125, height: 0.020};
 const R_BAR_POSX_HP = 0.3930;
@@ -18,6 +22,9 @@ const R_TIMER_SIZE = 0.046;
 const R_TEXT_OFFSETX = 0.71;
 const R_TEXT_OFFSETY = 0.03;
 const R_BUTTON_SIZE = 0.2;
+const R_CHARGE_SIZE = 0.06;
+const R_SCORE_SIZE = 0.3;
+const R_SCORE_ALPHA = 0.8;
 const F_MAX_LINES = 5;
 const F_LINE_LENGTH = 41;
 const COLOR_HEALTH = 0xc41d00;
@@ -67,6 +74,8 @@ export interface TextWindow extends UIElementPos
 export class UIScene extends Phaser.Scene
 {
   network: PlayerNetwork;
+  config: GameConstructData;
+  eventsScene:  Phaser.Events.EventEmitter;
   sim: PlayerSimulation;
   player: Player;
   state: IPlayerState;
@@ -75,6 +84,8 @@ export class UIScene extends Phaser.Scene
   health: IBar;
   energy: IBar;
   timer: ITimer;
+  chargeCounter:  UICounter;
+  leaderBoard:  ListBoard;
   messages: TextWindow;
   buttonMenu: MenuButton;
 
@@ -83,14 +94,16 @@ export class UIScene extends Phaser.Scene
     super(EScenes.UI);
   }
 
-  init(input: [Player, PlayerSimulation])
+  init(input: [Player, PlayerSimulation, Phaser.Scene])
   {
     this.player = input[0];
     this.state = input[0].state;
     this.params = input[0].params;
     this.sim = input[1];
+    this.eventsScene = input[2].events;
     this.window = {w: DF_GAME_WIDTH, h: DF_GAME_HEIGHT};
     this.network = this.registry.get("g_network");
+    this.config = this.registry.get("g_config");
   }
 
   create()
@@ -100,6 +113,8 @@ export class UIScene extends Phaser.Scene
     this.placeTimer();
     this.placeMessageBoard();
     this.placeMenuButton();
+    this.placeCharges();
+    this.placeLeaderBoard();
     if (this.network)
       this.network.sock.on("announce", (msg: string) => this.messages.board.push(msg));
   }
@@ -108,6 +123,7 @@ export class UIScene extends Phaser.Scene
   {
     this.fillBar(this.health, this.state.hp);
     this.fillBar(this.energy, this.state.energy);
+    this.chargeCounter.setCount(this.player.state.charges);
     this.updateTimer();
   }
 
@@ -235,6 +251,29 @@ export class UIScene extends Phaser.Scene
     let text: string = bar.fill.toString() + '/' + bar.max.toString();
     text = text.padStart(7, " ");
     bar.text.setText(text);
+  }
+
+  private placeCharges()
+  {
+    this.chargeCounter = new UICounter(this, this.player.params.charges, this.window.w * R_CHARGE_SIZE);
+    this.chargeCounter.setItemImages("icons_atlas", "sword");
+    const flameConfig = this.config.gameObjects.find((item) => item.label === "flame") as ObjectConstructData;
+    this.chargeCounter.setAnims(flameConfig);
+    const pos = {x: this.window.w / 2, y: this.window.h - R_EDGE_OFFSET - this.chargeCounter.getImageHeight() / 2};
+    this.chargeCounter.setPosition(pos);
+    this.chargeCounter.setCount(this.player.state.charges);
+  }
+
+  private placeLeaderBoard()
+  {
+    const pos = {x: this.window.w / 2, y: this.window.h / 2};
+    this.leaderBoard = new ListBoard(this, UI.board, this.window.w * R_SCORE_SIZE, pos, 38);
+    this.leaderBoard.setHeader("NAME", "K", "D", {x: 0.13, y: 0.25}, UI.color_aux);
+    this.leaderBoard.setAlpha(R_SCORE_ALPHA);
+    this.leaderBoard.setVisible(false);
+    this.eventsScene.on("scoresVisible", (isVisible: boolean) => this.leaderBoard.setVisible(isVisible));
+    this.eventsScene.on("scores", (scores: [string, number, number][]) => this.leaderBoard.setScores(scores));
+    this.eventsScene.once("endGame", () => this.leaderBoard.setVisible(true));
   }
 
   private callbackMenu()

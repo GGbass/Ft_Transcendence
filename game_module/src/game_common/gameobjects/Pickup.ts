@@ -1,8 +1,7 @@
-import { Bodies, Body } from "matter-js";
-import { CollisionMasks, CollisionTypes, Hitbox, ObjectConstructData } from "../utility/Constructors";
+import Matter, { Bodies, Body, Composite } from "matter-js";
+import { CollisionMasks, CollisionTypes, Hitbox, MatterData, ObjectConstructData } from "../utility/Constructors";
 import { IFile } from "../utility/SharedConfig";
-import { GameObject, GameObjectType } from "./GameObject";
-import { MatterData } from "@/game_server/utils/WorldConstructor";
+import { GameObject, GameObjectType, IObjectState } from "./GameObject";
 import * as Colliders from "../utility/Collision";
 import { Player } from "./Player";
 import { GameEvents } from "../gameplay/Simulation";
@@ -20,49 +19,101 @@ export interface IPickupConfig extends ObjectConstructData
 {
   title: string,
   atlas: IFile,
+  data: IFile,
   hitbox: Hitbox,
   typePickup: EPickupType,
   effect: number
 }
 
+interface IPickupState extends IObjectState
+{
+  respawnDelay?: number,
+  isRespawner?: boolean,
+  isActive:     boolean,
+  center:       Matter.Vector
+}
+
 export class Pickup extends GameObject
 {
-  hitbox: Hitbox;
-  typePickup: EPickupType;
-  effect: number;
-  body: Body;
-  events: GameEvents;
-  matter: MatterData;
+  hitbox:       Hitbox;
+  typePickup:   EPickupType;
+  effect:       number;
+  state:        IPickupState;
+  body:         Body;
+  sensor:       Body;
+  events:       GameEvents;
+  matter:       MatterData;
+  gravity:      number;
 
   constructor(id: number, config: IPickupConfig, matter: MatterData, events: GameEvents)
   {
     super(id, GameObjectType.pickup, config.label);
     this.matter = matter;
     this.events = events;
+    this.hitbox = config.hitbox;
     this.typePickup = config.typePickup;
     this.effect = config.effect;
+    this.state = {hp: 1, facing: 1, isActive: false, isRespawner: false, center: {x: -100, y: -100}, respawnDelay: 0};
     this.body = Bodies.rectangle(-100, -100, this.hitbox.width, this.hitbox.height,
-      {...this.hitbox.options, collisionFilter: {category: CollisionTypes.projectile, mask: CollisionMasks.projectile}});
+      {...this.hitbox.options, collisionFilter: {category: CollisionTypes.pickup, mask: CollisionMasks.pickup}});
+    this.gravity = this.matter.gravity * this.body.mass;
+    this.sensor = Bodies.rectangle(-100, -100, this.hitbox.width, this.hitbox.height,
+      {...this.hitbox.options, isSensor: true, collisionFilter: {category: CollisionTypes.attack, mask: CollisionMasks.attack}});
+    Composite.add(this.matter.world, this.sensor);
     this.addListeners();
     this.body.plugin = this.body.plugin ?? {};
     this.body.plugin.gameObject = this;
   }
 
+  setParams(position: Matter.Vector, isRespawner: boolean = false, delay: number = 0)
+  {
+    this.state.isRespawner = isRespawner;
+    this.state.respawnDelay = delay;
+    this.state.center = position;
+  }
 
+  spawn()
+  {
+    this.state.isActive = true;
+    Body.setPosition(this.body, this.state.center);
+  }
 
+  jump(force: number)
+  {
+    const velY = -Math.random() * force;
+    const velX = Math.random() * force;
+    Body.setVelocity(this.body, {x: velX, y: velY});
+  }
+
+  despawn()
+  {
+    this.state.isActive = false;
+    Body.setPosition(this.body, {x: -100, y: -100});
+  }
+
+  update()
+  {
+    if (!this.state.isActive)
+      return ;
+    Body.applyForce(this.body, this.body.position, {x: 0, y: this.gravity});
+    Body.setPosition(this.sensor, this.body.position);
+  }
 
   private addListeners()
   {
-    Colliders.onCollisionCallback("collisionStart", this.matter.engine, this.body, this.checkCollision.bind(this));
+    Colliders.onCollisionCallback("collisionStart", this.matter.engine, this.sensor, this.checkCollision.bind(this));
   }
 
   private checkCollision(collider: Body)
   {
-    const gameObject = collider.plugin.gameObject as GameObject | undefined;
+    if (!this.state.isActive)
+      return ;
+    const body = collider.parent;
+    const gameObject = body.plugin.gameObject as GameObject | undefined;
     if (!gameObject || gameObject.type !== GameObjectType.player)
       return ;
     if (this.checkAndApplyEffect(gameObject as Player))
-      this.events.emit("destroy", this.id);
+        return this.events.emit("destroy", this.id);
   }
 
   private checkAndApplyEffect(player: Player): boolean
@@ -78,6 +129,12 @@ export class Pickup extends GameObject
       case EPickupType.speed:
         return false;
     }
+  }
+
+  destroy()
+  {
+    Composite.remove(this.matter.world, this.sensor);
+    this.sprite = undefined;
   }
 
 }

@@ -1,5 +1,4 @@
-import { MatterData } from "@/game_server/utils/WorldConstructor";
-import { CollisionMasks, CollisionTypes } from "../utility/Constructors";
+import { CollisionMasks, CollisionTypes, MatterData } from "../utility/Constructors";
 import Matter, { Bodies, Body, Composite, Query } from "matter-js";
 import { EPlayerActionTypes, Player } from "./Player";
 import { GameObjectFactory } from "../gameplay/Factory";
@@ -76,6 +75,11 @@ export class PlayerAttacks
         this.shoot();
         break ;
     }
+  }
+
+  destroy()
+  {
+    Composite.remove(this.matter.world, this.bodies);
   }
 
   private refresh()

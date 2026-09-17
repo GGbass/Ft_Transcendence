@@ -71,6 +71,7 @@ export class PlayerSimulation extends Simulation
 
   reconcile()
   {
+    console.log("snap applied", this.snaps.isApplied);
     if (this.snaps.isApplied)
       return ;
     let currentTick = this.matter.tick;

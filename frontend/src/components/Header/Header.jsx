@@ -8,7 +8,6 @@ const navLinksOn = [
 	{ href: "/", key: "navHome" },
 	{ href: "/testing", key: "navTesting" },
 	{ href: "/play", key: "navPlay" },
-	{ href: "/profile", key: "navProfile" },
 ];
 
 const navLinksOff = [
@@ -190,7 +189,7 @@ export default function Header({ selectedLanguage, onSelectLanguage }) {
 
 	/* const isLogIn = status === "authenticated"; */
 	/* debug only */
-	const isLogIn = false;
+	const isLogIn = true;
 	/* const isLogIn = true */
 	/* end of debug */
 

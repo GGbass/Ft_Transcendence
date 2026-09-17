@@ -1,10 +1,12 @@
-import { Body } from "matter-js";
+import Matter, { Body } from "matter-js";
 import * as Colliders from "../utility/Collision";
 import { EPlayerActionTypes, IPlayerParams, IPlayerState, Player } from "../gameobjects/Player";
 import { IsZero } from "../utility/Maths";
 import { MatterData } from "@/game_server/utils/WorldConstructor";
 import { PlayerAttacks } from "../gameobjects/PlayerActions";
 import { GameObjectFactory } from "./Factory";
+import { MovingPlatform } from "../gameobjects/Platform";
+import { GameObjectType } from "../gameobjects/GameObject";
 
 interface IActionCosts
 {
@@ -18,6 +20,7 @@ export class MoverPlayer
 {
   player: Player;
   body: Body;
+  contact?: MovingPlatform;
   state: IPlayerState;
   params: IPlayerParams;
   matter: MatterData;
@@ -70,13 +73,16 @@ export class MoverPlayer
     switch (type)
     {
       case EPlayerActionTypes.melee:
-        if (!this.payActionCost(this.costs.attack))
+        if (this.state.action === EPlayerActionTypes.melee
+          || !this.payActionCost(this.costs.attack))
           return false;
         this.setState(EPlayerActionTypes.melee);
         return true;
       case EPlayerActionTypes.ranged:
       case EPlayerActionTypes.block:
-        if (!this.payActionCost(this.costs.second))
+        if (this.state.action === EPlayerActionTypes.block
+          || this.state.action === EPlayerActionTypes.ranged
+          || !this.payActionCost(this.costs.second))
           return false;
         this.setState(type);
         return true;
@@ -103,6 +109,7 @@ export class MoverPlayer
 
   update()
   {
+    // console.log("player state", this.state.action, this.state.actionEnd, this.matter.tick);
     if (this.state.action === EPlayerActionTypes.dead)
     {
       if (this.state.actionStep > this.state.actionEnd)
@@ -124,6 +131,12 @@ export class MoverPlayer
     }
   }
 
+  destroy()
+  {
+    this.attack.destroy();
+
+  }
+
   private payActionCost(cost: number): boolean
   {
     if (this.state.energy < cost)
@@ -135,18 +148,28 @@ export class MoverPlayer
 
   private move()
   {
-    const velocity = this.body.velocity;
+    if (this.state.isOnGround)
+      this.state.lastHit = 0;
+    let velocity = this.body.velocity;
+    //sees if the player is standing on a platform
+    let velocityAdded = {x: 0, y: 0};
+    if (this.contact)
+      velocityAdded = this.contact.state.velocity;
+    if (IsZero(velocity.y))
+      velocity.y = velocityAdded.y;
     if (this.state.isOnGround && this.state.InputVelocity === 0)
     {
-      Body.setVelocity(this.body, {x: 0, y: velocity.y});
+      Body.setVelocity(this.body, {x: velocityAdded.x, y: velocity.y});
       return ;
     }
     let targetVelocity = this.state.InputVelocity * this.params.speedBase;
     if (!this.state.isOnGround)
       targetVelocity *= this.params.airDamping;
+    else
+      targetVelocity += velocityAdded.x;
     Body.setVelocity(this.body, {x: targetVelocity, y: velocity.y});
-    if (!IsZero(velocity.x))
-      this.state.facing = velocity.x > 0 ? 1: -1;
+    if (this.state.InputVelocity !== 0)
+      this.state.facing = this.state.InputVelocity;
   }
 
   private refresh()
@@ -171,6 +194,8 @@ export class MoverPlayer
     {
       this.state.groundContacts++;
       this.state.isOnGround = true;
+      if (body.plugin.gameObject && body.plugin.gameObject.type === GameObjectType.movingObstacle)
+        this.registerPlatform(body);
     }
   }
 
@@ -179,12 +204,27 @@ export class MoverPlayer
     if (body.label === 'ground')
     {
       this.state.groundContacts--;
+      if (body.plugin.gameObject && body.plugin.gameObject.type === GameObjectType.movingObstacle)
+        this.unregisterPlatform(body);
       if (this.state.groundContacts < 1)
       {
         this.state.isOnGround = false;
         this.state.groundContacts = 0;
       }
     }
+  }
+
+  private registerPlatform(body: Body)
+  {
+    const platform = body.plugin.gameObject as MovingPlatform;
+    if (body.plugin.gameObject.type === GameObjectType.movingObstacle)
+      this.contact = platform;
+  }
+
+  private unregisterPlatform(body: Body)
+  {
+    if (body.plugin.gameObject.type === GameObjectType.movingObstacle)
+      this.contact = undefined;
   }
 
   private setState(type: EPlayerActionTypes)
@@ -194,21 +234,5 @@ export class MoverPlayer
     this.state.actionEnd = this.player.config.durations[type];
     Body.setVelocity(this.body, {x: 0, y: this.body.velocity.y});
   }
-  // private meleeAttack(damage: number)
-  // {
-  //   const pos = this.body.position;
-  //   Body.setPosition(this.meleeSensor, {x: pos.x + this.state.facing * 45, y: pos.y});
-  //   const collisions = Query.collides(this.meleeSensor, this.engine.world.bodies);
-  //   collisions.forEach((collision: Matter.Collision) => {
-  //     const otherBody = collision.bodyA === this.meleeSensor ? collision.bodyB : collision.bodyA;
-  //     if (otherBody.parent === this.body)
-  //       return ;
-  //     const otherObject = otherBody.parent.plugin.gameObject as GameObject | undefined;
-  //     if (!otherObject)
-  //       return ;
-  //     if (otherObject.type === GameObjectType.player)
-  //       (otherObject as Player).beHit(damage, this.body.position, this.player.id);
-  //   })
-  //   Body.setPosition(this.meleeSensor, {x: -100, y: -100});
-  // }
+
 }

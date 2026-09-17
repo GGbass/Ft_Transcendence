@@ -44,12 +44,12 @@ export default function App() {
 		resolveInitialLanguage,
 	);
 	const { status } = useContext(AuthContext);
-/* 	const isAuthenticated = status === "authenticated";
-	const isLoadingAuth = status === "loading" || status === "idle"; */
+	const isAuthenticated = status === "authenticated";
+	const isLoadingAuth = status === "loading" || status === "idle";
 
 	/* debug only */
-	const isAuthenticated = false;
-	const isLoadingAuth = false;
+	// const isAuthenticated = false;
+	// const isLoadingAuth = false;
 	/* end of debug */
 
 	useEffect(() => {

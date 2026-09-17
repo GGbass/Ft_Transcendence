@@ -127,7 +127,9 @@ export class PlayerAttacks
         return ;
       if (otherObject.type === GameObjectType.player && !this.state.playersHit.has(otherObject.id) && this.player.team !== otherObject.team)
       {
-        (otherObject as Player).beHit(this.attacks[index].damage, this.player.body.position, this.player.id);
+        const result = (otherObject as Player).beHit(this.attacks[index].damage, this.player.body.position, this.player.id);
+        if (result)
+          this.player.gainCharge(1);
         this.state.playersHit.add(otherObject.id);
       }
     })

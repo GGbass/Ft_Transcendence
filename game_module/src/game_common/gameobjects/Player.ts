@@ -38,7 +38,8 @@ export interface IPlayerParams
   poise: number, // between 0 and 1, lower is tougher
   gravity: number,
   regen: number,
-  cooldown: number
+  cooldown: number,
+  charges: number
 }
 
 export interface IPlayerState extends IObjectState
@@ -103,18 +104,17 @@ export class Player extends GameObject
   {
     super(id, GameObjectType.player, config.label);
     this.params = config.params;
-    this.team = -id;
     this.config = config;
-    this.state = {groundContacts: 0, InputVelocity: 0, actionStep: 0, actionEnd: 1, isOnGround: false, action: EPlayerActionTypes.move, isReady: false, isInvulnerable: false, facing: 1, hp: this.params.maxHP, energy: this.params.maxEnergy, cooldown: 0, charge: 3}
     this.matter = matter;
     this.events = events;
+    this.team = -id;
+    this.state = {groundContacts: 0, InputVelocity: 0, actionStep: 0, actionEnd: 1, isOnGround: false, action: EPlayerActionTypes.move, isReady: false, isInvulnerable: false, facing: 1, hp: this.params.maxHP, energy: this.params.maxEnergy, cooldown: 0, charges: this.params.charges, lastHit: 0};
     this.body = Constructors.constructBodyWithFeet(config.hitbox);
     this.gravity = {x: 0, y: matter.gravity * this.body.mass};
     this.body.plugin.gameObject = this;
     this.animModes = config.animModes;
     this.controller = new MoverPlayer(this, this.matter, factory);
     this.animator = new AnimatorPlayer(this, this.body, this.state);
-    // console.log("player created", this);
   }
 
   applyInput(input: PlayerInput)
@@ -142,22 +142,23 @@ export class Player extends GameObject
     this.checkDead();
   }
 
-  beHit(damage: number, hitOrigin: Matter.Vector, id: number)
+  beHit(damage: number, hitOrigin: Matter.Vector, id: number): boolean
   {
     if (this.state.isInvulnerable)
-      return ;
+      return false;
     const dir = Normalize(this.body.position.x - hitOrigin.x);
     if (this.state.action === EPlayerActionTypes.block && this.state.facing === -dir)
-      return ;
+      return false;
     this.state.hp -= damage;
     this.state.lastHit = id;
     if (this.state.hp < 1)
     {
       this.die(id);
-      return ;
+      return true;
     }
     this.controller.actionPlayer(EPlayerActionTypes.hit);
     this.bePushed(damage, dir);
+    return true;
   }
 
   die(id: number)
@@ -188,12 +189,22 @@ export class Player extends GameObject
     return true;
   }
 
+  gainCharge(charge: number)
+  {
+    this.state.charges -= charge;
+    if (this.state.charges < 0)
+      this.state.charges = 0;
+    console.log("charge gained", charge, this.state.charges);
+  }
+
   reset()
   {
     this.state.action = EPlayerActionTypes.move;
     this.state.isInvulnerable = false;
     this.state.isReady = true;
     this.state.hp = this.params.maxHP;
+    this.state.energy = this.params.maxEnergy;
+    this.state.charges = this.params.charges;
   }
 
   destroy()

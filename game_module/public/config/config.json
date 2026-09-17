@@ -117,6 +117,13 @@
       "label": "lava_bottom",
       "type": "decor",
       "image": { "label": "lava_sprite_image", "fileName": "/assets/animation/objects/obstacles/lava_bottom.png" }
+    },
+    {
+      "label": "flame",
+      "type": "decor",
+      "data": { "label": "flame_data", "fileName": "/assets/ui/flame_data.json" },
+      "atlas": { "label": "flame_atlas", "fileName": "/assets/ui/flame_atlas.json" },
+      "image": { "label": "flame_image", "fileName": "/assets/ui/flame.png" }
     }
   ],
   "server":{
@@ -126,6 +133,7 @@
     "lookback": 20,
     "windowHeight": 768,
     "windowWidth": 1024,
-    "timeout": 300000
+    "timeout": 300000,
+    "maxNickLenght": 8
   }
 }

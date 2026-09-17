@@ -87,7 +87,7 @@ export class MoverPlayer
         this.setState(type);
         return true;
       case EPlayerActionTypes.special:
-        if (!this.payActionCost(this.costs.special))
+        if (this.state.charges !== 0 || !this.payActionCost(this.costs.special))
           return false;
         this.state.isInvulnerable = true; //maybe too op, needs playtests
         this.setState(EPlayerActionTypes.special);
@@ -174,6 +174,8 @@ export class MoverPlayer
 
   private refresh()
   {
+    if (this.state.action === EPlayerActionTypes.special)
+      this.state.charges = this.params.charges;
     this.state.action = EPlayerActionTypes.move;
     this.state.actionStep = 0;
     this.state.actionEnd = 1000000;

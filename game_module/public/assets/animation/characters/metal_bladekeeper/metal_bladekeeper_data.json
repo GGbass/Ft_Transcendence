@@ -37,7 +37,8 @@
     "poise": 0.5,
     "gravity": 0.015,
     "regen": 0.5,
-    "cooldown": 60
+    "cooldown": 60,
+    "charges": 3
   },
   "moves": [
     {

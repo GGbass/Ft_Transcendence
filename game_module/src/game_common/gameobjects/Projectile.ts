@@ -21,7 +21,7 @@ export interface IProjectileData extends ObjectConstructData
 
 export interface IProjectileParams
 {
-  ownerId: number,
+  owner?: Player,
   damage: number,
   team: number
 }
@@ -44,7 +44,7 @@ export class Projectile extends GameObject
     this.events = events;
     this.animModes = config.animModes;
     this.speed = config.speed;
-    this.params = {ownerId: 0, damage: 0, team: -1};
+    this.params = {damage: 0, team: -1};
     this.hit = false;
     this.animator = new Animator(this);
     this.body = Bodies.rectangle(-100, -100, config.hitbox.width, config.hitbox.height, {isSensor: true, ...config.hitbox.options, frictionAir:0, collisionFilter:{category: CollisionTypes.projectile, mask: CollisionMasks.projectile}});
@@ -72,7 +72,7 @@ export class Projectile extends GameObject
 
   setOwner(player: Player)
   {
-    this.params.ownerId = player.id;
+    this.params.owner = player;
     this.params.damage = player.config.moves[2].damage;
     this.params.team = player.team;
   }
@@ -96,7 +96,9 @@ export class Projectile extends GameObject
         otherObject.state.isInvulnerable ||
         otherObject.team === this.params.team)
         return ;
-      otherObject.beHit(this.params.damage, this.body.position, this.params.ownerId);
+      const result = otherObject.beHit(this.params.damage, this.body.position, this.params.owner?.id ?? 0);
+      if (result)
+        this.params.owner?.gainCharge(1);
       this.explode();
     })
   }

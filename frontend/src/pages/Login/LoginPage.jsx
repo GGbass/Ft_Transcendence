@@ -5,11 +5,13 @@ import { translations } from "../../lib/translations";
 import { apiUrl } from "../../lib/serviceOrigins";
 // import RegisterPageBackground from "../../components/imgs//RegisterPage/Register.jsx";
 import LoginPageBackground from "../../components/imgs/LoginBackground/LoginBG.jsx";
-
+import { useContext } from "react";
+import { AuthContext } from "../../context/AuthProvider";
 export default function LoginPage({ selectedLanguage }) {
+	
 	const currentTranslations = translations[selectedLanguage.code];
 	const navigate = useNavigate();
-
+	const { login } = useContext(AuthContext);
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [errorMessage, setErrorMessage] = useState(null);
@@ -17,23 +19,29 @@ export default function LoginPage({ selectedLanguage }) {
 
 	async function handleSubmit(event) {
 		event.preventDefault();
+
 		setIsSubmitting(true);
 		setErrorMessage(null);
 
 		try {
-			const response = await fetch(apiUrl("/api/login"), {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ email, password }),
+			const result = await login({
+				email,
+				password,
 			});
 
-			if (!response.ok) {
-				throw new Error(currentTranslations.loginFailed);
+			if (!result.ok) {
+				throw new Error(
+					result.error ||
+					currentTranslations.loginFailed
+				);
 			}
 
 			navigate("/");
+
 		} catch (error) {
-			setErrorMessage(currentTranslations.loginFailed);
+			setErrorMessage(
+				currentTranslations.loginFailed
+			);
 		} finally {
 			setIsSubmitting(false);
 		}

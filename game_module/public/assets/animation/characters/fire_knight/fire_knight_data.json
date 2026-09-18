@@ -75,6 +75,13 @@
       "cost": 20
     }
   ],
+  "audio":
+  {
+    "hit": "knight_hit",
+    "attack": "sword",
+    "special": "fire_swing",
+    "dash": "dash"
+  },
   "meta": {
     "atlas": "fire_knight_atlas.json"
   }

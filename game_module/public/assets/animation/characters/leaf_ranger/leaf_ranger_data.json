@@ -78,6 +78,14 @@
       "cost": 20
     }
   ],
+  "audio":
+  {
+    "hit": "elf",
+    "attack": "arrow_poke",
+    "special": "electric_strike",
+    "secondary": "elf_shoot",
+    "dash": "dash"
+  },
   "meta": {
     "atlas": "leaf_ranger_atlas.json"
   }

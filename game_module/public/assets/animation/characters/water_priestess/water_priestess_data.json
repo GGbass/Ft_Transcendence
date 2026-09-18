@@ -78,6 +78,14 @@
       "cost": 20
     }
   ],
+  "audio":
+  {
+    "hit": "priestess_hit",
+    "attack": "sabre",
+    "special": "water_splash",
+    "secondary": "orb_cast",
+    "dash": "dash"
+  },
   "meta": {
     "atlas": "water_priestess_atlas.json"
   }

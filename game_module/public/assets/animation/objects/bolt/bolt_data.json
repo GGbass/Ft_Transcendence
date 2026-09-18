@@ -18,6 +18,10 @@
       "inertia": "Infinity"
     }
   },
+  "audio":
+  {
+    "hit": "spell_hit"
+  },
   "speed": 7,
   "meta": { "atlas": "bolt_atlas.json" }
 }

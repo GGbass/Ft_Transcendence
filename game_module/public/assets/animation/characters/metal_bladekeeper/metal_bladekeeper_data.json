@@ -78,6 +78,14 @@
       "cost": 20
     }
   ],
+  "audio":
+  {
+    "hit": "blade_hit",
+    "attack": "knife",
+    "special": "metal_spikes",
+    "secondary": "knife_throw",
+    "dash": "dash"
+  },
   "meta": {
     "atlas": "metal_bladekeeper_atlas.json"
   }

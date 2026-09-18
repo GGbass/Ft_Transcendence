@@ -76,6 +76,13 @@
       "cost": 20
     }
   ],
+  "audio":
+  {
+    "hit": "dwarf",
+    "attack": "hammer",
+    "special": "crystal_blast",
+    "dash": "dash"
+  },
   "meta": {
     "atlas": "crystal_mauler_atlas.json"
   }

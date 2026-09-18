@@ -273,7 +273,10 @@ export class UIScene extends Phaser.Scene
     this.leaderBoard.setVisible(false);
     this.eventsScene.on("scoresVisible", (isVisible: boolean) => this.leaderBoard.setVisible(isVisible));
     this.eventsScene.on("scores", (scores: [string, number, number][]) => this.leaderBoard.setScores(scores));
-    this.eventsScene.once("endGame", () => this.leaderBoard.setVisible(true));
+    this.eventsScene.once("endGame", () =>
+      {
+        this.leaderBoard.setVisible(true)
+      });
   }
 
   private callbackMenu()

@@ -3,7 +3,8 @@ import { HealthBar } from "../ui/HealthBar";
 import Matter, { Body } from "matter-js";
 import { Animator } from "@/game_common/animation/Animator";
 import { NickNameBar } from "../ui/Nickname";
-import { Hitbox } from "@/game_common/utility/Constructors";
+import { Hitbox, ObjectConstructData } from "@/game_common/utility/Constructors";
+import { AudioSystem, ISoundProfile } from "../player/AudioSystem";
 
 
 export const DF_CHAR_SCALE = 2;
@@ -21,6 +22,7 @@ export class EntitySprite
   health?: HealthBar;
   animator?: Animator;
   nick?: NickNameBar;
+  audio?: AudioSystem;
   debugHitbox: Phaser.GameObjects.RenderTexture;
   debugBoxes: Phaser.GameObjects.RenderTexture[];
 
@@ -35,16 +37,92 @@ export class EntitySprite
     this.facing = 1;
     this.offset = {x:hitbox.xOffset, y: hitbox.yOffset};
     this.sprite.setScale(hitbox.scale ?? 1);
-    //debug
+    if (parent.config && parent.config.audio)
+      this.audio = new AudioSystem(this.scene, parent.config.audio);
     if (DEBUG_MODE)
+      this.addDebugBodies(parent, hitbox);
+  }
+
+  update()
+  {
+    const pos = this.updatePosition();
+    this.health?.update();
+    this.nick?.update();
+    if (this.audio)
+      this.updateSound(pos);
+    if (this.animator)
+      this.updateAnimator();
+  }
+
+  private updatePosition(): Matter.Vector
+  {
+    let pos = {x: 0, y: 0};
+    if (this.body)
     {
-      this.debugHitbox = this.scene.add.renderTexture(0,0, hitbox.width, hitbox.height);
-      this.debugHitbox.fill(0xff0000, 0.3); // Fill with red color
-      this.debugHitbox.render();
+      pos = Matter.Vector.add(this.body.position, this.offset);
+      this.sprite.setPosition(pos.x, pos.y);
+      if (DEBUG_MODE)
+        this.debugUpdate();
     }
+    if (this.facing !== this.parent.state.facing)
+    {
+      this.facing = this.parent.state.facing;
+      this.sprite.setScale(this.facing * Math.abs(this.sprite.scaleX), this.sprite.scaleY);
+    }
+    return pos;
+  }
+
+  private updateAnimator()
+  {
+    const state: {label: string, frame: number} = this.parent.animator.getState();
+    const frame = this.scene.anims.get(state.label).getFrameAt(state.frame);
+    this.sprite.setFrame(frame.frame);
+  }
+
+  private updateSound(pos: Matter.Vector)
+  {
+    let soundKey: keyof ISoundProfile | undefined;
+    if (this.parent.getSound)
+      soundKey = this.parent.getSound();
+    if (soundKey !== undefined)
+      this.audio!.play(soundKey);
+    this.audio!.update(pos.x, pos.y);
+  }
+
+  destroy()
+  {
+    this.sprite.destroy();
+    this.debugHitbox?.destroy();
+    this.debugBoxes?.forEach((box) => box.destroy());
+    this.nick?.destroy();
+    this.health?.destroy();
+    this.audio?.destroy();
+    this.parent.sprite = undefined;
+  }
+
+  private debugUpdate()
+  {
+    if (this.body)
+    {
+      this.debugHitbox.setPosition(this.body.position.x, this.body.position.y);
+      if (this.parent.type === GameObjectType.player)
+      {
+        let pos = this.parent.controller.attack.bodies[0].position;
+        this.debugBoxes[0].setPosition(pos.x, pos.y);
+        pos = this.parent.controller.attack.bodies[1].position;
+        this.debugBoxes[1].setPosition(pos.x, pos.y);
+      }
+    }
+  }
+
+
+  private addDebugBodies(parent: GameObject, hitbox: Hitbox)
+  {
+    this.debugHitbox = this.scene.add.renderTexture(0,0, hitbox.width, hitbox.height);
+    this.debugHitbox.fill(0xff0000, 0.3); // Fill with red color
+    this.debugHitbox.render();
     if (parent.type === GameObjectType.player)
     {
-      const attackBodies = parent.controller.attack.bodies;
       if (DEBUG_MODE)
       {
         this.debugBoxes = new Array<Phaser.GameObjects.RenderTexture>();
@@ -56,49 +134,5 @@ export class EntitySprite
         this.debugBoxes[1].render();
       }
     }
-  }
-
-  update()
-  {
-    if (this.body)
-    {
-      var pos = Matter.Vector.add(this.body.position, this.offset);
-      this.sprite.setPosition(pos.x, pos.y);
-      //debug
-      if (DEBUG_MODE)
-        this.debugHitbox.setPosition(this.body.position.x, this.body.position.y);
-      if (this.parent.type === GameObjectType.player)
-      {
-        pos = this.parent.controller.attack.bodies[0].position;
-        if (DEBUG_MODE)
-          this.debugBoxes[0].setPosition(pos.x, pos.y);
-        pos = this.parent.controller.attack.bodies[1].position;
-        if (DEBUG_MODE)
-          this.debugBoxes[1].setPosition(pos.x, pos.y);
-      }
-    }
-    if (this.facing !== this.parent.state.facing)
-    {
-      this.facing = this.parent.state.facing;
-      this.sprite.setScale(this.facing * Math.abs(this.sprite.scaleX), this.sprite.scaleY);
-    }
-    this.health?.update();
-    this.nick?.update();
-    if (this.animator)
-    {
-      const state: {label: string, frame: number} = this.parent.animator.getState();
-      const frame = this.scene.anims.get(state.label).getFrameAt(state.frame);
-      this.sprite.setFrame(frame.frame);
-    }
-  }
-
-  destroy()
-  {
-    this.sprite.destroy();
-    this.debugHitbox?.destroy();
-    this.debugBoxes?.forEach((box) => box.destroy());
-    this.nick?.destroy();
-    this.health?.destroy();
-    this.parent.sprite = undefined;
   }
 }

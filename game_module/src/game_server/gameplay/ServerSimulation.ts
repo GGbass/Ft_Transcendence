@@ -187,7 +187,7 @@ export class ServerSimulation extends Simulation
     else
     {
       this.score.hasWinner();
-      let winnerId = this.score.values()[0][0];
+      let winnerId = this.score.getValues()[0][0];
       result.players.forEach((player: PlayerResult) => {
         if (this.playerIds.get(winnerId) === player.id)
           player.won = true;

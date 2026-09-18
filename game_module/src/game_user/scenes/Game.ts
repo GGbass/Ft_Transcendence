@@ -33,8 +33,6 @@ export class GameScene extends Scene
 
   preload()
   {
-    this.load.image("lava_bottom", "assets/animation/objects/obstacles/lava_bottom.png");
-    this.load.atlas("lava", "assets/animation/objects/obstacles/lava_long.png", "assets/animation/objects/obstacles/lava_long.json");
   }
 
   init(mapConfig: GameMap)
@@ -81,11 +79,7 @@ export class GameScene extends Scene
         }
       }
       this.reconcileSprites();
-    }
-    if (this.player)
-    {
-      const posCamera = this.player.camera.camera.midPoint;
-      this.back.setPosition(posCamera.x - this.back.width / 2, posCamera.y - this.back.height / 2);
+      this.sound.setListenerPosition(this.player.sprite.x, this.player.sprite.y);
     }
   }
 
@@ -149,13 +143,12 @@ export class GameScene extends Scene
 
   private addListeners()
   {
-    this.events.on("move", (dir: number) =>
-      this.sim.addInput({id: this.player.localId, x: dir}));
+    this.events.on("move", (dir: number) => this.sim.addInput({id: this.player.localId, x: dir}));
     this.events.on("jump", () => this.sim.addInput({id: this.player.localId, jump: true}));
     this.events.on("action", (type: EPlayerActionTypes) => this.sim.addInput({id: this.player.localId, action: type}));
   }
 
-    private placeDecorItem(item: any, scale: number)
+  private placeDecorItem(item: any, scale: number)
   {
     item.x *= scale;
     item.y *= scale;

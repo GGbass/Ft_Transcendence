@@ -27,5 +27,6 @@ export interface GameConstructData
   maps: GameMap[],
   characters: PlayerConfig[],
   gameObjects: ObjectConstructData[],
+  audio: IFile[],
   server: any
 }

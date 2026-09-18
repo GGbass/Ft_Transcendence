@@ -180,6 +180,7 @@ export class MoverPlayer
     this.state.actionStep = 0;
     this.state.actionEnd = 1000000;
     this.state.isInvulnerable = false;
+    this.player.isSoundPlayed = false;
   }
   private dodge()
   {

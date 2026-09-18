@@ -1,5 +1,4 @@
-import { MatterData } from "@/game_server/utils/WorldConstructor";
-import { ObjectConstructData } from "../utility/Constructors";
+import { MatterData, ObjectConstructData } from "../utility/Constructors";
 import { GameObject, GameObjectType } from "../gameobjects/GameObject";
 import { GameConstructData } from "../utility/SharedConfig";
 import { Player, PlayerConfig } from "../gameobjects/Player";

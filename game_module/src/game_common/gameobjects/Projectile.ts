@@ -1,11 +1,11 @@
 import Matter, { Bodies, Body, Query } from "matter-js";
-import { CollisionMasks, CollisionTypes, Hitbox, ObjectConstructData } from "../utility/Constructors";
+import { CollisionMasks, CollisionTypes, Hitbox, MatterData, ObjectConstructData } from "../utility/Constructors";
 import { GameObject, GameObjectType } from "./GameObject";
 import { IFile } from "../utility/SharedConfig";
 import { Animator, IAnimationModes, IFrameData } from "../animation/Animator";
-import { MatterData } from "@/game_server/utils/WorldConstructor";
 import { Player } from "./Player";
 import { GameEvents } from "../gameplay/Simulation";
+import { ISoundProfile } from "@/game_user/player/AudioSystem";
 
 
 export interface IProjectileData extends ObjectConstructData
@@ -21,7 +21,7 @@ export interface IProjectileData extends ObjectConstructData
 
 export interface IProjectileParams
 {
-  owner?: Player,
+  owner?: number,
   damage: number,
   team: number
 }
@@ -35,6 +35,8 @@ export class Projectile extends GameObject
   private body: Body;
   private speed: number;
   private hit: boolean;
+  private soundPlayed: boolean;
+  private config: IProjectileData;
   params: IProjectileParams;
 
   constructor(id: number, config: IProjectileData, matter: MatterData, events: GameEvents)
@@ -42,10 +44,12 @@ export class Projectile extends GameObject
     super(id, GameObjectType.projectile, config.label);
     this.matter = matter;
     this.events = events;
+    this.config = config;
     this.animModes = config.animModes;
     this.speed = config.speed;
     this.params = {damage: 0, team: -1};
     this.hit = false;
+    this.soundPlayed = false;
     this.animator = new Animator(this);
     this.body = Bodies.rectangle(-100, -100, config.hitbox.width, config.hitbox.height, {isSensor: true, ...config.hitbox.options, frictionAir:0, collisionFilter:{category: CollisionTypes.projectile, mask: CollisionMasks.projectile}});
     this.body.plugin = this.body.plugin ?? {};
@@ -72,9 +76,18 @@ export class Projectile extends GameObject
 
   setOwner(player: Player)
   {
-    this.params.owner = player;
+    this.params.owner = player.id;
     this.params.damage = player.config.moves[2].damage;
     this.params.team = player.team;
+  }
+
+  getSound(): keyof ISoundProfile | undefined
+  {
+    console.log("getting proj", this.soundPlayed, this.hit);
+    if (this.soundPlayed || !this.hit)
+      return undefined;
+    this.soundPlayed = true;
+    return "hit";
   }
 
   //should be incorporated into the global collision event handler
@@ -96,9 +109,10 @@ export class Projectile extends GameObject
         otherObject.state.isInvulnerable ||
         otherObject.team === this.params.team)
         return ;
-      const result = otherObject.beHit(this.params.damage, this.body.position, this.params.owner?.id ?? 0);
-      if (result)
-        this.params.owner?.gainCharge(1);
+      const ownerId = this.params.owner ?? 0
+      const result = otherObject.beHit(this.params.damage, this.body.position, ownerId);
+      if (result && ownerId !== 0)
+        (this.matter.dynamics.get(ownerId) as Player).gainCharge(1);
       this.explode();
     })
   }

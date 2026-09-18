@@ -1,7 +1,6 @@
 import Matter, { Body, Composite } from "matter-js";
-import { Constructors, Hitbox } from "../utility/Constructors";
+import { Constructors, Hitbox, MatterData } from "../utility/Constructors";
 import { MoverPlayer } from "../gameplay/MoverSimple";
-import { MatterData } from "../../game_server/utils/WorldConstructor";
 import { PlayerInput } from "../network/Interfaces";
 import { GameObject, GameObjectType, IObjectState } from "../gameobjects/GameObject";
 import { IFile } from "../utility/SharedConfig";
@@ -11,6 +10,7 @@ import { Normalize } from "../utility/Maths";
 import { GameEvents } from "../gameplay/Simulation";
 import { IAttackProfile } from "./PlayerActions";
 import { GameObjectFactory } from "../gameplay/Factory";
+import { ISoundProfile } from "@/game_user/player/AudioSystem";
 
 export interface PlayerConfig
 {
@@ -99,6 +99,7 @@ export class Player extends GameObject
   animator: AnimatorPlayer;
   animModes: IAnimationModes;
   gravity: Matter.Vector;
+  isSoundPlayed: boolean;
 
   constructor(id:number, matter: MatterData, config: PlayerConfig, events: GameEvents, factory: GameObjectFactory)
   {
@@ -108,6 +109,7 @@ export class Player extends GameObject
     this.matter = matter;
     this.events = events;
     this.team = -id;
+    this.isSoundPlayed = false;
     this.state = {groundContacts: 0, InputVelocity: 0, actionStep: 0, actionEnd: 1, isOnGround: false, action: EPlayerActionTypes.move, isReady: false, isInvulnerable: false, facing: 1, hp: this.params.maxHP, energy: this.params.maxEnergy, cooldown: 0, charges: this.params.charges, lastHit: 0};
     this.body = Constructors.constructBodyWithFeet(config.hitbox);
     this.gravity = {x: 0, y: matter.gravity * this.body.mass};
@@ -127,7 +129,11 @@ export class Player extends GameObject
     if (input.jump)
       this.controller.jumpPlayer();
     if (input.action !== undefined)
-      this.controller.actionPlayer(input.action);
+    {
+      const changedAction = this.controller.actionPlayer(input.action);
+      if (changedAction)
+        this.isSoundPlayed = false;
+    }
   }
 
   update()
@@ -194,7 +200,32 @@ export class Player extends GameObject
     this.state.charges -= charge;
     if (this.state.charges < 0)
       this.state.charges = 0;
-    console.log("charge gained", charge, this.state.charges);
+  }
+
+  getSound(): keyof ISoundProfile | undefined
+  {
+    if (!this.isSoundPlayed)
+    {
+      this.isSoundPlayed = true;
+      switch (this.state.action)
+      {
+        case EPlayerActionTypes.hit:
+        case EPlayerActionTypes.dead:
+          return "hit";
+        case EPlayerActionTypes.melee:
+          return "attack";
+        case EPlayerActionTypes.dodge:
+          return "dash";
+        case EPlayerActionTypes.ranged:
+          return "secondary";
+        case EPlayerActionTypes.special:
+          return "special";
+        default:
+          this.isSoundPlayed = false;
+          return undefined;
+      }
+    }
+    return undefined;
   }
 
   reset()

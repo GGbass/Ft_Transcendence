@@ -76,6 +76,7 @@ export class MainMenu extends Scene
   {
     this.config = this.cache.json.get("config");
     this.preloadTextures();
+    this.preloadAudio();
   }
 
   create ()
@@ -382,6 +383,11 @@ export class MainMenu extends Scene
     });
     this.events.emit("progress", 1);
     this.load.start();
+  }
+
+  private preloadAudio()
+  {
+    this.config.audio.forEach((file) => this.load.audio(file.label, file.fileName));
   }
 
   private parseConfig()

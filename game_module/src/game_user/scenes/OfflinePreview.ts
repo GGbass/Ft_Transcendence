@@ -7,7 +7,7 @@ import { GameObject } from '@/game_common/gameobjects/GameObject';
 import { EntitySprite } from '../render/EntitySprite';
 import { EPlayerActionTypes, Player } from '@/game_common/gameobjects/Player';
 import { EventBus } from '@/game_common/main/EventBus';
-import { DF_GAME_WIDTH, EScenes } from '@/game_common/main/main';
+import { DF_GAME_HEIGHT, DF_GAME_WIDTH, EScenes } from '@/game_common/main/main';
 import { MatterData } from '@/game_common/utility/Constructors';
 import Matter, { Body } from 'matter-js';
 
@@ -17,7 +17,7 @@ export class OfflinePreview extends Scene
   map:        Phaser.Tilemaps.Tilemap;
   sim:        PlayerSimulation;
   spriteFactory:    SpriteFactory;
-  private back:       Phaser.GameObjects.Image;
+  private back:       Phaser.GameObjects.TileSprite;
   private overlay:    Phaser.GameObjects.Image;
   private config:     GameConstructData;
   private mapConfig:  GameMap;
@@ -30,8 +30,7 @@ export class OfflinePreview extends Scene
 
   preload()
   {
-    this.load.image("lava_bottom", "assets/animation/objects/obstacles/lava_bottom.png");
-    this.load.atlas("lava", "assets/animation/objects/obstacles/lava_long.png", "assets/animation/objects/obstacles/lava_long.json");
+    this.load.image("back_wall", "assets/tiles/cavern_back_walls.png");
   }
 
   init(mapConfig: GameMap)
@@ -74,11 +73,7 @@ export class OfflinePreview extends Scene
           this.sim.addEvent(this.sim.getTick(), {type:"input", input: input});
       }
       this.reconcileSprites();
-    }
-    if (this.player)
-    {
-      const posCamera = this.player.camera.camera.midPoint;
-      this.back.setPosition(posCamera.x - this.back.width / 2, posCamera.y - this.back.height / 2);
+      this.sound.setListenerPosition(this.player.sprite.x, this.player.sprite.y);
     }
   }
 
@@ -101,15 +96,23 @@ export class OfflinePreview extends Scene
 
   private constructTilemap(mapConfig: GameMap)
   {
-    this.back =  this.add.image(0, 0, mapConfig.background.label).setOrigin(0,0);
-    const scale = DF_GAME_WIDTH / this.back.width;
-    this.back.setScale(scale);
-    this.back.setSize(this.back.width * scale, this.back.height * scale);
+    this.back = this.add.tileSprite(0, 0, DF_GAME_WIDTH, DF_GAME_HEIGHT, mapConfig.background.label).setOrigin(0,0);
+    const walls = this.add.image(0, 0, "back_wall").setOrigin(0, 0);
     const pos = mapConfig.worldConfig.offset as Matter.Vector;
     const overlayScale = mapConfig.worldConfig.scale;
     this.overlay = this.add.image(pos.x * overlayScale, pos.y * overlayScale, this.mapConfig.mapImage.label);
     this.overlay.setScale(overlayScale).setOrigin(0,0);
     this.overlay.setSize(this.overlay.width * overlayScale, this.overlay.height * overlayScale);
+    let scale = this.overlay.width / this.back.width;
+    this.back.setTileScale(scale);
+    this.back.setSize(this.overlay.width, this.overlay.height);
+    this.back.setPosition(pos.x, pos.y);
+    this.back.setScrollFactor(0.8);
+    scale = this.overlay.width / walls.width;
+    walls.setScale(scale);
+    walls.setSize(this.overlay.width, this.overlay.height);
+    walls.setPosition(pos.x, pos.y);
+    walls.setScrollFactor(1);
     const decorObjects = this.mapConfig.worldConfig.decor;
     decorObjects.forEach((item: any) => this.placeDecorItem(item, this.mapConfig.worldConfig.scale));
   }

@@ -366,6 +366,8 @@ export class MainMenu extends Scene
       this.load.json(map.data.label, map.data.fileName);
       this.load.image(map.mapImage.label, map.mapImage.fileName);
       this.load.image(map.background.label, map.background.fileName);
+      if (map.backLayers)
+        map.backLayers.forEach((file) => this.load.image(file.label, file.fileName));
     });
     this.events.emit("progress", 0.5);
     this.config.characters.forEach((player: PlayerConfig) => {

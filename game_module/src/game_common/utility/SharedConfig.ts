@@ -19,6 +19,7 @@ export interface GameMap
   data: IFile,
   mapImage: IFile,
   background: IFile,
+  backLayers: IFile[],
   worldConfig: any
 }
 

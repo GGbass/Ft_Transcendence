@@ -9,7 +9,7 @@ import { GameObject } from '@/game_common/gameobjects/GameObject';
 import { SpriteFactory } from '../render/SpriteFactory';
 import { EntitySprite } from '../render/EntitySprite';
 import { EventBus } from '@/game_common/main/EventBus';
-import { DF_GAME_WIDTH, EScenes } from '@/game_common/main/main';
+import { DF_GAME_HEIGHT, DF_GAME_WIDTH, EScenes } from '@/game_common/main/main';
 
 
 export class GameScene extends Scene
@@ -20,7 +20,6 @@ export class GameScene extends Scene
   spriteFactory:      SpriteFactory;
   nickList:           Map<number, string>;
   scores:             Array<[string, number, number]>;
-  private back:       Phaser.GameObjects.Image;
   private overlay:    Phaser.GameObjects.Image;
   private config:     GameConstructData;
   private mapConfig:  GameMap;
@@ -28,7 +27,6 @@ export class GameScene extends Scene
   constructor ()
   {
     super(EScenes.game);
-    //some loading screen probably
   }
 
   preload()
@@ -51,11 +49,8 @@ export class GameScene extends Scene
       this.network.sock.once("playerReady", (snap: Snapshot, id: number) => {
         this.sim.importSnapshot(snap);
         this.reconcileSprites();
-        const playerSprite = this.spriteFactory.getSprite(id);
-        this.player = new PlayerClient(playerSprite!.sprite, this.overlay.getBounds());
-        this.player.localId = id;
-        this.player.player = this.sim.getObjectMap().get(id) as Player;
-        this.addListeners();
+        this.constructPlayerClient(id);
+        this.addControllListeners();
         this.scene.launch(EScenes.UI, [this.player.player, this.sim, this]);
         this.expectUpdates();
       })
@@ -66,21 +61,20 @@ export class GameScene extends Scene
 
 	update(time: number, delta: number): void
   {
-    if (this.sim.isActive())
+    if (!this.sim.isActive())
+      return;
+    this.sim.reconcile();
+    if (this.sim.update())
     {
-      this.sim.reconcile();
-      if (this.sim.update())
+      const input = this.sim.getInput();
+      if (input)
       {
-        const input = this.sim.getInput();
-        if (input)
-        {
-          this.network.sock.emit("input", this.sim.getTick(), input);
-          this.sim.addEvent(this.sim.getTick(), {type:"input", input: input});
-        }
+        this.network.sock.emit("input", this.sim.getTick(), input);
+        this.sim.addEvent(this.sim.getTick(), {type:"input", input: input});
       }
-      this.reconcileSprites();
-      this.sound.setListenerPosition(this.player.sprite.x, this.player.sprite.y);
     }
+    this.reconcileSprites();
+    this.sound.setListenerPosition(this.player.sprite.x, this.player.sprite.y);
   }
 
   destroy()
@@ -119,6 +113,7 @@ export class GameScene extends Scene
       this.scene.sleep(EScenes.mainMenu);
       this.sim.setTick(snap.tick);
       this.sim.start();
+      this.sound.play(this.mapConfig.worldConfig.music);
       this.network.sock.on("snapShot", (snapshot: Snapshot) => this.sim.setLastSnap(snapshot));
       this.network.sock.on("scores", (scores) => this.updateScores(scores));
       this.network.sock.on("disconnect", this.returnToMenu);
@@ -128,24 +123,47 @@ export class GameScene extends Scene
 
   private constructTilemap(mapConfig: GameMap)
   {
-    this.back =  this.add.image(0, 0, mapConfig.background.label).setOrigin(0,0);
-    const scale = DF_GAME_WIDTH / this.back.width;
-    this.back.setScale(scale);
-    this.back.setSize(this.back.width * scale, this.back.height * scale);
     const pos = mapConfig.worldConfig.offset as Matter.Vector;
     const overlayScale = mapConfig.worldConfig.scale;
+    let walls =  [];
+
+    const back = this.add.tileSprite(0, 0, DF_GAME_WIDTH, DF_GAME_HEIGHT, mapConfig.background.label).setOrigin(0,0);
+    if (mapConfig.backLayers)
+    {
+      for (const layer of mapConfig.backLayers)
+        walls.push(this.add.image(0, 0, layer.label).setOrigin(0, 0));
+      walls.forEach((layer) => this.addLayer(layer, pos, 1));
+    }
     this.overlay = this.add.image(pos.x * overlayScale, pos.y * overlayScale, this.mapConfig.mapImage.label);
     this.overlay.setScale(overlayScale).setOrigin(0,0);
     this.overlay.setSize(this.overlay.width * overlayScale, this.overlay.height * overlayScale);
+    this.addLayer(back, pos, 0.8);
     const decorObjects = this.mapConfig.worldConfig.decor;
     decorObjects.forEach((item: any) => this.placeDecorItem(item, this.mapConfig.worldConfig.scale));
   }
 
-  private addListeners()
+  private addLayer(image: Phaser.GameObjects.Image | Phaser.GameObjects.TileSprite, pos: Matter.Vector, scrollFactor: number)
+  {
+    const scale = this.overlay.width / image.width;
+    image.setScale(scale);
+    image.setSize(this.overlay.width, this.overlay.height);
+    image.setPosition(pos.x, pos.y);
+    image.setScrollFactor(scrollFactor);
+  }
+
+  private addControllListeners()
   {
     this.events.on("move", (dir: number) => this.sim.addInput({id: this.player.localId, x: dir}));
     this.events.on("jump", () => this.sim.addInput({id: this.player.localId, jump: true}));
     this.events.on("action", (type: EPlayerActionTypes) => this.sim.addInput({id: this.player.localId, action: type}));
+  }
+
+  private constructPlayerClient(id: number)
+  {
+    const playerSprite = this.spriteFactory.getSprite(id);
+    this.player = new PlayerClient(playerSprite!, this.overlay.getBounds());
+    this.player.localId = id;
+    this.player.player = this.sim.getObjectMap().get(id) as Player;
   }
 
   private placeDecorItem(item: any, scale: number)

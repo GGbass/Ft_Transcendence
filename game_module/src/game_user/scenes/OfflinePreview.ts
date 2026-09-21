@@ -36,7 +36,7 @@ export class OfflinePreview extends Scene
   init(mapConfig: GameMap)
   {
     this.config = this.registry.get("g_config");
-    this.mapConfig = this.config.maps[0];
+    this.mapConfig = this.config.maps[1];
     this.spriteFactory = new SpriteFactory(this, this.config);
   }
 
@@ -46,15 +46,14 @@ export class OfflinePreview extends Scene
     this.sim = new PlayerSimulation(this.mapConfig, this.config, this.events);
     this.constructTilemap(this.mapConfig);
     this.events.once("worldConstructed", () => {
-      const id = this.sim.offlineAddPlayer("water_priestess")!.id;
+      const id = this.sim.offlineAddPlayer("fire_knight")!.id;
       this.reconcileSprites();
       this.debugTiles();
-      const playerSprite = this.spriteFactory.getSprite(id);
-      this.player = new PlayerClient(playerSprite!.sprite, this.overlay.getBounds());
-      this.player.localId = id;
-      this.player.player = this.sim.getObjectMap().get(id) as Player;
+      this.constructPlayerClient(id);
       this.addListeners();
       this.scene.launch(EScenes.UI, [this.player.player, this.sim, this]).bringToTop(EScenes.UI);
+      const sound = this.sound.add(this.mapConfig.worldConfig.music, {loop: true});
+      sound.play();
       this.sim.spawnPlayer(id, true);
       this.sim.start();
     })
@@ -96,25 +95,33 @@ export class OfflinePreview extends Scene
 
   private constructTilemap(mapConfig: GameMap)
   {
-    this.back = this.add.tileSprite(0, 0, DF_GAME_WIDTH, DF_GAME_HEIGHT, mapConfig.background.label).setOrigin(0,0);
-    const walls = this.add.image(0, 0, "back_wall").setOrigin(0, 0);
     const pos = mapConfig.worldConfig.offset as Matter.Vector;
     const overlayScale = mapConfig.worldConfig.scale;
+    let walls =  [];
+
+    this.back = this.add.tileSprite(0, 0, DF_GAME_WIDTH, DF_GAME_HEIGHT, mapConfig.background.label).setOrigin(0,0);
+    if (mapConfig.backLayers)
+    {
+      for (const layer of mapConfig.backLayers)
+        walls.push(this.add.image(0, 0, layer.label).setOrigin(0, 0));
+        walls.forEach((layer) => this.addLayer(layer, pos, 1));
+    }
     this.overlay = this.add.image(pos.x * overlayScale, pos.y * overlayScale, this.mapConfig.mapImage.label);
     this.overlay.setScale(overlayScale).setOrigin(0,0);
     this.overlay.setSize(this.overlay.width * overlayScale, this.overlay.height * overlayScale);
-    let scale = this.overlay.width / this.back.width;
-    this.back.setTileScale(scale);
-    this.back.setSize(this.overlay.width, this.overlay.height);
-    this.back.setPosition(pos.x, pos.y);
-    this.back.setScrollFactor(0.8);
-    scale = this.overlay.width / walls.width;
-    walls.setScale(scale);
-    walls.setSize(this.overlay.width, this.overlay.height);
-    walls.setPosition(pos.x, pos.y);
-    walls.setScrollFactor(1);
+    this.addLayer(this.back, pos, 0.8);
+    this.back.setTileScale(this.overlay.height / this.back.height)
     const decorObjects = this.mapConfig.worldConfig.decor;
     decorObjects.forEach((item: any) => this.placeDecorItem(item, this.mapConfig.worldConfig.scale));
+  }
+
+  private addLayer(image: Phaser.GameObjects.Image | Phaser.GameObjects.TileSprite, pos: Matter.Vector, scrollFactor: number)
+  {
+    const scale = this.overlay.height / image.height;
+    image.setScale(scale);
+    image.setSize(this.overlay.width, this.overlay.height);
+    image.setPosition(pos.x, pos.y);
+    image.setScrollFactor(scrollFactor);
   }
 
   private addListeners()
@@ -122,6 +129,14 @@ export class OfflinePreview extends Scene
     this.events.on("move", (dir: number) => this.sim.addInput({id: this.player.localId, x: dir}));
     this.events.on("jump", () => this.sim.addInput({id: this.player.localId, jump: true}));
     this.events.on("action", (type: EPlayerActionTypes) => this.sim.addInput({id: this.player.localId, action: type}));
+  }
+
+  private constructPlayerClient(id: number)
+  {
+    const playerSprite = this.spriteFactory.getSprite(id);
+    this.player = new PlayerClient(playerSprite!, this.overlay.getBounds());
+    this.player.localId = id;
+    this.player.player = this.sim.getObjectMap().get(id) as Player;
   }
 
   private placeDecorItem(item: any, scale: number)

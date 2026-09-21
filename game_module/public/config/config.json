@@ -4,7 +4,14 @@
       "label": "cave",
       "data": { "label": "cave_1_objects", "fileName": "/assets/maps/cave_2.2.json" },
       "mapImage": { "label": "cave_1_map_image", "fileName": "/assets/tiles/cave_2.2.png" },
-      "background": { "label": "cave_1_background", "fileName": "/assets/tiles/cavern_back.png" }
+      "background": { "label": "cave_1_background", "fileName": "/assets/tiles/cavern_back.png"},
+      "backLayers":[{"label": "cave_1_backOverlay", "fileName": "/assets/tiles/cavern_back_walls.png"}]
+    },
+    {
+      "label": "fortress",
+      "data": { "label": "fortress_objects", "fileName": "/assets/maps/fortress_map_1.json" },
+      "mapImage": { "label": "fortress_map_image", "fileName": "/assets/tiles/fortress_1.2.png" },
+      "background": { "label": "fortress_background", "fileName": "/assets/tiles/background_hill.png"}
     }
   ],
   "characters":[
@@ -106,6 +113,12 @@
       "image": { "label": "cart_elevator_image", "fileName": "/assets/animation/objects/obstacles/cart_elevator.png" }
     },
     {
+      "label": "wood_platform",
+      "type": "movingObstacle",
+      "data": { "label": "wood_platform_data", "fileName": "/assets/animation/objects/obstacles/wood_platform_data.json" },
+      "image": { "label": "wood_platform_image", "fileName": "/assets/animation/objects/obstacles/wood_platform.png" }
+    },
+    {
       "label": "lava_sprite",
       "type": "decor",
       "data": { "label": "lava_sprite_data", "fileName": "/assets/animation/objects/obstacles/lava_data.json" },
@@ -152,7 +165,8 @@
     {"label": "electric_strike", "fileName": "/assets/sound/effects/special/electric_strike.ogg"},
     {"label": "fire_swing", "fileName": "/assets/sound/effects/special/fire_swing.ogg"},
     {"label": "metal_spikes", "fileName": "/assets/sound/effects/special/metal_spikes.ogg"},
-    {"label": "water_splash", "fileName": "/assets/sound/effects/special/water_splash.ogg"}
+    {"label": "water_splash", "fileName": "/assets/sound/effects/special/water_splash.ogg"},
+    {"label": "cave_fight", "fileName": "/assets/sound/music/time_travel_175.ogg"}
   ],
   "server":
   {

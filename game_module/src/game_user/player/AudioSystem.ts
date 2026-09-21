@@ -24,7 +24,7 @@ export class AudioSystem
   scene:        Phaser.Scene;
 
 
-  constructor(scene: Phaser.Scene, profile: ISoundProfile)
+  constructor(scene: Phaser.Scene, profile: ISoundProfile, spacial: boolean = true)
   {
     this.scene = scene;
     this.soundModes = profile;
@@ -34,7 +34,6 @@ export class AudioSystem
       const sound = this.scene.sound.add(value, tempSettings) as Phaser.Sound.WebAudioSound;
       this.sounds.set(key as keyof ISoundProfile, sound);
     }
-    console.log("after construction", this.sounds, profile);
   }
 
   play(soundKey: keyof ISoundProfile)
@@ -47,7 +46,6 @@ export class AudioSystem
     if (!this.soundCurrent)
       return ;
     this.soundCurrent.once("complete", () => this.soundCurrent = undefined);
-    console.log("playing sound", this.soundCurrent);
     this.soundCurrent.play();
   }
 
@@ -62,6 +60,17 @@ export class AudioSystem
   destroy()
   {
     this.sounds.forEach((sound) => sound.destroy());
+    this.sounds.clear();
+  }
+
+  switchToNonSpacial()
+  {
+    this.destroy();
+    for (const [key, value] of Object.entries(this.soundModes))
+    {
+      const sound = this.scene.sound.add(value, {volume: 0.5}) as Phaser.Sound.WebAudioSound;
+      this.sounds.set(key as keyof ISoundProfile, sound);
+    }
   }
 
 }

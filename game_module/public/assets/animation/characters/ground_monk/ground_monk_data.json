@@ -31,7 +31,7 @@
     "speedBase": 7.5,
     "maxHP": 100,
     "maxEnergy": 100,
-    "jumpForce": 25,
+    "jumpForce": 20,
     "airDamping": 0.7,
     "poise": 0.2,
     "gravity": 0.015,

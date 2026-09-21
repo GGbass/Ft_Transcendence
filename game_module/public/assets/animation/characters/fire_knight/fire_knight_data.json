@@ -42,9 +42,9 @@
   "moves": [
     {
       "type": 0,
-      "duration": 28,
-      "start": 16,
-      "end": 24,
+      "duration": 44,
+      "start": 20,
+      "end": 36,
       "damage": 30,
       "cost": 20,
       "box": { "x": 50, "y": -30, "height": 150, "width": 150 }

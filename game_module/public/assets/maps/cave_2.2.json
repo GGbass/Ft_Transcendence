@@ -63,5 +63,6 @@
   "decor": [
     {"type": "anim", "x": 766, "y": 830, "label": "lava_sprite"},
     {"type": "image", "x": 766, "y": 1250, "label": "lava_sprite_image"}
-  ]
+  ],
+  "music": "cave_fight"
 }

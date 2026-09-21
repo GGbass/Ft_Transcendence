@@ -231,6 +231,7 @@ export class Player extends GameObject
   reset()
   {
     this.state.action = EPlayerActionTypes.move;
+    this.state.InputVelocity = 0;
     this.state.isInvulnerable = false;
     this.state.isReady = true;
     this.state.hp = this.params.maxHP;

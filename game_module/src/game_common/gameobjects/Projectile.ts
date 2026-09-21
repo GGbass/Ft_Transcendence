@@ -83,7 +83,6 @@ export class Projectile extends GameObject
 
   getSound(): keyof ISoundProfile | undefined
   {
-    console.log("getting proj", this.soundPlayed, this.hit);
     if (this.soundPlayed || !this.hit)
       return undefined;
     this.soundPlayed = true;

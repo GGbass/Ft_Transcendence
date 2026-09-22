@@ -45,7 +45,17 @@ export default {
 	noAccountText: "Don't have an account?",
 	signupLink: "Create one",
 
-	backendTitle: "Backend connection test",
+	/* profile */
+	profileLoading: "Loading profile...",
+	profileLoadFailed: "Could not load your profile.",
+	wins: "Wins",
+	losses: "Losses",
+	matchHistoryTitle: "Match history",
+	noMatches: "No matches played yet.",
+	win: "Win",
+	loss: "Loss",
+	vs: "vs",
+	/* profile end */
 	backendChecking: "checking backend connection...",
 	backendFailed: "backend connection failed",
 
@@ -57,33 +67,33 @@ export default {
 	rosterTitle: "Featured fighters",
 	fighters: [
 		{
-			name: "Astra",
+			name: "Crystal Mauler",
 			imageUrl:
-				"https://images.unsplash.com/photo-1543132220-3ec99c593e63?auto=format&fit=crop&w=800&q=80",
-			description:
-				"A lightning-fast duelist with a precise burst attack.",
+				"https://plus.unsplash.com/premium_vector-1720283428988-0ed5c69f9412?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+			description: "A powerful melee fighter with high damage output.",
 		},
 		{
-			name: "Vortex",
+			name: "Fire Knight",
 			imageUrl:
 				"https://images.unsplash.com/photo-1529778873920-4da4926a72c2?auto=format&fit=crop&w=800&q=80",
-			description: "Controls the pace of battle with rotating pressure.",
+			description: "Controls the pace of battle with constant pressure using fire attacks.",
 		},
 		{
-			name: "Nyx",
-			imageUrl:
-				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
-			description: "A defensive specialist who punishes overcommitment.",
-		},
-		{
-			name: "Rook",
+			name: "Water Priestess",
 			imageUrl:
 				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
 			description:
-				"A tanky bruiser built to absorb punishment and strike back.",
+				"A Magical ranged fighter using water element.",
+		},
+		{
+			name: "Monk",
+			imageUrl:
+				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
+			description:
+				"A tanky fighter designed to absorb punishment and counterattack.",
 		},
 	],
-	featuresTitle: "Why players love it",
+	featuresTitle: "Technologies",
 	ctaTitle: "Ready to begin?",
 	ctaButton: "Create account",
 	/* testing page end */

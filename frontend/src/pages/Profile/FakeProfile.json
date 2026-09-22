@@ -1,0 +1,9 @@
+{
+	"profile":
+	{
+		"name": "John Doe",
+		"age": 30,
+		"email": "example@gmail.com",
+		"password": "password123"
+	}
+}

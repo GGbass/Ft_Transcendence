@@ -45,7 +45,17 @@ export default {
 	noAccountText: "¿No tienes una cuenta?",
 	signupLink: "Crea una",
 
-	backendTitle: "Prueba de conexión con el backend",
+	/* profile */
+	profileLoading: "Cargando perfil...",
+	profileLoadFailed: "No se pudo cargar tu perfil.",
+	wins: "Victorias",
+	losses: "Derrotas",
+	matchHistoryTitle: "Historial de partidas",
+	noMatches: "Aún no hay partidas jugadas.",
+	win: "Victoria",
+	loss: "Derrota",
+	vs: "vs",
+	/* profile end */
 	backendChecking: "comprobando la conexión con el backend...",
 	backendFailed: "la conexión con el backend falló",
 	/* testing page */
@@ -75,7 +85,7 @@ export default {
 				"Especialista defensivo que castiga la sobreextensión.",
 		},
 		{
-			name: "Wizard",
+			name: "Monk",
 			imageUrl:
 				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
 			description:

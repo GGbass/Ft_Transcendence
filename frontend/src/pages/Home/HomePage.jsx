@@ -89,10 +89,16 @@ function renderFeatureCard(feature) {
 }
 
 function renderCtaSection(currentTranslations) {
-	return (
+/* 	const isLogged = false;
+ */	return (
 		<section className="CtaSection">
 			<h2 className="CtaTitle">{currentTranslations.ctaTitle}</h2>
 			{/* in case of logged it should  redirect to play */}
+		{/* 	{if (isLogged)
+				{
+					
+				}
+			} */}
 			<Link to="/register" className="CtaButton">
 				{currentTranslations.ctaButton}
 			</Link>

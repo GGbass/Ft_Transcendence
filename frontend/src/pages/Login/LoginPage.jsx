@@ -2,7 +2,6 @@ import "./LoginPage.css";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { translations } from "../../lib/translations";
-import { apiUrl } from "../../lib/serviceOrigins";
 // import RegisterPageBackground from "../../components/imgs//RegisterPage/Register.jsx";
 import LoginPageBackground from "../../components/imgs/LoginBackground/LoginBG.jsx";
 import { useContext } from "react";
@@ -17,17 +16,28 @@ export default function LoginPage({ selectedLanguage }) {
 	const [errorMessage, setErrorMessage] = useState(null);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 
+	function handleGithubLogin() {
+	window.location.href =
+		"http://localhost:8000/auth/github/redirect";
+}
 	async function handleSubmit(event) {
 		event.preventDefault();
+
+		console.log("1. FORM SUBMITTED");
+		console.log("EMAIL:", email);
 
 		setIsSubmitting(true);
 		setErrorMessage(null);
 
 		try {
+			console.log("2. CALLING AUTH CONTEXT LOGIN");
+
 			const result = await login({
 				email,
 				password,
 			});
+
+			console.log("5. LOGIN RESULT:", result);
 
 			if (!result.ok) {
 				throw new Error(
@@ -36,9 +46,16 @@ export default function LoginPage({ selectedLanguage }) {
 				);
 			}
 
+			if (result.data?.two_factor_required) {
+				navigate("/two-factor");
+				return;
+			}
+
 			navigate("/");
 
 		} catch (error) {
+			console.error("LOGIN PAGE ERROR:", error);
+
 			setErrorMessage(
 				currentTranslations.loginFailed
 			);
@@ -55,9 +72,18 @@ export default function LoginPage({ selectedLanguage }) {
 					<h1 className="LoginTitle">
 						{currentTranslations.loginTitle}
 					</h1>
-
+						<button
+								type="button"
+								className="SubmitButton"
+								onClick={handleGithubLogin}>
+								Continue with GitHub
+								</button>
+					<div style={{ margin: "1rem 0", textAlign: "center" }}>
+						or
+					</div>
 					<form className="LoginForm" onSubmit={handleSubmit}>
 						<div className="InputGroup">
+							
 							<label className="InputLabel" htmlFor="email">
 								{currentTranslations.emailLabel}
 							</label>

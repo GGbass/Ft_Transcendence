@@ -17,7 +17,9 @@ function getCookie(name) {
 }
 
 export async function loginApi({ email, password }) {
-    // 1. Ask Laravel/Sanctum for CSRF + session cookies
+    console.log("LOGIN API START");
+
+    // 1. Obtener cookies CSRF + sesión
     const csrfResponse = await fetch(
         apiUrl("/sanctum/csrf-cookie"),
         {
@@ -30,32 +32,28 @@ export async function loginApi({ email, password }) {
     );
 
     if (!csrfResponse.ok) {
-        throw new Error(
-            "Could not obtain CSRF cookie"
-        );
+        throw new Error("Could not obtain CSRF cookie");
     }
 
-    // 2. Read XSRF-TOKEN created by Laravel
+    // 2. Leer XSRF-TOKEN creado por Laravel
     const xsrfToken = getCookie("XSRF-TOKEN");
 
+    console.log("XSRF TOKEN:", xsrfToken);
+
     if (!xsrfToken) {
-        throw new Error(
-            "XSRF-TOKEN cookie was not created"
-        );
+        throw new Error("XSRF-TOKEN cookie was not created");
     }
 
-    // 3. Login and send token in X-XSRF-TOKEN header
+    // 3. Enviar login a Laravel
     const response = await fetch(
         apiUrl("/api/login"),
         {
             method: "POST",
-
             credentials: "include",
 
             headers: {
                 "Content-Type": "application/json",
                 Accept: "application/json",
-
                 "X-XSRF-TOKEN": xsrfToken,
             },
 
@@ -70,11 +68,14 @@ export async function loginApi({ email, password }) {
         .json()
         .catch(() => null);
 
+    console.log("LOGIN HTTP STATUS:", response.status);
+    console.log("LOGIN PAYLOAD:", payload);
+
     if (!response.ok) {
         throw Object.assign(
             new Error(
                 payload?.message ||
-                    "Login failed"
+                "Login failed"
             ),
             {
                 payload,

@@ -20,15 +20,16 @@ const navLinksOff = [
 const dropDownLinksOn = [
 	{ id: "1", key: "navProfile", href: "/profile", icon: "profile-icon" },
 	{ id: "2", key: "navPlay", href: "/play", icon: "play-icon" },
-	{ id: "4", key: "navLogout", href: "/logout", icon: "logout-icon" },
+	{ id: "3", key: "navLogout", href: "/logout", icon: "logout-icon" },
 ];
 
 const dropDownLinksOff = [
 	{ id: "1", key: "navRegister", href: "/register", icon: "register-icon" },
-	{ id: "3", key: "navLogin", href: "/login", icon: "sign-in-icon" },
+	{ id: "2", key: "navLogin", href: "/login", icon: "sign-in-icon" },
 ];
 
-function renderDropDownItem(link, currentTranslations, onSelect) {
+function renderDropDownItem(link, currentTranslations, onSelect)
+{
 	return (
 		<li
 			key={link.id}
@@ -43,7 +44,13 @@ function renderDropDownItem(link, currentTranslations, onSelect) {
 	);
 }
 
-function renderDropDownList(dropDownLinks, currentTranslations, onSelect) {
+/* function logginSwitcher()
+{
+
+} */
+
+function renderDropDownList(dropDownLinks, currentTranslations, onSelect)
+{
 	return (
 		<div className="DropDown">
 			<ul className="DropDownList">
@@ -55,7 +62,8 @@ function renderDropDownList(dropDownLinks, currentTranslations, onSelect) {
 	);
 }
 
-function renderTriggerButton() {
+function renderTriggerButton()
+{
 	return (
 		<button type="button" className="ProfileTrigger">
 			<svg
@@ -75,7 +83,8 @@ function renderTriggerButton() {
 	);
 }
 
-function DropDown({ selectedLanguage, isLogIn, onLogout }) {
+function DropDown({ selectedLanguage, isLogIn, onLogout })
+{
 	const currentTranslations = translations[selectedLanguage.code];
 	const dropDownLinks = isLogIn ? dropDownLinksOn : dropDownLinksOff;
 	const navigate = useNavigate();

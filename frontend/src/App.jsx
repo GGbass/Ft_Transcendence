@@ -108,7 +108,7 @@ export default function App() {
 							isLoading={isLoadingAuth}
 							redirectTo="/profile"
 						>
-							<LoginPage selectedLanguage={selectedLanguage} />
+						<LoginPage selectedLanguage={selectedLanguage} />
 						</ProtectedRoute>
 					}
 				/>
@@ -122,7 +122,7 @@ export default function App() {
 							isLoading={isLoadingAuth}
 							redirectTo="/login"
 						>
-							<ProfilePage selectedLanguage={selectedLanguage} />
+						<ProfilePage selectedLanguage={selectedLanguage} />
 						</ProtectedRoute>
 					}
 				/>

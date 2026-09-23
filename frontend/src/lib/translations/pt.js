@@ -47,7 +47,17 @@ export default {
 	noAccountText: "Não tem uma conta?",
 	signupLink: "Crie uma",
 
-	backendTitle: "Teste de conexão com o backend",
+	/* profile */
+	profileLoading: "Carregando perfil...",
+	profileLoadFailed: "Não foi possível carregar seu perfil.",
+	wins: "Vitórias",
+	losses: "Derrotas",
+	matchHistoryTitle: "Histórico de partidas",
+	noMatches: "Ainda não há partidas jogadas.",
+	win: "Vitória",
+	loss: "Derrota",
+	vs: "vs",
+	/* profile end */
 	backendChecking: "verificando a conexão com o backend...",
 	backendFailed: "a conexão com o backend falhou",
 	/* testing page */
@@ -58,33 +68,33 @@ export default {
 	rosterTitle: "Lutadores em destaque",
 	fighters: [
 		{
-			name: "Astra",
+			name: "Crystal Mauler",
 			imageUrl:
-				"https://images.unsplash.com/photo-1543132220-3ec99c593e63?auto=format&fit=crop&w=800&q=80",
-			description:
-				"Um duelista extremamente rápido com ataque explosivo preciso.",
+				"https://plus.unsplash.com/premium_vector-1720283428988-0ed5c69f9412?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+			description: "Um lutador de cristal poderoso.",
 		},
 		{
-			name: "Vortex",
+			name: "Fire Knight",
 			imageUrl:
 				"https://images.unsplash.com/photo-1529778873920-4da4926a72c2?auto=format&fit=crop&w=800&q=80",
-			description: "Controla o ritmo da luta com pressão constante.",
+			description: "Um cavaleiro de fogo valente.",
 		},
 		{
-			name: "Nyx",
-			imageUrl:
-				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
-			description: "Especialista em defesa que pune excesso de agressão.",
-		},
-		{
-			name: "Rook",
+			name: "Water Priestess",
 			imageUrl:
 				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
 			description:
-				"Um brigador resistente, feito para absorver dano e reagir.",
+				"Especialista defensivo que pune a sobreextensão com ataques aquáticos.",
+		},
+		{
+			name: "Monk",
+			imageUrl:
+				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
+			description:
+				"Um lutador resistente, projetado para aguentar e contra-atacar.",
 		},
 	],
-	featuresTitle: "Por que os jogadores amam",
+	featuresTitle: "Ferramentas que usamos",
 	ctaTitle: "Pronto para começar?",
 	ctaButton: "Criar conta",
 	/* testing page end */

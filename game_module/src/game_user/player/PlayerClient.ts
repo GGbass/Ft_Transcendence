@@ -17,7 +17,6 @@ export class PlayerClient
   {
     this.scene = entity.sprite.scene;
     this.sprite = entity.sprite;
-    entity.audio?.switchToNonSpacial();
     this.controller = new PlayerController(this.scene, 'keymap');
     this.camera = new CameraController(this.sprite, bounds);
   }

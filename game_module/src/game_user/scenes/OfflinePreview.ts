@@ -36,7 +36,7 @@ export class OfflinePreview extends Scene
   init(mapConfig: GameMap)
   {
     this.config = this.registry.get("g_config");
-    this.mapConfig = this.config.maps[1];
+    this.mapConfig = this.config.maps[0];
     this.spriteFactory = new SpriteFactory(this, this.config);
   }
 
@@ -46,14 +46,12 @@ export class OfflinePreview extends Scene
     this.sim = new PlayerSimulation(this.mapConfig, this.config, this.events);
     this.constructTilemap(this.mapConfig);
     this.events.once("worldConstructed", () => {
-      const id = this.sim.offlineAddPlayer("fire_knight")!.id;
+      const id = this.sim.offlineAddPlayer("water_priestess")!.id;
       this.reconcileSprites();
       this.debugTiles();
       this.constructPlayerClient(id);
       this.addListeners();
       this.scene.launch(EScenes.UI, [this.player.player, this.sim, this]).bringToTop(EScenes.UI);
-      const sound = this.sound.add(this.mapConfig.worldConfig.music, {loop: true});
-      sound.play();
       this.sim.spawnPlayer(id, true);
       this.sim.start();
     })
@@ -104,11 +102,11 @@ export class OfflinePreview extends Scene
     {
       for (const layer of mapConfig.backLayers)
         walls.push(this.add.image(0, 0, layer.label).setOrigin(0, 0));
-        walls.forEach((layer) => this.addLayer(layer, pos, 1));
     }
     this.overlay = this.add.image(pos.x * overlayScale, pos.y * overlayScale, this.mapConfig.mapImage.label);
     this.overlay.setScale(overlayScale).setOrigin(0,0);
     this.overlay.setSize(this.overlay.width * overlayScale, this.overlay.height * overlayScale);
+    walls.forEach((layer) => this.addLayer(layer, pos, 1));
     this.addLayer(this.back, pos, 0.8);
     this.back.setTileScale(this.overlay.height / this.back.height)
     const decorObjects = this.mapConfig.worldConfig.decor;

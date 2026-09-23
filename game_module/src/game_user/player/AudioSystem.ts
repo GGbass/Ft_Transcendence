@@ -1,8 +1,8 @@
 const tempSettings: Phaser.Types.Sound.SoundConfig = {
         source: {
-            x: 0,
-            y: 0,
-            refDistance: 200,
+            x: -1000,
+            y: -1000,
+            refDistance: 400,
             rolloffFactor: 1
         }
     }
@@ -19,42 +19,53 @@ export interface ISoundProfile
 export class AudioSystem
 {
   soundModes:   ISoundProfile;
-  sounds:       Map<keyof ISoundProfile, Phaser.Sound.WebAudioSound>;
-  soundCurrent: Phaser.Sound.WebAudioSound | undefined;
+  sounds:       Map<keyof ISoundProfile, Phaser.Sound.BaseSound>;
+  soundCurrent: Phaser.Sound.BaseSound | undefined;
+  keyCurrent:   string | undefined;
+  endTick:      number;
   scene:        Phaser.Scene;
 
 
-  constructor(scene: Phaser.Scene, profile: ISoundProfile, spacial: boolean = true)
+  constructor(scene: Phaser.Scene, profile: ISoundProfile)
   {
     this.scene = scene;
     this.soundModes = profile;
-    this.sounds = new Map<keyof ISoundProfile, Phaser.Sound.WebAudioSound>();
+    this.sounds = new Map<keyof ISoundProfile, Phaser.Sound.BaseSound>();
+    this.keyCurrent = undefined;
+    this.endTick = 0;
     for (const [key, value] of Object.entries(this.soundModes))
     {
-      const sound = this.scene.sound.add(value, tempSettings) as Phaser.Sound.WebAudioSound;
+      const sound = this.scene.sound.add(value);
       this.sounds.set(key as keyof ISoundProfile, sound);
     }
   }
 
-  play(soundKey: keyof ISoundProfile)
+  play(soundKey: [keyof ISoundProfile, number])
   {
-    if (!this.soundModes[soundKey])
+    if (!this.soundModes[soundKey[0]]
+      || this.keyCurrent === soundKey[0]
+      || soundKey[1] === this.endTick)
       return ;
     if (this.soundCurrent)
       this.soundCurrent.stop();
-    this.soundCurrent = this.sounds.get(soundKey);
-    if (!this.soundCurrent)
-      return ;
-    this.soundCurrent.once("complete", () => this.soundCurrent = undefined);
-    this.soundCurrent.play();
+    this.keyCurrent = soundKey[0];
+    this.endTick = soundKey[1];
+    this.soundCurrent = this.sounds.get(soundKey[0]);
+    this.soundCurrent!.once("complete", () =>
+    {
+      this.keyCurrent = undefined;
+      this.soundCurrent = undefined;
+    });
+    this.soundCurrent!.play();
   }
 
   update(x: number, y: number)
   {
-    if (!this.soundCurrent)
+    if (this.soundCurrent === undefined)
       return ;
-    this.soundCurrent.x = x;
-    this.soundCurrent.y = y;
+    const sound = this.soundCurrent as Phaser.Sound.WebAudioSound;
+    sound.x = x;
+    sound.y = y;
   }
 
   destroy()
@@ -63,14 +74,13 @@ export class AudioSystem
     this.sounds.clear();
   }
 
-  switchToNonSpacial()
+  setPosition(x: number, y: number)
   {
-    this.destroy();
-    for (const [key, value] of Object.entries(this.soundModes))
+    this.sounds.forEach((sound) =>
     {
-      const sound = this.scene.sound.add(value, {volume: 0.5}) as Phaser.Sound.WebAudioSound;
-      this.sounds.set(key as keyof ISoundProfile, sound);
-    }
+      (sound as Phaser.Sound.WebAudioSound).x = x;
+      (sound as Phaser.Sound.WebAudioSound).y = y;
+    })
   }
 
 }

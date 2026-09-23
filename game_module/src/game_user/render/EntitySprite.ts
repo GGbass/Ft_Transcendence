@@ -81,11 +81,11 @@ export class EntitySprite
 
   private updateSound(pos: Matter.Vector)
   {
-    let soundKey: keyof ISoundProfile | undefined;
+    let soundKey: [keyof ISoundProfile | undefined, number] = [undefined, 0];
     if (this.parent.getSound)
       soundKey = this.parent.getSound();
-    if (soundKey !== undefined)
-      this.audio!.play(soundKey);
+    if (soundKey[0] !== undefined)
+      this.audio!.play(soundKey as [keyof ISoundProfile, number]);
     this.audio!.update(pos.x, pos.y);
   }
 
@@ -111,6 +111,8 @@ export class EntitySprite
         this.debugBoxes[0].setPosition(pos.x, pos.y);
         pos = this.parent.controller.attack.bodies[1].position;
         this.debugBoxes[1].setPosition(pos.x, pos.y);
+        pos = this.parent.body.parts[2].position;
+        this.debugBoxes[2].setPosition(pos.x, pos.y);
       }
     }
   }
@@ -132,6 +134,12 @@ export class EntitySprite
         this.debugBoxes.push(this.scene.add.renderTexture(0,0, parent.config.moves[1].box.width, parent.config.moves[1].box.height));
         this.debugBoxes[1].fill(0x00ff00, 0.3);
         this.debugBoxes[1].render();
+        const feet = (parent.body as Body).parts[2];
+        const feetWidth = feet.bounds.max.x - feet.bounds.min.x;
+        const feetHeight = feet.bounds.max.y - feet.bounds.min.y;
+        this.debugBoxes.push(this.scene.add.renderTexture(0,0, feetWidth, feetHeight));
+        this.debugBoxes[2].fill(0x00ff00, 1);
+        this.debugBoxes[2].render();
       }
     }
   }

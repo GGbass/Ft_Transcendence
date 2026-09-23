@@ -24,7 +24,8 @@ export interface PlayerConfig
   hitbox: Hitbox,
   moves: IAttackProfile[],
   durations: Array<number>,
-  params: IPlayerParams
+  params: IPlayerParams,
+  audio: ISoundProfile
 }
 
 export interface IPlayerParams
@@ -99,7 +100,6 @@ export class Player extends GameObject
   animator: AnimatorPlayer;
   animModes: IAnimationModes;
   gravity: Matter.Vector;
-  isSoundPlayed: boolean;
 
   constructor(id:number, matter: MatterData, config: PlayerConfig, events: GameEvents, factory: GameObjectFactory)
   {
@@ -109,7 +109,7 @@ export class Player extends GameObject
     this.matter = matter;
     this.events = events;
     this.team = -id;
-    this.isSoundPlayed = false;
+    this.soundState = {isPlayed: false, action: EPlayerActionTypes.move};
     this.state = {groundContacts: 0, InputVelocity: 0, actionStep: 0, actionEnd: 1, isOnGround: false, action: EPlayerActionTypes.move, isReady: false, isInvulnerable: false, facing: 1, hp: this.params.maxHP, energy: this.params.maxEnergy, cooldown: 0, charges: this.params.charges, lastHit: 0};
     this.body = Constructors.constructBodyWithFeet(config.hitbox);
     this.gravity = {x: 0, y: matter.gravity * this.body.mass};
@@ -171,7 +171,7 @@ export class Player extends GameObject
   {
     this.state.hp = 0;
     this.controller.actionPlayer(EPlayerActionTypes.dead);
-    Body.setVelocity(this.body, {x: 0, y:this.body.velocity.y});
+    Body.setVelocity(this.body, {x: 0, y: this.body.velocity.y});
     this.events.emit("frag", this.id, id);
   }
 
@@ -202,30 +202,25 @@ export class Player extends GameObject
       this.state.charges = 0;
   }
 
-  getSound(): keyof ISoundProfile | undefined
+  getSound(): [keyof ISoundProfile | undefined, number]
   {
-    if (!this.isSoundPlayed)
+    let endTick = this.state.actionEnd - this.state.actionStep + this.matter.tick;
+    switch (this.state.action)
     {
-      this.isSoundPlayed = true;
-      switch (this.state.action)
-      {
-        case EPlayerActionTypes.hit:
-        case EPlayerActionTypes.dead:
-          return "hit";
-        case EPlayerActionTypes.melee:
-          return "attack";
-        case EPlayerActionTypes.dodge:
-          return "dash";
-        case EPlayerActionTypes.ranged:
-          return "secondary";
-        case EPlayerActionTypes.special:
-          return "special";
-        default:
-          this.isSoundPlayed = false;
-          return undefined;
-      }
+      case EPlayerActionTypes.hit:
+      case EPlayerActionTypes.dead:
+        return ["hit", endTick];
+      case EPlayerActionTypes.melee:
+        return ["attack", endTick];
+      case EPlayerActionTypes.dodge:
+        return ["dash", endTick];
+      case EPlayerActionTypes.ranged:
+        return ["secondary", endTick];
+      case EPlayerActionTypes.special:
+        return ["special", endTick];
+      default:
+        return [undefined, endTick];
     }
-    return undefined;
   }
 
   reset()

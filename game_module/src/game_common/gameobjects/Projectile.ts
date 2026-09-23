@@ -81,12 +81,12 @@ export class Projectile extends GameObject
     this.params.team = player.team;
   }
 
-  getSound(): keyof ISoundProfile | undefined
+  getSound(): [keyof ISoundProfile | undefined, number]
   {
     if (this.soundPlayed || !this.hit)
-      return undefined;
+      return [undefined, 0];
     this.soundPlayed = true;
-    return "hit";
+    return ["hit", 1];
   }
 
   //should be incorporated into the global collision event handler

@@ -45,6 +45,7 @@ export class GameScene extends Scene
   {
     this.sim = new PlayerSimulation(this.mapConfig, this.config, this.events);
     this.constructTilemap(this.mapConfig);
+    // this.sound.setListenerPosition(0, 0);
     this.events.once("worldConstructed", () => {
       this.network.sock.once("playerReady", (snap: Snapshot, id: number) => {
         this.sim.importSnapshot(snap);
@@ -105,7 +106,6 @@ export class GameScene extends Scene
   private expectUpdates()
   {
     this.network.sock.once("gameReady", (snap: Snapshot, nickList: [string, number][]) => {
-      // console.log("game ready received");
       this.sim.importSnapshot(snap);
       this.reconcileSprites();
       this.nickList = new Map<number, string>(nickList.map(([playerId, localId]) => [localId, playerId]));
@@ -113,7 +113,6 @@ export class GameScene extends Scene
       this.scene.sleep(EScenes.mainMenu);
       this.sim.setTick(snap.tick);
       this.sim.start();
-      this.sound.play(this.mapConfig.worldConfig.music);
       this.network.sock.on("snapShot", (snapshot: Snapshot) => this.sim.setLastSnap(snapshot));
       this.network.sock.on("scores", (scores) => this.updateScores(scores));
       this.network.sock.on("disconnect", this.returnToMenu);
@@ -132,11 +131,12 @@ export class GameScene extends Scene
     {
       for (const layer of mapConfig.backLayers)
         walls.push(this.add.image(0, 0, layer.label).setOrigin(0, 0));
-      walls.forEach((layer) => this.addLayer(layer, pos, 1));
     }
     this.overlay = this.add.image(pos.x * overlayScale, pos.y * overlayScale, this.mapConfig.mapImage.label);
     this.overlay.setScale(overlayScale).setOrigin(0,0);
     this.overlay.setSize(this.overlay.width * overlayScale, this.overlay.height * overlayScale);
+    if (walls)
+      walls.forEach((layer) => this.addLayer(layer, pos, 1));
     this.addLayer(back, pos, 0.8);
     const decorObjects = this.mapConfig.worldConfig.decor;
     decorObjects.forEach((item: any) => this.placeDecorItem(item, this.mapConfig.worldConfig.scale));

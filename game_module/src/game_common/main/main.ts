@@ -37,6 +37,9 @@ const config: Phaser.Types.Core.GameConfig = {
     UIScene,
     OfflinePreview
   ],
+  audio: {
+        disableWebAudio: true // Forces HTML5 Audio tags for all sounds
+    },
   physics: {
     default: 'matter',
     matter: {

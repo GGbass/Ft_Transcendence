@@ -13,7 +13,7 @@ export const PUBLIC_FOLDER = path.resolve("./public");
 interface PlayerResult
 {
   id: string,
-  frags: number,
+  kills: number,
   deaths: number,
   hero: string,
   team?: number,
@@ -142,7 +142,7 @@ export class ServerSimulation extends Simulation
       let score = this.score.get(player.id) as [number, number];
       result.players[index++] = {
         id: this.playerIds.get(player.id) as string,
-        frags: score[0],
+        kills: score[0],
         deaths: score[1],
         hero: player.label,
         team: this.params.mode === GameModes.teams ? player.team : undefined,
@@ -156,7 +156,7 @@ export class ServerSimulation extends Simulation
   private updateScore(id: number, author: number)
   {
     if (author === 0)
-      return console.log(`${id}dies in lava`);
+      return console.log(`${id} dies in lava`);
     let oldScoreAuthor = this.score.get(author) as [number, number];
     let oldScoreSubject = this.score.get(id) as [number, number];
     this.score.set(author, [oldScoreAuthor[0] + 1, oldScoreAuthor[1]]);
@@ -169,7 +169,6 @@ export class ServerSimulation extends Simulation
     }
 
     this.eventsManager.emit("frag", this.playerIds.get(id)!, this.playerIds.get(author)!);
-    console.log("new scores", this.score.getValues(), this.params.teamScores);
   }
 
   private assignWinner(result: GameResult)

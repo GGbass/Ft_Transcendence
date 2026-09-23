@@ -1,12 +1,12 @@
 import Matter, { Body } from "matter-js";
 import * as Colliders from "../utility/Collision";
 import { EPlayerActionTypes, IPlayerParams, IPlayerState, Player } from "../gameobjects/Player";
-import { IsZero } from "../utility/Maths";
-import { MatterData } from "@/game_server/utils/WorldConstructor";
+import { IsZero, SetNonZeroComponents } from "../utility/Maths";
 import { PlayerAttacks } from "../gameobjects/PlayerActions";
 import { GameObjectFactory } from "./Factory";
 import { MovingPlatform } from "../gameobjects/Platform";
 import { GameObjectType } from "../gameobjects/GameObject";
+import { MatterData } from "../utility/Constructors";
 
 interface IActionCosts
 {
@@ -61,28 +61,26 @@ export class MoverPlayer
 
   jumpPlayer()
   {
-    if (this.state.isOnGround)
-      Body.setVelocity(this.body, {x: 0, y: -this.params.jumpForce});
+    if (this.state.isOnGround && this.state.action === EPlayerActionTypes.move)
+      Body.setVelocity(this.body, {x: 0, y: this.body.velocity.y -this.params.jumpForce});
   }
 
   actionPlayer(type: EPlayerActionTypes): boolean
   {
-    //something about endurance here
     if (type === EPlayerActionTypes.secondary)
       type = this.player.config.moves[2].type; // probably can be done more elegantly
+    if (this.state.action === type)
+      return false;
     switch (type)
     {
       case EPlayerActionTypes.melee:
-        if (this.state.action === EPlayerActionTypes.melee
-          || !this.payActionCost(this.costs.attack))
+        if (!this.payActionCost(this.costs.attack))
           return false;
         this.setState(EPlayerActionTypes.melee);
         return true;
       case EPlayerActionTypes.ranged:
       case EPlayerActionTypes.block:
-        if (this.state.action === EPlayerActionTypes.block
-          || this.state.action === EPlayerActionTypes.ranged
-          || !this.payActionCost(this.costs.second))
+        if (!this.payActionCost(this.costs.second))
           return false;
         this.setState(type);
         return true;
@@ -109,7 +107,6 @@ export class MoverPlayer
 
   update()
   {
-    // console.log("player state", this.state.action, this.state.actionEnd, this.matter.tick);
     if (this.state.action === EPlayerActionTypes.dead)
     {
       if (this.state.actionStep > this.state.actionEnd)
@@ -118,10 +115,11 @@ export class MoverPlayer
     }
     if (this.state.actionStep >= this.state.actionEnd)
       this.refresh();
+    this.checkOnGround();
     switch(this.state.action)
     {
       case EPlayerActionTypes.move:
-        this.move();
+        this.applyMoveInput(this.state.InputVelocity);
         break ;
       case EPlayerActionTypes.melee:
       case EPlayerActionTypes.special:
@@ -146,30 +144,33 @@ export class MoverPlayer
     return true;
   }
 
-  private move()
+  private applyMoveInput(input: number)
   {
-    if (this.state.isOnGround)
-      this.state.lastHit = 0;
     let velocity = this.body.velocity;
-    //sees if the player is standing on a platform
-    let velocityAdded = {x: 0, y: 0};
-    if (this.contact)
-      velocityAdded = this.contact.state.velocity;
-    if (IsZero(velocity.y))
-      velocity.y = velocityAdded.y;
-    if (this.state.isOnGround && this.state.InputVelocity === 0)
-    {
-      Body.setVelocity(this.body, {x: velocityAdded.x, y: velocity.y});
-      return ;
-    }
-    let targetVelocity = this.state.InputVelocity * this.params.speedBase;
+    let targetVelocity = input * this.params.speedBase;
     if (!this.state.isOnGround)
       targetVelocity *= this.params.airDamping;
-    else
-      targetVelocity += velocityAdded.x;
+    if (targetVelocity === 0)
+      targetVelocity = velocity.x;
     Body.setVelocity(this.body, {x: targetVelocity, y: velocity.y});
-    if (this.state.InputVelocity !== 0)
-      this.state.facing = this.state.InputVelocity;
+    if (input !== 0)
+      this.state.facing = input;
+  }
+
+  private checkOnGround()
+  {
+    if (!this.state.isOnGround)
+      return ;
+    this.state.lastHit = 0;
+    if (this.state.action === EPlayerActionTypes.dodge) //very ugly, no other way for now
+      return ;
+    let velocity = this.body.velocity;
+    if (velocity.y < 0 && !IsZero(velocity.y))
+      return ;
+    velocity.x = 0;
+    if (this.contact)
+      velocity = SetNonZeroComponents(velocity, this.contact.state.velocity);
+    Body.setVelocity(this.body, velocity);
   }
 
   private refresh()
@@ -185,8 +186,9 @@ export class MoverPlayer
   private dodge()
   {
     this.setState(EPlayerActionTypes.dodge);
-    let target = this.state.facing * this.params.speedBase * 2;
-    Body.setVelocity(this.body, {x: target, y: this.body.velocity.y});
+    let targetX = this.state.facing * this.params.speedBase * 2;
+    let targetY = this.body.velocity.y;
+    Body.setVelocity(this.body, {x: targetX, y: targetY});
     this.state.isInvulnerable = true;
   }
 

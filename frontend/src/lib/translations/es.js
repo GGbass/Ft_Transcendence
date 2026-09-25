@@ -55,6 +55,8 @@ export default {
 	win: "Victoria",
 	loss: "Derrota",
 	vs: "vs",
+	avatarSingleFileError: "Elige solo una imagen.",
+	avatarTooLargeError: "La imagen debe pesar 3MB o menos.",
 	/* profile end */
 	backendChecking: "comprobando la conexión con el backend...",
 	backendFailed: "la conexión con el backend falló",

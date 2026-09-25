@@ -1,126 +1,143 @@
 @import "tailwindcss";
-@reference "../../index.css";
 
 .ProfileContainer {
-	@apply flex
-		flex-col
-		items-center
-		gap-8
-		px-4
-		py-12
-		max-w-3xl
-		mx-auto;
-}
-
-.ProfileHeader {
-	@apply flex
-		items-center
-		gap-6
-		w-full
-		bg-indigo-950/60
-		border
-		border-indigo-800
-		rounded-2xl
-		p-6;
-}
-
-.AvatarBox {
-	@apply w-24
-		h-24
-		shrink-0
-		rounded-lg
-		overflow-hidden
-		border-2
-		border-orange-500
-		bg-indigo-900;
-}
-
-.AvatarImage {
-	@apply w-full
-		h-full
-		object-cover;
-}
-
-.ProfileInfo {
-	@apply flex
-		flex-col
-		gap-1;
-}
-
-.ProfileUsername {
-	@apply font-[Anton]
-		text-3xl
-		text-yellow-400
-		tracking-wide;
-}
-
-.ProfileStats {
-	@apply text-indigo-200
-		text-sm;
-}
-
-.MatchHistorySection {
-	@apply w-full
-		flex
-		flex-col
-		gap-4;
-}
-
-.SectionTitle {
-	@apply font-[Anton]
-		text-2xl
-		text-white
-		tracking-wide;
-}
-
-.MatchList {
-	@apply flex
-		flex-col
-		gap-3;
-}
-
-.MatchCard {
-	@apply flex
-		items-center
-		justify-between
-		bg-indigo-900/50
-		border
-		border-indigo-700
-		rounded-lg
-		px-4
-		py-3;
-}
-
-.MatchResult {
-	@apply font-semibold
-		text-sm
-		px-3
-		py-1
-		rounded-full;
-}
-
-.MatchWin {
-	@apply bg-green-600/30
-		text-green-400;
-}
-
-.MatchLoss {
-	@apply bg-red-600/30
-		text-red-400;
-}
-
-.MatchOpponent {
-	@apply text-indigo-200
-		text-sm;
-}
-
-.MatchDate {
-	@apply text-indigo-400
-		text-xs;
+	@apply flex flex-col items-center gap-6 w-full max-w-2xl mx-auto p-4;
 }
 
 .StatusMessage {
-	@apply text-center
-		text-indigo-200
-		py-12;
+	@apply text-white text-center [text-shadow:0_1px_3px_rgb(0_0_0_/_60%)];
+}
+
+.ErrorMessage {
+	@apply text-red-300;
+}
+
+.ProfileHeader {
+	@apply flex items-center gap-6 w-full rounded-xl border border-indigo-400/60
+		bg-indigo-950/70 p-6 shadow-[0_12px_30px_rgb(0_0_0_/_35%)];
+}
+
+.AvatarBox {
+	@apply shrink-0;
+}
+
+.AvatarImage {
+	@apply w-20 h-20 rounded-lg object-cover border-2 border-orange-500;
+}
+
+.AvatarFallback {
+	@apply flex items-center justify-center bg-indigo-800 text-2xl font-bold text-white;
+}
+
+.ProfileInfo {
+	@apply flex flex-col gap-1;
+}
+
+.ProfileUsername {
+	@apply text-2xl font-bold text-yellow-400;
+}
+
+.ProfileStats {
+	@apply text-sm text-indigo-100;
+}
+
+.MatchHistorySection {
+	@apply flex flex-col items-center gap-3 w-full;
+}
+
+.SectionTitle {
+	@apply text-xl font-semibold text-white [text-shadow:0_1px_3px_rgb(0_0_0_/_60%)];
+}
+
+.MatchList {
+	@apply flex flex-col gap-2 w-full;
+}
+
+.MatchCard {
+	@apply flex items-center justify-between gap-3 rounded-lg border border-indigo-400/40
+		bg-indigo-950/70 px-4 py-2 text-white;
+}
+
+.MatchResult {
+	@apply text-sm font-bold px-2 py-0.5 rounded;
+}
+
+.MatchWin {
+	@apply bg-green-600/70;
+}
+
+.MatchLoss {
+	@apply bg-red-600/70;
+}
+
+.MatchOpponent {
+	@apply text-sm;
+}
+
+.MatchDate {
+	@apply text-xs text-indigo-200/80;
+}
+
+/* Edit profile */
+
+.EditProfileButton {
+	@apply mt-2 px-0.5 py-0.5 rounded-lg border border-indigo-400/60
+		bg-indigo-950/70 text-sm font-semibold text-white cursor-pointer
+		duration-300 hover:bg-orange-600 hover:border-orange-400;
+}
+
+.EditModalOverlay {
+	@apply fixed inset-0 z-50 flex items-center justify-center
+		bg-black/70 p-4;
+}
+
+.EditModalCard {
+	@apply w-full max-w-md flex flex-col gap-3 rounded-xl border border-indigo-400/50
+		bg-indigo-950 p-6 shadow-[0_12px_30px_rgb(0_0_0_/_45%)] text-white;
+}
+
+.EditFieldLabel {
+	@apply text-sm font-medium text-indigo-200/90 mt-1;
+}
+
+.EditTextInput {
+	@apply rounded-lg border border-indigo-400/60 bg-indigo-900/70 px-3 py-2
+		text-white outline-none duration-300 focus:border-orange-400;
+}
+
+.AvatarGrid {
+	@apply grid grid-cols-3 gap-3;
+}
+
+.AvatarOption {
+	@apply rounded-lg border-2 border-indigo-400/40 p-1 cursor-pointer
+		duration-300 hover:border-orange-400;
+}
+
+.AvatarOptionSelected {
+	@apply border-yellow-400;
+}
+
+.AvatarOptionImage {
+	@apply w-full aspect-square rounded-md object-cover;
+}
+
+.UploadAvatarButton {
+	@apply mt-1 w-fit px-4 py-1.5 rounded-lg border border-indigo-400/60
+		bg-indigo-900/70 text-sm font-semibold text-white cursor-pointer
+		duration-300 hover:bg-orange-600 hover:border-orange-400;
+}
+
+.HiddenFileInput {
+	@apply hidden;
+}
+
+.EditModalActions {
+	@apply flex gap-3 mt-2;
+}
+
+.CancelButton {
+	@apply px-5 py-2.5 rounded-lg border border-indigo-400/60
+		bg-transparent text-white font-semibold cursor-pointer
+		duration-300 hover:bg-indigo-900/60;
 }

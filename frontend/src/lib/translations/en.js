@@ -55,6 +55,8 @@ export default {
 	win: "Win",
 	loss: "Loss",
 	vs: "vs",
+	avatarSingleFileError: "Choose only one picture.",
+	avatarTooLargeError: "Picture must be 3MB or smaller.",
 	/* profile end */
 	backendChecking: "checking backend connection...",
 	backendFailed: "backend connection failed",
@@ -76,14 +78,14 @@ export default {
 			name: "Fire Knight",
 			imageUrl:
 				"https://images.unsplash.com/photo-1529778873920-4da4926a72c2?auto=format&fit=crop&w=800&q=80",
-			description: "Controls the pace of battle with constant pressure using fire attacks.",
+			description:
+				"Controls the pace of battle with constant pressure using fire attacks.",
 		},
 		{
 			name: "Water Priestess",
 			imageUrl:
 				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
-			description:
-				"A Magical ranged fighter using water element.",
+			description: "A Magical ranged fighter using water element.",
 		},
 		{
 			name: "Monk",

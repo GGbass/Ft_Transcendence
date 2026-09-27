@@ -3,6 +3,8 @@
 export interface IDialogue
 {
   FIND_GAME: string,
+  CONNECTING: string,
+  CONNECT: string,
   RECONNECT: string,
   LEAVE: string,
   CANCEL_SEARCH: string,
@@ -28,6 +30,8 @@ export const IDialogueEnglish: IDialogue =
 {
   FIND_GAME:              "FIND GAME",
   RECONNECT:              "RECONNECT",
+  CONNECTING:             "CONNECTING...",
+  CONNECT:                "CONNECT TO SERVER",
   LEAVE:                  "LEAVE",
   CANCEL_SEARCH:          "CANCEL SEARCH",
   OFFLINE:                "OFFLINE",

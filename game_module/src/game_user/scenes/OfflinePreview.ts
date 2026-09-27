@@ -30,10 +30,9 @@ export class OfflinePreview extends Scene
 
   preload()
   {
-    this.load.image("back_wall", "assets/tiles/cavern_back_walls.png");
   }
 
-  init(mapConfig: GameMap)
+  init()
   {
     this.config = this.registry.get("g_config");
     this.mapConfig = this.config.maps[0];
@@ -50,6 +49,7 @@ export class OfflinePreview extends Scene
       this.reconcileSprites();
       this.debugTiles();
       this.constructPlayerClient(id);
+      this.addAudioEventListeners();
       this.addListeners();
       this.scene.launch(EScenes.UI, [this.player.player, this.sim, this]).bringToTop(EScenes.UI);
       this.sim.spawnPlayer(id, true);
@@ -70,7 +70,6 @@ export class OfflinePreview extends Scene
           this.sim.addEvent(this.sim.getTick(), {type:"input", input: input});
       }
       this.reconcileSprites();
-      this.sound.setListenerPosition(this.player.sprite.x, this.player.sprite.y);
     }
   }
 
@@ -129,6 +128,17 @@ export class OfflinePreview extends Scene
     this.events.on("action", (type: EPlayerActionTypes) => this.sim.addInput({id: this.player.localId, action: type}));
   }
 
+  private addAudioEventListeners()
+  {
+    this.events.on("soundOnDestroy", (id: number) =>
+    {
+      const entity = this.spriteFactory.getSprite(id);
+      if (entity === undefined)
+        return ;
+      entity.playSound(["hit", this.sim.getTick()]);
+    })
+  }
+
   private constructPlayerClient(id: number)
   {
     const playerSprite = this.spriteFactory.getSprite(id);
@@ -162,7 +172,7 @@ export class OfflinePreview extends Scene
       const body = tile.body as Body;
       const size = {x: body.bounds.max.x - body.bounds.min.x, y: body.bounds.max.y - body.bounds.min.y};
       const pos = {x: body.position.x , y: body.position.y};
-      this.add.rectangle(pos.x, pos.y, size.x, size.y, 0xff0000, 0.3);
+      // this.add.rectangle(pos.x, pos.y, size.x, size.y, 0xff0000, 0.3);
     })
   }
 }

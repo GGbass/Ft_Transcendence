@@ -54,7 +54,8 @@ export class ServerSimulation extends Simulation
 
   override start(): void
   {
-    this.matter.isActive = true;
+    this.unpause();
+    this.matter.tick = 0;
     this.startTime = Date.now();
     this.eventQueue.add(this.params.duration, {type:"gameEnd"});
     this.eventsGame.on("frag", (id: number, author: number) => this.updateScore(id, author));
@@ -99,6 +100,14 @@ export class ServerSimulation extends Simulation
   {
     const player = this.matter.dynamics.get(playerId);
     return player?.label;
+  }
+
+  setPlayerReady(id: number, isReady: boolean)
+  {
+    const player = this.matter.dynamics.get(id);
+    if (!player)
+      return ;
+    (player as Player).state.isReady = isReady;
   }
 
   private addToTeams(player: Player)
@@ -173,6 +182,8 @@ export class ServerSimulation extends Simulation
 
   private assignWinner(result: GameResult)
   {
+    if (this.score.getValues().length === 0)
+      return ;
     if (this.params.mode === GameModes.teams)
     {
       let winningTeam = 0;
@@ -185,7 +196,6 @@ export class ServerSimulation extends Simulation
     }
     else
     {
-      this.score.hasWinner();
       let winnerId = this.score.getValues()[0][0];
       result.players.forEach((player: PlayerResult) => {
         if (this.playerIds.get(winnerId) === player.id)

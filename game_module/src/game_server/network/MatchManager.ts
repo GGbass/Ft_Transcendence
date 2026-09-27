@@ -24,7 +24,7 @@ export class MatchManager{
 
   constructor ()
   {
-    this.config = {maps: [], characters: [], gameObjects:[], server: {}};
+    this.config = {maps: [], characters: [], gameObjects:[], server: {}, audio: []};
     this.readConfig();
     this.network = new GameNetwork(this.config.server.port ?? DF_PORT);
     this.matches = new Map<string, Match>();
@@ -53,9 +53,12 @@ export class MatchManager{
     const match = this.matches.get(matchId);
     if (!match)
       return ;
-    match.playersMap.forEach((player, key: string) => this.playerMatch.delete(key));
+    if (this.matchesPending.get(match.mapConfig.label) === match)
+      this.matchesPending.delete(match.mapConfig.label);
+    match.playersMap.forEach((localId, key: string) => this.playerMatch.delete(key));
     match.destroy();
     this.matches.delete(matchId);
+    this.updateAvailableMatches();
   }
 
   update(): number
@@ -106,7 +109,7 @@ export class MatchManager{
     this.playerMatch.delete(playerId);
   }
 
-  leaveMatch(playerId: string): Match | undefined
+  private leaveMatch(playerId: string): Match | undefined
   {
     this.queueJoin.forEach((map) => map.delete(playerId));
     const match = this.getMatchByPlayerId(playerId);
@@ -182,6 +185,7 @@ export class MatchManager{
       {
         match = this.createMatch(map);
         this.matchesPending.set(map.label, match);
+        console.log("match list", Array.from(this.matchesPending.values(), (match: Match) => match.mapConfig.label));
       }
     });
   }

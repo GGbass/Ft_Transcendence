@@ -5,11 +5,12 @@ import { PlayerSimulation } from '../gameplay/PlayerSimulation';
 import { GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
 import { Snapshot } from '@/game_common/gameplay/Simulation';
 import { EPlayerActionTypes, Player } from '@/game_common/gameobjects/Player';
-import { GameObject } from '@/game_common/gameobjects/GameObject';
+import { GameObject, GameObjectType } from '@/game_common/gameobjects/GameObject';
 import { SpriteFactory } from '../render/SpriteFactory';
 import { EntitySprite } from '../render/EntitySprite';
 import { EventBus } from '@/game_common/main/EventBus';
 import { DF_GAME_HEIGHT, DF_GAME_WIDTH, EScenes } from '@/game_common/main/main';
+import Matter from 'matter-js';
 
 
 export class GameScene extends Scene
@@ -45,17 +46,20 @@ export class GameScene extends Scene
   {
     this.sim = new PlayerSimulation(this.mapConfig, this.config, this.events);
     this.constructTilemap(this.mapConfig);
-    // this.sound.setListenerPosition(0, 0);
-    this.events.once("worldConstructed", () => {
-      this.network.sock.once("playerReady", (snap: Snapshot, id: number) => {
+    this.events.once("worldConstructed", () =>
+    {
+      this.network.sock.once("playerInfo", (snap: Snapshot, id: number) =>
+      {
         this.sim.importSnapshot(snap);
         this.reconcileSprites();
         this.constructPlayerClient(id);
         this.addControllListeners();
-        this.scene.launch(EScenes.UI, [this.player.player, this.sim, this]);
+        this.addAudioEventListeners();
         this.expectUpdates();
-      })
-      this.network.sock.emit("playerReady");
+        this.events.once("UISceneConstructed", () => this.network.sock.emit("playerReady"));
+        this.scene.launch(EScenes.UI, [this.player.player, this.sim, this]);
+      });
+      this.network.sock.emit("playerLoading");
     })
     EventBus.emit('current-scene-ready', this);
   }
@@ -107,15 +111,14 @@ export class GameScene extends Scene
   {
     this.network.sock.once("gameReady", (snap: Snapshot, nickList: [string, number][]) => {
       this.sim.importSnapshot(snap);
-      this.reconcileSprites();
-      this.nickList = new Map<number, string>(nickList.map(([playerId, localId]) => [localId, playerId]));
-      this.setNicknames();
-      this.scene.sleep(EScenes.mainMenu);
       this.sim.setTick(snap.tick);
+      this.reconcileSprites();
+      this.setNicknames(nickList);
+      this.scene.sleep(EScenes.mainMenu);
       this.sim.start();
       this.network.sock.on("snapShot", (snapshot: Snapshot) => this.sim.setLastSnap(snapshot));
       this.network.sock.on("scores", (scores) => this.updateScores(scores));
-      this.network.sock.on("disconnect", this.returnToMenu);
+      this.network.setCallback("close", this.returnToMenu, this);
       this.events.on('resume', () => this.sim.refreshTimer());
     })
   }
@@ -158,6 +161,17 @@ export class GameScene extends Scene
     this.events.on("action", (type: EPlayerActionTypes) => this.sim.addInput({id: this.player.localId, action: type}));
   }
 
+  private addAudioEventListeners()
+  {
+    this.events.on("soundOnDestroy", (id: number) =>
+    {
+      const entity = this.spriteFactory.getSprite(id);
+      if (entity === undefined)
+        return ;
+      entity.playSound(["hit", this.sim.getTick()]);
+    })
+  }
+
   private constructPlayerClient(id: number)
   {
     const playerSprite = this.spriteFactory.getSprite(id);
@@ -182,10 +196,12 @@ export class GameScene extends Scene
     }
   }
 
-  private setNicknames()
+  private setNicknames(nickList: [string, number][])
   {
+    this.nickList = new Map<number, string>(nickList.map(([playerId, localId]) => [localId, playerId]));
     const maxLength = this.config.server.maxNickLength ?? 8;
-    this.nickList.forEach((nick: string, id: number) => {
+    this.nickList.forEach((nick: string, id: number) =>
+    {
       if (nick.length > maxLength)
       {
         nick = nick.slice(0, maxLength - 1) + '.';
@@ -206,9 +222,9 @@ export class GameScene extends Scene
     this.events.emit("scores", table);
   }
 
-  private returnToMenu()
+  private returnToMenu(gameEnded: boolean)
   {
-    this.scene.wake(EScenes.mainMenu).bringToTop();
+    this.scene.wake(EScenes.mainMenu, {gameEnded: gameEnded}).bringToTop();
     this.scene.stop(EScenes.UI);
     this.scene.stop(EScenes.game);
   }

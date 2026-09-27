@@ -27,7 +27,7 @@ export interface MatterData
   idObjectMap: Map<number, GameObject>,
   idLast: number,
   gravity: number,
-  isActive: boolean,
+  isActive: boolean
 }
 
 export interface Hitbox

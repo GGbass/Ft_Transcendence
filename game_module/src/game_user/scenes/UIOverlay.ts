@@ -127,6 +127,7 @@ export class UIScene extends Phaser.Scene
     this.createAudio();
     if (this.network)
       this.network.sock.on("announce", (msg: string) => this.messages.board.push(msg));
+    this.eventsScene.emit("UISceneConstructed");
   }
 
   update()
@@ -135,7 +136,6 @@ export class UIScene extends Phaser.Scene
     this.fillBar(this.energy, this.state.energy);
     this.chargeCounter.setCount(this.player.state.charges);
     this.updateTimer();
-    this.updatePlayerSound();
   }
 
   private placeMenuButtons()
@@ -288,18 +288,29 @@ export class UIScene extends Phaser.Scene
     this.leaderBoard.setAlpha(R_SCORE_ALPHA);
     this.leaderBoard.setVisible(false);
     this.eventsScene.on("scoresVisible", (isVisible: boolean) => this.leaderBoard.setVisible(isVisible));
-    this.eventsScene.on("scores", (scores: [string, number, number][]) => this.leaderBoard.setScores(scores));
+    this.eventsScene.on("scores", (scores: [string, number, number][]) =>
+      this.leaderBoard.setScores(scores));
     this.eventsScene.once("endGame", () =>
       {
-        this.leaderBoard.setVisible(true)
+        this.leaderBoard.setVisible(true);
+        this.eventsScene.off("scoresVisible");
       });
   }
 
   private callbackMenu()
   {
-    this.scene.wake(EScenes.mainMenu).bringToTop();
-    this.scene.sleep(EScenes.game);
-    this.scene.sleep(EScenes.UI);
+    this.scene.wake(EScenes.mainMenu, {gameEnded: !this.sim.isActive()}).bringToTop();
+    if (this.sim.isActive())
+    {
+      this.scene.sleep(EScenes.game);
+      this.scene.sleep(EScenes.UI);
+    }
+    else
+    {
+      console.log("stopping");
+      this.scene.stop(EScenes.game).bringToTop();
+      this.scene.stop(EScenes.UI).bringToTop();
+    }
     this.network.sock.emit("leaveMatch");
   }
 
@@ -322,17 +333,7 @@ export class UIScene extends Phaser.Scene
   {
     this.audio = new AudioSystem(this, this.player.config.audio);
     this.music = this.sound.add(this.sim.mapConfig.worldConfig.music,
-      {volume: 0.2, loop: true, source: {x: -1000, y: -1000}});
+      {volume: 0.15, loop: true, source: {x: 0, y: 0}});
     this.music.play();
-    this.sound.setListenerPosition(-1000, -1000);
-    this.audio.setPosition(-1000, -1000);
   }
-
-  private updatePlayerSound()
-  {
-    const soundKey = this.player.getSound();
-    if (soundKey[0] !== undefined)
-      this.audio!.play(soundKey as [keyof ISoundProfile, number]);
-  }
-
 }

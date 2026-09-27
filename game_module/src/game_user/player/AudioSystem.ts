@@ -22,7 +22,7 @@ export class AudioSystem
   sounds:       Map<keyof ISoundProfile, Phaser.Sound.BaseSound>;
   soundCurrent: Phaser.Sound.BaseSound | undefined;
   keyCurrent:   string | undefined;
-  endTick:      number;
+  startTick:      number;
   scene:        Phaser.Scene;
 
 
@@ -32,7 +32,7 @@ export class AudioSystem
     this.soundModes = profile;
     this.sounds = new Map<keyof ISoundProfile, Phaser.Sound.BaseSound>();
     this.keyCurrent = undefined;
-    this.endTick = 0;
+    this.startTick = 0;
     for (const [key, value] of Object.entries(this.soundModes))
     {
       const sound = this.scene.sound.add(value);
@@ -43,29 +43,20 @@ export class AudioSystem
   play(soundKey: [keyof ISoundProfile, number])
   {
     if (!this.soundModes[soundKey[0]]
-      || this.keyCurrent === soundKey[0]
-      || soundKey[1] === this.endTick)
+      || (this.keyCurrent === soundKey[0] && this.startTick === soundKey[1]))
       return ;
     if (this.soundCurrent)
       this.soundCurrent.stop();
     this.keyCurrent = soundKey[0];
-    this.endTick = soundKey[1];
+    this.startTick = soundKey[1];
     this.soundCurrent = this.sounds.get(soundKey[0]);
     this.soundCurrent!.once("complete", () =>
     {
       this.keyCurrent = undefined;
       this.soundCurrent = undefined;
     });
+    console.log("playing sound", this.soundModes[soundKey[0]], soundKey[1]);
     this.soundCurrent!.play();
-  }
-
-  update(x: number, y: number)
-  {
-    if (this.soundCurrent === undefined)
-      return ;
-    const sound = this.soundCurrent as Phaser.Sound.WebAudioSound;
-    sound.x = x;
-    sound.y = y;
   }
 
   destroy()

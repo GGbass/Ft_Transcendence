@@ -1,6 +1,6 @@
 {
-  "label": "cave_1",
-  "title": "DUEL CAVE",
+  "label": "fortress",
+  "title": "FORTRESS",
   "physics": {"gravity": 0.003},
   "numPlayers": 2,
   "duration": 600,

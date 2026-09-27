@@ -86,7 +86,7 @@ export class Projectile extends GameObject
     if (this.soundPlayed || !this.hit)
       return [undefined, 0];
     this.soundPlayed = true;
-    return ["hit", 1];
+    return ["attack", this.matter.tick];
   }
 
   //should be incorporated into the global collision event handler
@@ -127,5 +127,4 @@ export class Projectile extends GameObject
   {
     this.sprite = undefined;
   }
-
 }

@@ -14,6 +14,10 @@
       "inertia": "Infinity"
     }
   },
+  "audio":
+  {
+    "hit": "potion"
+  },
   "typePickup": "heal",
   "effect": 50
 }

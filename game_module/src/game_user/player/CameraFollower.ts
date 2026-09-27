@@ -1,3 +1,4 @@
+import { DF_GAME_HEIGHT, DF_GAME_WIDTH } from "@/game_common/main/main";
 
 export class CameraController
 {
@@ -6,7 +7,7 @@ export class CameraController
 
   constructor (sprite: Phaser.GameObjects.Sprite, bounds: Phaser.Geom.Rectangle)
   {
-    const config = {size: {height: 1600,width: 900}, deadzone: {height: 0, width: 120 }, lerp: 0.7};
+    const config = {size: {height: DF_GAME_HEIGHT,width: DF_GAME_WIDTH}, deadzone: {height: 0, width: 120 }, lerp: 0.7};
     this.sprite = sprite;
     this.camera = sprite.scene.cameras.main.startFollow(sprite, true, config.lerp,config.lerp,0,-50);
     this.camera.setBounds(bounds.x + 1, bounds.y + 1, bounds.width - 1, bounds.height - 1);

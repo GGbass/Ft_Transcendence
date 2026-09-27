@@ -20,7 +20,7 @@
   },
   "audio":
   {
-    "hit": "arrow_hit"
+    "attack": "arrow_hit"
   },
   "speed": 15,
   "meta": { "atlas": "arrow_atlas.json" }

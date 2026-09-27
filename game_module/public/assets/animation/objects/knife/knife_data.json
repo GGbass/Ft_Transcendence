@@ -20,7 +20,7 @@
   },
   "audio":
   {
-    "hit": "knife_land"
+    "attack": "knife_land"
   },
   "speed": 15,
   "meta": { "atlas": "knife_atlas.json" }

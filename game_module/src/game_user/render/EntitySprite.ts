@@ -23,6 +23,7 @@ export class EntitySprite
   animator?: Animator;
   nick?: NickNameBar;
   audio?: AudioSystem;
+  camera: Phaser.Cameras.Scene2D.Camera;
   debugHitbox: Phaser.GameObjects.RenderTexture;
   debugBoxes: Phaser.GameObjects.RenderTexture[];
 
@@ -37,6 +38,7 @@ export class EntitySprite
     this.facing = 1;
     this.offset = {x:hitbox.xOffset, y: hitbox.yOffset};
     this.sprite.setScale(hitbox.scale ?? 1);
+    this.camera = this.scene.cameras.main;
     if (parent.config && parent.config.audio)
       this.audio = new AudioSystem(this.scene, parent.config.audio);
     if (DEBUG_MODE)
@@ -82,11 +84,23 @@ export class EntitySprite
   private updateSound(pos: Matter.Vector)
   {
     let soundKey: [keyof ISoundProfile | undefined, number] = [undefined, 0];
+    if (!this.camera.worldView.contains(pos.x, pos.y))
+      return ;
     if (this.parent.getSound)
       soundKey = this.parent.getSound();
     if (soundKey[0] !== undefined)
       this.audio!.play(soundKey as [keyof ISoundProfile, number]);
-    this.audio!.update(pos.x, pos.y);
+  }
+
+  playSound(soundKey: [keyof ISoundProfile, number])
+  {
+    if (this.audio?.soundModes[soundKey[0]])
+    {
+      const pos = {x: this.sprite.x, y: this.sprite.y};
+      if (!this.camera.worldView.contains(pos.x, pos.y))
+        return ;
+      this.audio.play(soundKey);
+    }
   }
 
   destroy()
@@ -96,7 +110,10 @@ export class EntitySprite
     this.debugBoxes?.forEach((box) => box.destroy());
     this.nick?.destroy();
     this.health?.destroy();
-    this.audio?.destroy();
+    if (this.audio && this.audio.soundCurrent)
+      this.audio.soundCurrent.once("complete", () => this.audio?.destroy());
+    else
+      this.audio?.destroy();
     this.parent.sprite = undefined;
   }
 

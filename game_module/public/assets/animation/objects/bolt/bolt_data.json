@@ -20,7 +20,7 @@
   },
   "audio":
   {
-    "hit": "spell_hit"
+    "attack": "spell_hit"
   },
   "speed": 7,
   "meta": { "atlas": "bolt_atlas.json" }

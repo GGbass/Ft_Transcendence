@@ -154,7 +154,10 @@ export class Player extends GameObject
       return false;
     const dir = Normalize(this.body.position.x - hitOrigin.x);
     if (this.state.action === EPlayerActionTypes.block && this.state.facing === -dir)
+    {
+      this.gainCharge(1);
       return false;
+    }
     this.state.hp -= damage;
     this.state.lastHit = id;
     if (this.state.hp < 1)
@@ -204,22 +207,23 @@ export class Player extends GameObject
 
   getSound(): [keyof ISoundProfile | undefined, number]
   {
-    let endTick = this.state.actionEnd - this.state.actionStep + this.matter.tick;
+    if (this.state.actionStep !== 1)
+      return [undefined, 0];
     switch (this.state.action)
     {
       case EPlayerActionTypes.hit:
       case EPlayerActionTypes.dead:
-        return ["hit", endTick];
+        return ["hit", this.matter.tick];
       case EPlayerActionTypes.melee:
-        return ["attack", endTick];
+        return ["attack", this.matter.tick];
       case EPlayerActionTypes.dodge:
-        return ["dash", endTick];
+        return ["dash", this.matter.tick];
       case EPlayerActionTypes.ranged:
-        return ["secondary", endTick];
+        return ["secondary", this.matter.tick];
       case EPlayerActionTypes.special:
-        return ["special", endTick];
+        return ["special", this.matter.tick];
       default:
-        return [undefined, endTick];
+        return [undefined, 0];
     }
   }
 
@@ -267,6 +271,7 @@ export class Player extends GameObject
   {
     if (this.state.action === EPlayerActionTypes.dead && this.isLastStep() && this.state.isReady)
     {
+      this.state.action = EPlayerActionTypes.move;
       this.state.isReady = false;
       this.events.emit("dead", this.id);
     }

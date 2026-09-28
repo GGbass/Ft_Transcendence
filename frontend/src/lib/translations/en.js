@@ -120,4 +120,14 @@ export default {
 		},
 	],
 	/* home features end */
+
+	/* friends */
+	friendsTitle: "Friends",
+	noFriends: "No friends yet.",
+	friendsEmpty: "No friends yet",
+	friendStatus: { online: "Online", ingame: "In game", offline: "Offline" },
+	friendAddPlaceholder: "Add a friend by username",
+	friendAddButton: "Add",
+	friendAddFailed: "Could not add that friend. Please try again.",
+	/* friends end */
 };

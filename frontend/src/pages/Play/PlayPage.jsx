@@ -4,6 +4,7 @@ import { translations } from "../../lib/translations";
 import { GAME_FRONTEND_ORIGIN, gameFrontendUrl } from "../../lib/serviceOrigins";
 
 import PageBackground from "../../components/imgs/PageBackground/HomeBackground.jsx";
+import FriendPanel from "../../components/Friends/FriendPanel.jsx";
 import config from "../../../../game_module/public/config/config.json";
 
 const GAME_WIDTH = config.server.windowWidth + 300;
@@ -69,6 +70,8 @@ export default function PlayPage({ selectedLanguage }) {
 
 	return (
 		<PageBackground>
+		<FriendPanel selectedLanguage={selectedLanguage}>
+		</FriendPanel>
 			<div className="PlayPage">
 				<h1>{currentTranslations.navPlay}</h1>
 				<p> </p>

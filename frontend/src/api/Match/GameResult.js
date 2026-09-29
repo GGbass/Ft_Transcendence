@@ -1,9 +1,9 @@
 [
 	{GameResult:
 	{
-		MatchId: "m-10293",
-		Mode: "Competitivo 5v5",
-		Map: "Valle Oscuro",
+		MatchId: string,
+		Mode: string,
+		Map: string,
 		Duration: "24:15",
 		Timestamp: "Hace 2 horas",
 		Result: "WIN", // "WIN" | "LOSS" | "DRAW"

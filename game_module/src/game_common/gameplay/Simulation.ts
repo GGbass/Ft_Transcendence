@@ -9,7 +9,7 @@ import { EventQueue } from "../utility/EventQueue";
 import EventEmitter from "eventemitter3";
 import { IProjectileParams } from "../gameobjects/Projectile";
 import { Pickup } from "../gameobjects/Pickup";
-import { Constructors, MatterData } from "../utility/Constructors";
+import { Constructors, MatterData, ObjectConstructData } from "../utility/Constructors";
 
 type EventInput = { type: "input", input: PlayerInput };
 type EventSpawn = { type: "spawnPlayer", id: number };
@@ -76,6 +76,7 @@ export class Simulation
   protected params: GameParams;
   protected eventsGame: GameEvents;
   protected isConstructed: boolean;
+  protected spawners: Matter.Vector[];
   readonly config: GameConstructData;
   readonly mapConfig: GameMap;
 
@@ -84,6 +85,7 @@ export class Simulation
     this.isConstructed = false;
     this.mapConfig = mapConfig;
     this.config = config;
+    this.spawners = [];
     this.eventQueue = new EventQueue<TickEvents>(config.server.lookback);
     this.eventsGame = new GameEvents();
     this.initializeParams(mapConfig.worldConfig);
@@ -92,6 +94,7 @@ export class Simulation
       this.matter = matter;
       this.factory = new GameObjectFactory(this.matter, config, this.eventsGame);
       this.isConstructed = true;
+      this.setSpawners();
       this.addListeners();
       this.onConstructed();
     }).catch((reason: any) => console.log("failed to create match:", reason));
@@ -138,10 +141,11 @@ export class Simulation
   spawnPlayer(id: number, reset: boolean)
   {
     const player = this.matter.dynamics.get(id) as Player;
-    if (!player)
+    if (!player || this.spawners.length === 0)
       return ;
-    //some game logic here
-    Body.setPosition(player.body, {x: 400, y: 300});
+    let randomSpawnId = 0;
+    randomSpawnId = (this.matter.tick + id) % this.spawners.length;
+    Body.setPosition(player.body, this.spawners[randomSpawnId]);
     if (reset)
       player.reset();
   }
@@ -291,6 +295,15 @@ export class Simulation
     const pickup = gameObject as Pickup;
     pickup.despawn();
     this.addEvent(pickup.state.respawnDelay! + this.matter.tick, {type: "spawnItem", pickup});
+  }
+
+  private setSpawners()
+  {
+    this.mapConfig.worldConfig.objects.forEach((obj: ObjectConstructData) =>
+    {
+      if (obj.type === GameObjectType.spawnPoint)
+        this.spawners.push({x: obj.x, y: obj.y});
+    })
   }
 
   debugPlayerState()

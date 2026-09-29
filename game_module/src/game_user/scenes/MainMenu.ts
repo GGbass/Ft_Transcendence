@@ -19,7 +19,7 @@ import * as Parsers from '@/game_common/utility/Parsers';
 const MM_MAX_MSGS = 7;
 const MM_MAX_MSG_LENGTH = 50;
 const MM_MSG_POS_X = 0.38;
-const MM_MSG_POS_Y = 0.23;
+const MM_MSG_POS_Y = 0.27;
 const MM_MSGB_SIZE = 0.25;
 const MM_HERO_WIDTH = 0.1;
 const MM_HERO_POS_X = 0.6;
@@ -69,6 +69,7 @@ export class MainMenu extends Scene
     // get language setting
     const language = "ENGLISH";
     this.dialogue = IDictionaries[language];
+    this.network = new PlayerNetwork();
     this.options = {hero: -1, map: -1, heroPos: {x: -100, y: -100}, mapPos: {x: -100, y: -100}, menu: EActiveMenu.none, status: {state: EPlayerGameStatus.offline}};
   }
 
@@ -76,14 +77,15 @@ export class MainMenu extends Scene
   {
     this.config = this.cache.json.get("config");
     this.preloadTextures();
+    this.preloadAudio();
   }
 
   create ()
   {
     this.parseConfig();
+    this.registry.set("g_config", this.config);
     const background = this.add.image(0, 0, this.config.maps[0].background.label).setOrigin(0,0);
     background.setScale(this.window.w / background.width, this.window.h / background.height);
-    this.registry.set("g_config", this.config);
     const offlineMode = new URLSearchParams(window.location.search).get("mode") === "offline";
     this.placeMessageBoard();
     this.createMenus();
@@ -94,6 +96,12 @@ export class MainMenu extends Scene
       return;
     }
     this.connectToServer();
+    this.events.on("wake", (_sys: Phaser.Scenes.Systems, data?: { gameEnded: boolean }) =>
+    {
+      this.updateStatus();
+      if (data?.gameEnded)
+        this.log(this.dialogue.MSG_GAME_END);
+    }, this);
     this.registry.set("g_network", this.network);
   }
 
@@ -115,13 +123,17 @@ export class MainMenu extends Scene
     {
       this.scene.wake(EScenes.game)
       this.scene.wake(EScenes.UI);
-      this.scene.sleep();
+      this.network.sock.once("gameReady", () => this.scene.sleep());
       this.network.sock.emit("playerReady");
     }
     else
       this.scene.launch(EScenes.game, this.config.maps[this.options.map]);
     this.scene.bringToTop();
-    this.network.sock.once("gameReady", () => this.setStatus(EPlayerGameStatus.game));
+    this.network.sock.once("gameReady", () =>
+    {
+      this.log(this.dialogue.MSG_GAME_START);
+      this.setStatus(EPlayerGameStatus.game);
+    });
   }
 
   stopGame()
@@ -218,21 +230,23 @@ export class MainMenu extends Scene
 
   private callbackFindButton()
   {
-    if (this.options.status.state === EPlayerGameStatus.offline)
-      return ;
-    if (this.options.status.state === EPlayerGameStatus.game
-      || this.options.status.state === EPlayerGameStatus.ready)
+    switch(this.options.status.state)
     {
-      this.setStatus(EPlayerGameStatus.queue);
-      this.findGame();
-      return ;
-    }
-    if (this.options.status.state === EPlayerGameStatus.queue)
-    {
-      this.network.sock.emit("leaveMatch");
-      this.setStatus(EPlayerGameStatus.ready);
-      this.stopGame();
-      this.log(this.dialogue.MSG_SEARCH_CANCELLED);
+      case EPlayerGameStatus.connectingServer:
+        return ;
+      case EPlayerGameStatus.offline:
+        this.connectToServer();
+        return ;
+      case EPlayerGameStatus.game:
+      case EPlayerGameStatus.ready:
+        this.setStatus(EPlayerGameStatus.queue);
+        this.findGame();
+        return ;
+      case EPlayerGameStatus.queue:
+        this.network.sock.emit("abandonMatch");
+        this.setStatus(EPlayerGameStatus.ready);
+        this.stopGame();
+        this.log(this.dialogue.MSG_SEARCH_CANCELLED);
     }
   }
 
@@ -247,21 +261,31 @@ export class MainMenu extends Scene
 
   private connectToServer()
   {
-    this.network = new PlayerNetwork();
-    this.network.setCallback("reconnect_attempt", this.callbackConnectionFail, this);
-    this.network.setCallback("open", () => {
-      this.connectionAttempts = 1;
-      this.requestStatus();
-      this.log(this.dialogue.MSG_CONNECTION_SUCCESS);
-    }, this);
+    this.connectionAttempts = 1;
+    this.network.setCallback("reconnect_failed", this.callbackServerOffline, this);
+    this.network.setCallback("reconnect", this.callbackConnectionSuccess, this);
+    this.network.setCallback("open", this.callbackConnectionSuccess, this);
     this.network.setCallback("close", this.callbackConnectionLost, this);
+    this.network.setCallback("error", this.callbackConnectionFail, this);
+    this.network.setCallback("reconnect_attempt", this.callbackReconnectFail, this);
     this.log(this.dialogue.MSG_CONNECTING);
-    this.network.connect(serverURL);
+    this.setStatus(EPlayerGameStatus.connectingServer);
+    this.network.connect(serverURL); //should be replaced in settings
   }
 
-  private requestStatus()
+  private updateStatus()
   {
-    this.network.sock.on("playerStatus", (status) => {
+    if (!this.network.sock || this.network.sock.disconnected)
+      this.setStatus(EPlayerGameStatus.connectingServer);
+    this.sendRequestStatus();
+  }
+
+  private sendRequestStatus()
+  {
+    if (!this.network.sock)
+      return;
+    this.network.sock.once("playerStatus", (status) =>
+    {
       this.setStatus(status.state);
       this.setSelectedItems(status.map, status.hero);
     });
@@ -270,21 +294,24 @@ export class MainMenu extends Scene
 
   private findGame()
   {
-    this.network.sock.once("joinStatus", (status: number) => {
-        if (status === 0)
-        {
-          this.log(this.dialogue.MSG_MATCH_FOUND);
-          this.log(this.dialogue.MSG_AWAITING_PLAYERS);
-          this.setStatus(EPlayerGameStatus.queue);
-          this.startGame();
-        }
-    });
     const gameParams = {map: this.config.maps[this.options.map].label,
                         hero: this.config.characters[this.options.hero].label};
-    this.network.sock.emit("joinMatch", gameParams.map, gameParams.hero);
     const gameTitles = {map: this.config.maps[this.options.map].title,
                         hero: this.config.characters[this.options.hero].title};
+
+    this.updateStatus();
+    this.network.sock.once("joinStatus", (status: number) =>
+    {
+      if (status === 0)
+      {
+        this.log(this.dialogue.MSG_MATCH_FOUND);
+        this.log(this.dialogue.MSG_AWAITING_PLAYERS);
+        this.setStatus(EPlayerGameStatus.queue);
+        this.startGame();
+      }
+    });
     this.log(this.dialogue.MSG_SEARCHING_FOR + `:\n${gameTitles.map} - ${gameTitles.hero}`);
+    this.network.sock.emit("joinMatch", gameParams.map, gameParams.hero);
   }
 
   private setStatus(status: EPlayerGameStatus)
@@ -293,7 +320,11 @@ export class MainMenu extends Scene
     switch(status)
     {
       case EPlayerGameStatus.offline:
-        this.buttonFind.setText(this.dialogue.OFFLINE);
+        this.buttonFind.setText(this.dialogue.CONNECT);
+        this.setMenusInteractive(true);
+        break ;
+      case EPlayerGameStatus.connectingServer:
+        this.buttonFind.setText(this.dialogue.CONNECTING);
         this.setMenusInteractive(true);
         break ;
       case EPlayerGameStatus.game:
@@ -318,16 +349,38 @@ export class MainMenu extends Scene
 
   private callbackConnectionFail()
   {
+    if (this.options.status.state === EPlayerGameStatus.connectingServer)
+      return ;
+    this.log(this.dialogue.MSG_CONNECTION_FAILED);
+  }
+
+  private callbackReconnectFail()
+  {
     this.connectionAttempts++;
     this.log(`${this.dialogue.MSG_CONNECTION_ATTMT}: ${this.connectionAttempts}`);
+  }
+
+  private callbackConnectionSuccess()
+  {
+    this.connectionAttempts = 1;
+    this.sendRequestStatus();
+    this.log(this.dialogue.MSG_CONNECTION_SUCCESS);
   }
 
   private callbackConnectionLost()
   {
     this.log(this.dialogue.MSG_CONNECTION_FAILED);
     this.log(this.dialogue.MSG_CONNECTING);
-    this.setStatus(EPlayerGameStatus.offline);
+    this.setStatus(EPlayerGameStatus.connectingServer);
+    this.stopGame();
     this.network.connect(serverURL);
+  }
+
+  private callbackServerOffline()
+  {
+    this.log(this.dialogue.MSG_CONNECTION_FAILED);
+    this.setStatus(EPlayerGameStatus.offline);
+    this.stopGame();
   }
 
   private setSelectedItems(mapLabel?: string, heroLabel?: string)
@@ -365,6 +418,8 @@ export class MainMenu extends Scene
       this.load.json(map.data.label, map.data.fileName);
       this.load.image(map.mapImage.label, map.mapImage.fileName);
       this.load.image(map.background.label, map.background.fileName);
+      if (map.backLayers)
+        map.backLayers.forEach((file) => this.load.image(file.label, file.fileName));
     });
     this.events.emit("progress", 0.5);
     this.config.characters.forEach((player: PlayerConfig) => {
@@ -382,6 +437,11 @@ export class MainMenu extends Scene
     });
     this.events.emit("progress", 1);
     this.load.start();
+  }
+
+  private preloadAudio()
+  {
+    this.config.audio.forEach((file) => this.load.audio(file.label, file.fileName));
   }
 
   private parseConfig()

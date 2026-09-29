@@ -73,7 +73,6 @@ export const PhaserGame = forwardRef<IRefPhaserGame, IProps>(function PhaserGame
       document.addEventListener('visibilitychange', handleVisibilityChange);
       const handleSceneReady = (scene_instance: Phaser.Scene) =>
       {
-        console.log("scene ready received", scene_instance);
           currentScene = scene_instance;
           if (currentActiveScene && typeof currentActiveScene === 'function')
           {

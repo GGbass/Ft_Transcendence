@@ -31,12 +31,13 @@
     "speedBase": 7.5,
     "maxHP": 100,
     "maxEnergy": 100,
-    "jumpForce": 25,
+    "jumpForce": 20,
     "airDamping": 0.7,
     "poise": 0.2,
     "gravity": 0.015,
     "regen": 0.5,
-    "cooldown": 60
+    "cooldown": 60,
+    "charges": 3
   },
   "moves": [
     {
@@ -75,6 +76,13 @@
       "cost": 20
     }
   ],
+  "audio":
+  {
+    "hit": "monk_hit",
+    "attack": "punch",
+    "special": "earth_punch",
+    "dash": "dash"
+  },
   "meta": {
     "atlas": "ground_monk_atlas.json"
   }

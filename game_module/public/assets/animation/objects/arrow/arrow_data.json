@@ -18,6 +18,10 @@
       "inertia": "Infinity"
     }
   },
+  "audio":
+  {
+    "attack": "arrow_hit"
+  },
   "speed": 15,
   "meta": { "atlas": "arrow_atlas.json" }
 }

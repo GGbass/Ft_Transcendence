@@ -37,14 +37,15 @@
     "poise": 0.5,
     "gravity": 0.015,
     "regen": 0.5,
-    "cooldown": 60
+    "cooldown": 60,
+    "charges": 3
   },
   "moves": [
     {
       "type": 0,
-      "duration": 28,
-      "start": 16,
-      "end": 24,
+      "duration": 24,
+      "start": 12,
+      "end": 20,
       "damage": 30,
       "cost": 20,
       "box": { "x": 60, "y": 0, "height": 40, "width": 60 }
@@ -77,6 +78,14 @@
       "cost": 20
     }
   ],
+  "audio":
+  {
+    "hit": "blade_hit",
+    "attack": "knife",
+    "special": "metal_spikes",
+    "secondary": "knife_throw",
+    "dash": "dash"
+  },
   "meta": {
     "atlas": "metal_bladekeeper_atlas.json"
   }

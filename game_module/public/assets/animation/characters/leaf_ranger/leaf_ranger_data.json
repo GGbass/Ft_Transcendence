@@ -37,7 +37,8 @@
     "poise": 0.5,
     "gravity": 0.015,
     "regen": 0.5,
-    "cooldown": 60
+    "cooldown": 60,
+    "charges": 3
   },
   "moves": [
     {
@@ -77,6 +78,14 @@
       "cost": 20
     }
   ],
+  "audio":
+  {
+    "hit": "elf",
+    "attack": "arrow_poke",
+    "special": "electric_strike",
+    "secondary": "elf_shoot",
+    "dash": "dash"
+  },
   "meta": {
     "atlas": "leaf_ranger_atlas.json"
   }

@@ -5,13 +5,12 @@ import { PlayerSimulation } from '../gameplay/PlayerSimulation';
 import { GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
 import { Snapshot } from '@/game_common/gameplay/Simulation';
 import { EPlayerActionTypes, Player } from '@/game_common/gameobjects/Player';
-import { GameObject } from '@/game_common/gameobjects/GameObject';
+import { GameObject, GameObjectType } from '@/game_common/gameobjects/GameObject';
 import { SpriteFactory } from '../render/SpriteFactory';
 import { EntitySprite } from '../render/EntitySprite';
 import { EventBus } from '@/game_common/main/EventBus';
-import { DF_GAME_WIDTH, EScenes } from '@/game_common/main/main';
-
-
+import { DF_GAME_HEIGHT, DF_GAME_WIDTH, EScenes } from '@/game_common/main/main';
+import Matter from 'matter-js';
 
 
 export class GameScene extends Scene
@@ -21,7 +20,7 @@ export class GameScene extends Scene
   sim:                PlayerSimulation;
   spriteFactory:      SpriteFactory;
   nickList:           Map<number, string>;
-  private back:       Phaser.GameObjects.Image;
+  scores:             Array<[string, number, number]>;
   private overlay:    Phaser.GameObjects.Image;
   private config:     GameConstructData;
   private mapConfig:  GameMap;
@@ -29,13 +28,10 @@ export class GameScene extends Scene
   constructor ()
   {
     super(EScenes.game);
-    //some loading screen probably
   }
 
   preload()
   {
-    this.load.image("lava_bottom", "assets/animation/objects/obstacles/lava_bottom.png");
-    this.load.atlas("lava", "assets/animation/objects/obstacles/lava_long.png", "assets/animation/objects/obstacles/lava_long.json");
   }
 
   init(mapConfig: GameMap)
@@ -50,45 +46,40 @@ export class GameScene extends Scene
   {
     this.sim = new PlayerSimulation(this.mapConfig, this.config, this.events);
     this.constructTilemap(this.mapConfig);
-    this.events.once("worldConstructed", () => {
-      this.network.sock.once("playerReady", (snap: Snapshot, id: number) => {
+    this.events.once("worldConstructed", () =>
+    {
+      this.network.sock.once("playerInfo", (snap: Snapshot, id: number) =>
+      {
         this.sim.importSnapshot(snap);
         this.reconcileSprites();
-        const playerSprite = this.spriteFactory.getSprite(id);
-        this.player = new PlayerClient(playerSprite!.sprite, this.overlay.getBounds());
-        this.player.localId = id;
-        this.player.player = this.sim.getObjectMap().get(id) as Player;
-        this.addListeners();
-        this.scene.launch(EScenes.UI, [this.player.player, this.sim]);
+        this.constructPlayerClient(id);
+        this.addControllListeners();
+        this.addAudioEventListeners();
         this.expectUpdates();
-      })
-      this.network.sock.emit("playerReady");
+        this.events.once("UISceneConstructed", () => this.network.sock.emit("playerReady"));
+        this.scene.launch(EScenes.UI, [this.player.player, this.sim, this]);
+      });
+      this.network.sock.emit("playerLoading");
     })
     EventBus.emit('current-scene-ready', this);
-    console.log("game scene ready");
   }
 
 	update(time: number, delta: number): void
   {
-    if (this.sim.isActive())
+    if (!this.sim.isActive())
+      return;
+    this.sim.reconcile();
+    if (this.sim.update())
     {
-      this.sim.reconcile();
-      if (this.sim.update())
+      const input = this.sim.getInput();
+      if (input)
       {
-        const input = this.sim.getInput();
-        if (input)
-        {
-          this.network.sock.emit("input", this.sim.getTick(), input);
-          this.sim.addEvent(this.sim.getTick(), {type:"input", input: input});
-        }
+        this.network.sock.emit("input", this.sim.getTick(), input);
+        this.sim.addEvent(this.sim.getTick(), {type:"input", input: input});
       }
-      this.reconcileSprites();
     }
-    if (this.player)
-    {
-      const posCamera = this.player.camera.camera.midPoint;
-      this.back.setPosition(posCamera.x - this.back.width / 2, posCamera.y - this.back.height / 2);
-    }
+    this.reconcileSprites();
+    this.sound.setListenerPosition(this.player.sprite.x, this.player.sprite.y);
   }
 
   destroy()
@@ -119,50 +110,77 @@ export class GameScene extends Scene
   private expectUpdates()
   {
     this.network.sock.once("gameReady", (snap: Snapshot, nickList: [string, number][]) => {
-      console.log("game ready received");
       this.sim.importSnapshot(snap);
-      this.reconcileSprites();
-      this.nickList = new Map<number, string>(nickList.map(([playerId, localId]) => [localId, playerId]));
-      this.setNicknames();
-      this.scene.sleep(EScenes.mainMenu);
       this.sim.setTick(snap.tick);
+      this.reconcileSprites();
+      this.setNicknames(nickList);
+      this.scene.sleep(EScenes.mainMenu);
       this.sim.start();
       this.network.sock.on("snapShot", (snapshot: Snapshot) => this.sim.setLastSnap(snapshot));
+      this.network.sock.on("scores", (scores) => this.updateScores(scores));
+      this.network.setCallback("close", this.returnToMenu, this);
       this.events.on('resume', () => this.sim.refreshTimer());
-      // this.network.sock.on("gamePause", (tick: number, isPaused: boolean) => {
-      //   if (isPaused)
-      //     this.sim.pause();
-      //   else
-      //     this.sim.unpause()});
     })
   }
 
   private constructTilemap(mapConfig: GameMap)
   {
-    this.back =  this.add.image(0, 0, mapConfig.background.label).setOrigin(0,0);
-    const scale = DF_GAME_WIDTH / this.back.width;
-    this.back.setScale(scale);
-    this.back.setSize(this.back.width * scale, this.back.height * scale);
     const pos = mapConfig.worldConfig.offset as Matter.Vector;
     const overlayScale = mapConfig.worldConfig.scale;
+    let walls =  [];
+
+    const back = this.add.tileSprite(0, 0, DF_GAME_WIDTH, DF_GAME_HEIGHT, mapConfig.background.label).setOrigin(0,0);
+    if (mapConfig.backLayers)
+    {
+      for (const layer of mapConfig.backLayers)
+        walls.push(this.add.image(0, 0, layer.label).setOrigin(0, 0));
+    }
     this.overlay = this.add.image(pos.x * overlayScale, pos.y * overlayScale, this.mapConfig.mapImage.label);
     this.overlay.setScale(overlayScale).setOrigin(0,0);
     this.overlay.setSize(this.overlay.width * overlayScale, this.overlay.height * overlayScale);
+    if (walls)
+      walls.forEach((layer) => this.addLayer(layer, pos, 1));
+    this.addLayer(back, pos, 0.8);
     const decorObjects = this.mapConfig.worldConfig.decor;
     decorObjects.forEach((item: any) => this.placeDecorItem(item, this.mapConfig.worldConfig.scale));
   }
 
-  private addListeners()
+  private addLayer(image: Phaser.GameObjects.Image | Phaser.GameObjects.TileSprite, pos: Matter.Vector, scrollFactor: number)
   {
-    this.events.on("move", (dir: number) => {
-      console.log("move received");
-      this.sim.addInput({id: this.player.localId, x: dir});
-      });
+    const scale = this.overlay.width / image.width;
+    image.setScale(scale);
+    image.setSize(this.overlay.width, this.overlay.height);
+    image.setPosition(pos.x, pos.y);
+    image.setScrollFactor(scrollFactor);
+  }
+
+  private addControllListeners()
+  {
+    this.events.on("move", (dir: number) => this.sim.addInput({id: this.player.localId, x: dir}));
     this.events.on("jump", () => this.sim.addInput({id: this.player.localId, jump: true}));
     this.events.on("action", (type: EPlayerActionTypes) => this.sim.addInput({id: this.player.localId, action: type}));
   }
 
-    private placeDecorItem(item: any, scale: number)
+  private addAudioEventListeners()
+  {
+    this.events.on("soundOnDestroy", (id: number) =>
+    {
+      const entity = this.spriteFactory.getSprite(id);
+      if (entity === undefined)
+        return ;
+      entity.playSound(["hit", this.sim.getTick()]);
+    })
+  }
+
+  private constructPlayerClient(id: number)
+  {
+    const playerSprite = this.spriteFactory.getSprite(id);
+    this.player = new PlayerClient(playerSprite!, this.overlay.getBounds());
+    this.player.localId = id;
+    this.player.player = this.sim.getObjectMap().get(id) as Player;
+  }
+
+  private placeDecorItem(item: any, scale: number)
   {
     item.x *= scale;
     item.y *= scale;
@@ -178,13 +196,36 @@ export class GameScene extends Scene
     }
   }
 
-  private setNicknames()
+  private setNicknames(nickList: [string, number][])
   {
-    this.nickList.forEach((nick: string, id: number) => {
+    this.nickList = new Map<number, string>(nickList.map(([playerId, localId]) => [localId, playerId]));
+    const maxLength = this.config.server.maxNickLength ?? 8;
+    this.nickList.forEach((nick: string, id: number) =>
+    {
+      if (nick.length > maxLength)
+      {
+        nick = nick.slice(0, maxLength - 1) + '.';
+        this.nickList.set(id, nick);
+      }
       const sprite = this.spriteFactory.getSprite(id);
       if (!sprite)
         return ;
       sprite.nick?.setNick(nick);
     })
+    const scores = Array.from(this.nickList.values(), (nick: string) => [nick, 0, 0]);
+    this.events.emit("scores", scores);
+  }
+
+  private updateScores(scores: [number, number, number][])
+  {
+    const table = scores.map((item: [number, number, number]) => [this.nickList.get(item[0]), item[1], item[2]]);
+    this.events.emit("scores", table);
+  }
+
+  private returnToMenu(gameEnded: boolean)
+  {
+    this.scene.wake(EScenes.mainMenu, {gameEnded: gameEnded}).bringToTop();
+    this.scene.stop(EScenes.UI);
+    this.scene.stop(EScenes.game);
   }
 }

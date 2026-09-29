@@ -102,7 +102,7 @@ export function cutFrames(scene: Phaser.Scene, labelAtlas: string, frame: IFrame
         start: 0,
         end: frame.numberFrames - 1
       }),
-    frameRate: frame.duration / frame.numberFrames,
+    frameRate: frame.numberFrames / frame.duration,
     repeat: -1
   });
 }

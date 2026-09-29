@@ -36,14 +36,15 @@
     "poise": 0.1,
     "gravity": 0.015,
     "regen": 0.5,
-    "cooldown": 60
+    "cooldown": 60,
+    "charges": 3
   },
   "moves": [
     {
       "type": 0,
-      "duration": 28,
-      "start": 16,
-      "end": 24,
+      "duration": 44,
+      "start": 20,
+      "end": 36,
       "damage": 30,
       "cost": 20,
       "box": { "x": 50, "y": -30, "height": 150, "width": 150 }
@@ -74,6 +75,13 @@
       "cost": 20
     }
   ],
+  "audio":
+  {
+    "hit": "knight_hit",
+    "attack": "sword",
+    "special": "fire_swing",
+    "dash": "dash"
+  },
   "meta": {
     "atlas": "fire_knight_atlas.json"
   }

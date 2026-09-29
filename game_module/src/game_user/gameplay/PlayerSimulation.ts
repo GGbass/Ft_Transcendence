@@ -5,6 +5,7 @@ import { GameConstructData, GameMap } from "../../game_common/utility/SharedConf
 import { Body} from "matter-js";
 import { RetroQueue } from "@/game_common/utility/RetroQueue";
 import { Animator } from "@/game_common/animation/Animator";
+import { EPlayerActionTypes } from "@/game_common/gameobjects/Player";
 
 interface SnapState
 {
@@ -34,6 +35,7 @@ export class PlayerSimulation extends Simulation
     const size = config.server.lookback;
     this.snaps = {isApplied: true, lookahead: this.config.server.lookahead / 2, snap: {tick:0, snaps: [], idLast: 0}, tickTimes: new RetroQueue<number>(size), lastCorrected: 0, speedFactor: 1};
     this.nickList = new Map<number, string>();
+    this.setAudioEventsListener();
   }
 
   override onConstructed(): void {
@@ -62,25 +64,44 @@ export class PlayerSimulation extends Simulation
 
   setLastSnap(snapshot: Snapshot)
   {
-    this.snaps.tickTimes.push(snapshot.tick, performance.now());
     if (this.snaps.snap.tick > snapshot.tick)
       return ;
+    console.log("snaps own, serv", this.matter.tick, snapshot.tick);
+    this.snaps.tickTimes.push(snapshot.tick, performance.now());
     this.snaps.snap = snapshot;
     this.snaps.isApplied = false;
   }
 
   reconcile()
   {
-    console.log("snap applied", this.snaps.isApplied);
     if (this.snaps.isApplied)
       return ;
+    let lookahead = this.snaps.lookahead;
     let currentTick = this.matter.tick;
+    let targetTick = this.snaps.snap.tick + lookahead;
+    if (Math.abs(currentTick - targetTick) > lookahead)
+      currentTick = targetTick;
     this.matter.tick = this.snaps.snap.tick;
     this.importSnapshot(this.snaps.snap);
-    for (let tick = this.snaps.snap.tick + 1; tick < currentTick; tick++)
+    while (this.matter.tick < currentTick)
       this.step();
     this.snaps.isApplied = true;
-    this.updateDelta(this.snaps.snap.tick + this.snaps.lookahead);
+    if (this.snaps.lastCorrected + this.config.server.lookback < targetTick)
+      this.updateDelta(targetTick);
+  }
+
+  private updateDelta(targetTick: number)
+  {
+    this.snaps.lastCorrected = this.matter.tick;
+    const front = this.snaps.tickTimes.front();
+    const back  = this.snaps.tickTimes.back();
+    if (front![0] <= back![0])
+      return ;
+    let delta = (front![1] - back![1]) / (front![0] - back![0]);
+    const error = this.matter.tick - targetTick;
+    const lookback = this.config.server.lookback;
+    delta *= (lookback + error) / lookback;
+    this.matter.timer.setDelay(delta);
   }
 
   importSnapshot(snapshot: Snapshot)
@@ -124,21 +145,9 @@ export class PlayerSimulation extends Simulation
       Object.assign(obj.params, snap.proj);
   }
 
-  private updateDelta(targetTick: number)
+  private setAudioEventsListener()
   {
-    let delta = this.matter.timer.delta;
-    if (this.snaps.lastCorrected + DF_CORRECTION_FRAMES < targetTick)
-    {
-      this.snaps.lastCorrected = this.matter.tick;
-      const front = this.snaps.tickTimes.front();
-      const back  = this.snaps.tickTimes.back();
-      if (front![0] <= back![0])
-        return ;
-      delta = (front![1] - back![1]) / (front![0] - back![0]);
-      const error = this.matter.tick - targetTick;
-      this.snaps.speedFactor = 1 + Math.max(-0.02, Math.min(0.02, error * DF_CORRECTION_FACTOR));
-    }
-    this.matter.timer.setDelay(delta * this.snaps.speedFactor);
+    this.eventsGame?.on("destroy", (id) => this.eventsScene?.emit("soundOnDestroy", id));
   }
 
   getObjectMap(): Map<number, GameObject>
@@ -169,6 +178,12 @@ export class PlayerSimulation extends Simulation
   offlineAddPlayer(label: string): GameObject | undefined
   {
     return this.factory.create(GameObjectType.player, label);
+  }
+
+  override endGame()
+  {
+    this.matter.isActive = false;
+    this.eventsScene?.emit("endGame");
   }
 
   // getInputCurrent(): PlayerInput | undefined

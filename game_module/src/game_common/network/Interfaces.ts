@@ -29,6 +29,7 @@ export interface MatchData {
 export enum EPlayerGameStatus
 {
   offline,
+  connectingServer,
   game,
   queue,
   ready
@@ -46,18 +47,20 @@ export interface GameServerEvents
   gameReady: (snap: Snapshot, nickList: [string, number][]) => void,
   joinStatus: (status: number) => void,
   playerStatus: (status: IPlayerGameParams) => void,
-  playerReady: (snap: Snapshot, id: number) => void,
+  playerInfo: (snap: Snapshot, id: number) => void,
   playerSpawn: (playerId: string, data: any) => void,
   snapShot: (snapshot: Snapshot) => void,
   matchList: (maps: string[]) => void,
   gamePause: (tick: number, isPaused: boolean) => void,
-  announce: (message: string) => void
+  announce: (message: string) => void,
+  scores: (scores: [number, number, number][]) => void
 }
 
 export interface GameClientEvents
 {
   selectHero: (label: string) => void,
   input: (tick: number, data: PlayerInput) => void,
+  playerLoading: () => void,
   playerReady: () => void,
   requestMatches: () => void,
   requestStatus: () => void,

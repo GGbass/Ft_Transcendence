@@ -1,7 +1,6 @@
 import Matter, { Body, Composite } from "matter-js";
-import { Constructors, Hitbox } from "../utility/Constructors";
+import { Constructors, Hitbox, MatterData } from "../utility/Constructors";
 import { MoverPlayer } from "../gameplay/MoverSimple";
-import { MatterData } from "../../game_server/utils/WorldConstructor";
 import { PlayerInput } from "../network/Interfaces";
 import { GameObject, GameObjectType, IObjectState } from "../gameobjects/GameObject";
 import { IFile } from "../utility/SharedConfig";
@@ -11,6 +10,7 @@ import { Normalize } from "../utility/Maths";
 import { GameEvents } from "../gameplay/Simulation";
 import { IAttackProfile } from "./PlayerActions";
 import { GameObjectFactory } from "../gameplay/Factory";
+import { ISoundProfile } from "@/game_user/player/AudioSystem";
 
 export interface PlayerConfig
 {
@@ -24,7 +24,8 @@ export interface PlayerConfig
   hitbox: Hitbox,
   moves: IAttackProfile[],
   durations: Array<number>,
-  params: IPlayerParams
+  params: IPlayerParams,
+  audio: ISoundProfile
 }
 
 export interface IPlayerParams
@@ -38,7 +39,8 @@ export interface IPlayerParams
   poise: number, // between 0 and 1, lower is tougher
   gravity: number,
   regen: number,
-  cooldown: number
+  cooldown: number,
+  charges: number
 }
 
 export interface IPlayerState extends IObjectState
@@ -103,18 +105,18 @@ export class Player extends GameObject
   {
     super(id, GameObjectType.player, config.label);
     this.params = config.params;
-    this.team = -id;
     this.config = config;
-    this.state = {groundContacts: 0, InputVelocity: 0, actionStep: 0, actionEnd: 1, isOnGround: false, action: EPlayerActionTypes.move, isReady: false, isInvulnerable: false, facing: 1, hp: this.params.maxHP, energy: this.params.maxEnergy, cooldown: 0, charge: 3}
     this.matter = matter;
     this.events = events;
+    this.team = -id;
+    this.soundState = {isPlayed: false, action: EPlayerActionTypes.move};
+    this.state = {groundContacts: 0, InputVelocity: 0, actionStep: 0, actionEnd: 1, isOnGround: false, action: EPlayerActionTypes.move, isReady: false, isInvulnerable: false, facing: 1, hp: this.params.maxHP, energy: this.params.maxEnergy, cooldown: 0, charges: this.params.charges, lastHit: 0};
     this.body = Constructors.constructBodyWithFeet(config.hitbox);
     this.gravity = {x: 0, y: matter.gravity * this.body.mass};
     this.body.plugin.gameObject = this;
     this.animModes = config.animModes;
     this.controller = new MoverPlayer(this, this.matter, factory);
     this.animator = new AnimatorPlayer(this, this.body, this.state);
-    // console.log("player created", this);
   }
 
   applyInput(input: PlayerInput)
@@ -127,7 +129,11 @@ export class Player extends GameObject
     if (input.jump)
       this.controller.jumpPlayer();
     if (input.action !== undefined)
-      this.controller.actionPlayer(input.action);
+    {
+      const changedAction = this.controller.actionPlayer(input.action);
+      if (changedAction)
+        this.isSoundPlayed = false;
+    }
   }
 
   update()
@@ -142,29 +148,33 @@ export class Player extends GameObject
     this.checkDead();
   }
 
-  beHit(damage: number, hitOrigin: Matter.Vector, id: number)
+  beHit(damage: number, hitOrigin: Matter.Vector, id: number): boolean
   {
     if (this.state.isInvulnerable)
-      return ;
+      return false;
     const dir = Normalize(this.body.position.x - hitOrigin.x);
     if (this.state.action === EPlayerActionTypes.block && this.state.facing === -dir)
-      return ;
+    {
+      this.gainCharge(1);
+      return false;
+    }
     this.state.hp -= damage;
     this.state.lastHit = id;
     if (this.state.hp < 1)
     {
       this.die(id);
-      return ;
+      return true;
     }
     this.controller.actionPlayer(EPlayerActionTypes.hit);
     this.bePushed(damage, dir);
+    return true;
   }
 
   die(id: number)
   {
     this.state.hp = 0;
     this.controller.actionPlayer(EPlayerActionTypes.dead);
-    Body.setVelocity(this.body, {x: 0, y:this.body.velocity.y});
+    Body.setVelocity(this.body, {x: 0, y: this.body.velocity.y});
     this.events.emit("frag", this.id, id);
   }
 
@@ -188,12 +198,44 @@ export class Player extends GameObject
     return true;
   }
 
+  gainCharge(charge: number)
+  {
+    this.state.charges -= charge;
+    if (this.state.charges < 0)
+      this.state.charges = 0;
+  }
+
+  getSound(): [keyof ISoundProfile | undefined, number]
+  {
+    if (this.state.actionStep !== 1)
+      return [undefined, 0];
+    switch (this.state.action)
+    {
+      case EPlayerActionTypes.hit:
+      case EPlayerActionTypes.dead:
+        return ["hit", this.matter.tick];
+      case EPlayerActionTypes.melee:
+        return ["attack", this.matter.tick];
+      case EPlayerActionTypes.dodge:
+        return ["dash", this.matter.tick];
+      case EPlayerActionTypes.ranged:
+        return ["secondary", this.matter.tick];
+      case EPlayerActionTypes.special:
+        return ["special", this.matter.tick];
+      default:
+        return [undefined, 0];
+    }
+  }
+
   reset()
   {
     this.state.action = EPlayerActionTypes.move;
+    this.state.InputVelocity = 0;
     this.state.isInvulnerable = false;
     this.state.isReady = true;
     this.state.hp = this.params.maxHP;
+    this.state.energy = this.params.maxEnergy;
+    this.state.charges = this.params.charges;
   }
 
   destroy()
@@ -229,6 +271,7 @@ export class Player extends GameObject
   {
     if (this.state.action === EPlayerActionTypes.dead && this.isLastStep() && this.state.isReady)
     {
+      this.state.action = EPlayerActionTypes.move;
       this.state.isReady = false;
       this.events.emit("dead", this.id);
     }

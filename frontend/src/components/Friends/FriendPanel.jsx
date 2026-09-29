@@ -1,6 +1,7 @@
 import "./FriendPanel.css";
 import { translations } from "../../lib/translations";
 import FriendHandler from "./FriendHandler";
+import NotificationPanel from "../Notify/NotificationPanel";
 
 const DEFAULT_FRIENDS = [
 	{ id: "1", name: "Ana", status: "online" },
@@ -62,7 +63,8 @@ function renderToggle(isOpen, onToggle, label) {
 export default function FriendPanel({
 	selectedLanguage,
 	friends: initialFriends = DEFAULT_FRIENDS,
-}) {
+})
+{
 	const currentTranslations = translations[selectedLanguage.code];
 	const [isOpen, setIsOpen] = useState(false);
 	const [friends, setFriends] = useState(initialFriends);
@@ -97,6 +99,7 @@ export default function FriendPanel({
 						onAdded={handleFriendAdded}
 					/>
 				</div>
+				<NotificationPanel selectedLanguage={selectedLanguage} />
 			</div>
 		</aside>
 	);

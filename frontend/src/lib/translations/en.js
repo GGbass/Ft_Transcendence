@@ -130,4 +130,12 @@ export default {
 	friendAddButton: "Add",
 	friendAddFailed: "Could not add that friend. Please try again.",
 	/* friends end */
+	notificationsTitle: "Alerts",
+	notificationsEmpty: "No notifications",
+	notificationLabels: {
+		friendRequest: "sent you a friend request",
+		accept: "Accept",
+		decline: "Decline",
+		dismiss: "Dismiss",
+	},
 };

@@ -3,6 +3,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../context/AuthProvider.jsx";
 import { languages, translations } from "../../lib/translations";
+import FriendPanel from "../Friends/FriendPanel.jsx";
 
 const navLinksOn = [
 	{ href: "/", key: "navHome" },
@@ -242,6 +243,13 @@ export default function Header({ selectedLanguage, onSelectLanguage }) {
 					selectedLanguage={selectedLanguage}
 					onSelect={onSelectLanguage}
 				/>
+				{
+					<div>
+					{isLogIn && (
+						<FriendPanel selectedLanguage={selectedLanguage}/>
+					)}
+					</div>
+				}
 			</div>
 		</header>
 	);

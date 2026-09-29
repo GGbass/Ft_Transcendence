@@ -131,4 +131,15 @@ export default {
 	friendAddButton: "Adicionar",
 	friendAddFailed: "Não foi possível adicionar esse amigo. Tente novamente.",
 	/* friends end */
+
+	/* notifications */
+	notificationsTitle: "Alertas",
+	notificationsEmpty: "Sem notificações",
+	notificationLabels: {
+		friendRequest: "enviou um pedido de amizade",
+		accept: "Aceitar",
+		decline: "Recusar",
+		dismiss: "Dispensar",
+	},
+	/* notifications end */
 };

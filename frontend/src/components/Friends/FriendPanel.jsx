@@ -99,7 +99,9 @@ export default function FriendPanel({
 						onAdded={handleFriendAdded}
 					/>
 				</div>
-				<NotificationPanel selectedLanguage={selectedLanguage} />
+				<div className="NotificationWrapper">
+					<NotificationPanel selectedLanguage={selectedLanguage} />
+				</div>
 			</div>
 		</aside>
 	);

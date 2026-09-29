@@ -6,6 +6,7 @@
 {
 	@apply fixed
 		right-0
+		py-12
 		top-72 /* below the FriendPanel tab; tune so the tabs don't overlap */
 		flex
 		items-start

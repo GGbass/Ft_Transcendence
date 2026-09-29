@@ -162,3 +162,9 @@
 		text-center
 		py-4;
 }
+
+.NotificationWrapper {
+	@apply flex
+		flex-col
+		gap-4;
+}

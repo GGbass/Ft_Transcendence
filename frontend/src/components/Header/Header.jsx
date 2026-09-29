@@ -7,7 +7,7 @@ import FriendPanel from "../Friends/FriendPanel.jsx";
 
 const navLinksOn = [
 	{ href: "/", key: "navHome" },
-	{ href: "/testing", key: "navTesting" },
+	{ href: "/profile", key: "navProfile" },
 	{ href: "/play", key: "navPlay" },
 ];
 

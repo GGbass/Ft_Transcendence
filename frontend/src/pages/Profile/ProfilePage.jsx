@@ -3,6 +3,7 @@ import PageBackground from "../../components/imgs/PageBackground/HomeBackground.
 import { translations } from "../../lib/translations";
 import { apiUrl } from "../../lib/serviceOrigins";
 import ProfileData from "./Profile.json";
+import EditProfile from "./EditProfile.jsx";
 import "./ProfilePage.css";
 
 // picks up any picture or gif dropped into ./avatars, keyed by filename
@@ -433,6 +434,7 @@ export default function ProfilePage({ selectedLanguage }) {
 				avatarError,
 				setAvatarError,
 				setProfile,
+				EditProfile,
 			})}
 		</PageBackground>
 	);

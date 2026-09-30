@@ -29,6 +29,7 @@ export interface MatchData {
 export enum EPlayerGameStatus
 {
   offline,
+  connectingServer,
   game,
   queue,
   ready
@@ -41,28 +42,38 @@ export interface IPlayerGameParams
   map?: string
 }
 
+type AnnounceFrag = { type: "frag", data: {id: number, author: number} };
+type AnnounceDead = { type: "dead", data: {id: number} };
+type AnnounceStart = { type: "start"};
+type AnnounceEnd = { type: "end"};
+
+export type AnnounceEvent = AnnounceDead | AnnounceFrag | AnnounceStart | AnnounceEnd;
+
 export interface GameServerEvents
 {
   gameReady: (snap: Snapshot, nickList: [string, number][]) => void,
   joinStatus: (status: number) => void,
   playerStatus: (status: IPlayerGameParams) => void,
-  playerReady: (snap: Snapshot, id: number) => void,
+  playerInfo: (snap: Snapshot, id: number) => void,
   playerSpawn: (playerId: string, data: any) => void,
   snapShot: (snapshot: Snapshot) => void,
   matchList: (maps: string[]) => void,
   gamePause: (tick: number, isPaused: boolean) => void,
-  announce: (message: string) => void
+  announce: (event: AnnounceEvent) => void,
+  scores: (scores: [number, number, number][]) => void
 }
 
 export interface GameClientEvents
 {
   selectHero: (label: string) => void,
   input: (tick: number, data: PlayerInput) => void,
+  playerLoading: () => void,
   playerReady: () => void,
   requestMatches: () => void,
   requestStatus: () => void,
   joinMatch: (map: string, hero: string) => void,
-  leaveMatch: () => void
+  leaveMatch: () => void,
+  abandonMatch: () => void
 }
 
 export interface ManagerEvents
@@ -70,7 +81,7 @@ export interface ManagerEvents
   worldConstructed: (id: string) => void,
   matchReady: (id: string) => void,
   matchEnded: (id: string, result: GameResult) => void,
-  frag: (id: string, author: string) => void
+  frag: (id: number, author: number) => void
 }
 
 export type GameServer = Server<GameClientEvents, GameServerEvents>;

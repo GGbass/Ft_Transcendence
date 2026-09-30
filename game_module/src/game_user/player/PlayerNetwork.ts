@@ -1,4 +1,3 @@
-import type * as Phaser from "phaser";
 import { PlayerSocket } from "../../game_common/network/Interfaces";
 import { io } from "socket.io-client";
 
@@ -16,7 +15,9 @@ interface TransportEvents
 interface CallbackItem
 {
   event: keyof TransportEvents,
-  callback: () => void,
+  callback: (...args: any[]) => void,
+  bound: (...args: any[]) => void,
+  context?: any,
   once: boolean
 }
 
@@ -24,7 +25,7 @@ export class PlayerNetwork
 {
   private static readonly playerTokenKey = "game-player-token";
   private readonly playerToken: string;
-  private callbacks: CallbackItem[];
+  private callbacks: Array<CallbackItem>;
   sock: PlayerSocket;
 
   constructor ()
@@ -51,26 +52,31 @@ export class PlayerNetwork
     }
   }
 
-  setCallback(event: keyof TransportEvents, callback: () => void, context?: any, once?: boolean)
+  setCallback(event: keyof TransportEvents, callback: (...args: any[]) => void, context?: any, once?: boolean)
   {
-    const item: CallbackItem = {event: event, callback: callback.bind(context), once: once ?? false};
+    if (this.callbacks.some((item) => item.event === event && item.callback === callback && item.context === context))
+      return ;
+    const bound = context ? callback.bind(context) : callback;
+    const item: CallbackItem = {event, callback, bound, context, once: once ?? false};
     this.callbacks.push(item);
     if (this.sock)
       this.applyCallback(item);
   }
 
-  removeCallback(event: keyof TransportEvents, callback: () => void)
+  removeCallback(event: keyof TransportEvents, callback: (...args: any[]) => void, context?: any)
   {
-    this.sock.io.off(event as any, callback);
-    this.callbacks = this.callbacks.filter((item: CallbackItem) => !(item.event === event && item.callback === callback));
+    const matches = this.callbacks.filter((item) => item.event === event && item.callback === callback && item.context === context);
+    if (this.sock)
+      matches.forEach((item) => this.sock.io.off(event as any, item.bound));
+    this.callbacks = this.callbacks.filter((item) => !(item.event === event && item.callback === callback && item.context === context));
   }
 
   private applyCallback(item: CallbackItem)
   {
     if (item.once)
-      this.sock.io.once(item.event as any, item.callback);
+      this.sock.io.once(item.event as any, item.bound);
     else
-      this.sock.io.on(item.event as any, item.callback);
+      this.sock.io.on(item.event as any, item.bound);
   }
 
   private getPlayerToken(): string

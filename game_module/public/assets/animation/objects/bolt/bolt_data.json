@@ -11,11 +11,16 @@
     "width": 45,
     "xOffset": 0,
     "yOffset": 0,
+    "scale": 2,
     "options":{
       "friction": 0,
       "restitution": 0,
       "inertia": "Infinity"
     }
+  },
+  "audio":
+  {
+    "attack": "spell_hit"
   },
   "speed": 7,
   "meta": { "atlas": "bolt_atlas.json" }

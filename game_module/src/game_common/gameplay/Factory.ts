@@ -1,11 +1,11 @@
-import { MatterData } from "@/game_server/utils/WorldConstructor";
-import { ObjectConstructData } from "../utility/Constructors";
+import { MatterData, ObjectConstructData } from "../utility/Constructors";
 import { GameObject, GameObjectType } from "../gameobjects/GameObject";
 import { GameConstructData } from "../utility/SharedConfig";
 import { Player, PlayerConfig } from "../gameobjects/Player";
 import { Composite } from "matter-js";
 import { GameEvents } from "./Simulation";
 import { IProjectileData, Projectile } from "../gameobjects/Projectile";
+import { IPickupConfig, Pickup } from "../gameobjects/Pickup";
 
 export class GameObjectFactory
 {
@@ -98,11 +98,11 @@ export class GameObjectFactory
     this.constructorMap = new Map<GameObjectType, (this: any, id:number, label: string) => GameObject>;
     this.constructorMap.set(GameObjectType.player, this.constructPlayer);
     this.constructorMap.set(GameObjectType.projectile, this.constructProjectile);
-    //this.constructorMap.set(GameObjectType.spawnPoint, this.constructSpawn);
+    this.constructorMap.set(GameObjectType.pickup, this.constructPickup);
     this.destructorMap = new Map<GameObjectType, (this: any, obj: GameObject) => void>;
     this.destructorMap.set(GameObjectType.player, this.destroyPlayer);
     this.destructorMap.set(GameObjectType.projectile, this.destroyProjectile);
-    //this.destructorMap.set(GameObjectType.spawnPoint, this.destroySpawn);
+    this.destructorMap.set(GameObjectType.pickup, this.destroyPickup);
   }
 
   private constructPlayer(id:number, label: string): GameObject | undefined
@@ -134,4 +134,20 @@ export class GameObjectFactory
     const projectile = obj as Projectile;
     projectile.destroy();
   }
+
+  private constructPickup(id: number, label: string): GameObject | undefined
+  {
+    const config = this.config.gameObjects.find((obj: ObjectConstructData) => (obj.type === GameObjectType.pickup && obj.label === label));
+    if (!config)
+      return undefined;
+    const pickup = new Pickup(id, config as IPickupConfig, this.matter, this.events);
+    return pickup;
+  }
+
+  private destroyPickup(obj: GameObject)
+  {
+    const pickup = obj as Pickup;
+    pickup.destroy();
+  }
+
 }

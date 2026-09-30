@@ -1,5 +1,4 @@
 import { Scene } from 'phaser';
-import { EventBus } from '@/game_common/main/EventBus';
 import { EScenes } from '@/game_common/main/main';
 
 export enum UI
@@ -13,6 +12,7 @@ export enum UI
   portrait = "portrait",
   find_game = "find_game",
   font = "font_thaleahFat",
+  board = "hud_board",
   color_main = 0xfad526,
   color_aux = 0x060845
 }
@@ -42,6 +42,7 @@ export class Preloader extends Scene {
     this.load.json('keymap', 'config/keymap.json');
     this.load.json('config', 'config/config.json');
 
+    this.load.image(UI.board, "assets/ui/hud_scroll.png");
     this.load.image(UI.hud_timer, "assets/ui/hud_timer.png");
     this.load.image(UI.hud_bars, "assets/ui/hud_bars.png");
     this.load.image(UI.hud_icons, "assets/ui/hud_items.png");
@@ -50,7 +51,7 @@ export class Preloader extends Scene {
     this.load.image(UI.compass, "assets/ui/compass.png");
     this.load.image(UI.message_board, "assets/ui/message_board.png");
     this.load.image(UI.portrait, "assets/ui/portrait_frame.png");
-    this.load.atlas("icons", "assets/ui/icons.png",  "assets/ui/icons_atlas.json");
+    this.load.atlas("icons_atlas", "assets/ui/icons.png",  "assets/ui/icons_atlas.json");
     this.load.bitmapFont(UI.font, "assets/ui/ThaleahFat.png", "assets/ui/ThaleahFat_atlas.xml");
   }
 

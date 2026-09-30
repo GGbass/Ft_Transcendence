@@ -1,5 +1,5 @@
 import { GameNetwork } from "../network/Network";
-import { ManagerEvents, PlayerInput, ServerSocket } from "../../game_common/network/Interfaces";
+import { AnnounceEvent, ManagerEvents, PlayerInput, ServerSocket } from "../../game_common/network/Interfaces";
 import EventEmitter from "eventemitter3";
 import { GameConstructData, GameMap } from "@/game_common/utility/SharedConfig";
 import { ServerSimulation } from "./ServerSimulation";
@@ -19,6 +19,7 @@ export class Match {
   events: EventEmitter<ManagerEvents>;
   state: MatchStatus;
   playersMap: Map<string, number>;
+  nickList: Array<[string, number]>;
   private playerSockets: Map<string, string>;
   config: GameConstructData;
   mapConfig: GameMap;
@@ -39,21 +40,17 @@ export class Match {
   {
     this.state.isStarted = true;
     this.game.start();
-    console.log("match started", this.id);
-    const nickList = Array.from(this.playersMap.entries()).map(([playerId, localId]) => [playerId, localId] as [string, number]);
-    this.network.ioSock.to(this.id).emit("gameReady", this.gameReadyExport(), nickList);
-    this.network.ioSock.to(this.id).emit("announce", "Game started");
-    this.events.on("frag", (id: string, author: string) => {
-      const line: string = `${id}'s head was pwnder by ${author}`;
-      this.network.ioSock.to(this.id).emit("announce", line);
-    })
+    this.nickList = Array.from(this.playersMap.entries()).map(([playerId, localId]) => [playerId, localId] as [string, number]);
+    this.network.ioSock.to(this.id).emit("gameReady", this.gameReadyExport(), this.nickList);
+    this.network.ioSock.to(this.id).emit("announce", {type: "start"});
+    this.events.on("frag", (id: number, author: number) => this.callbackOnFrag(id, author));
   }
 
   update(){
     if (!this.state.isConstructed || !this.game.isActive())
       return ;
     let isUpdated = this.game.update();
-    if (isUpdated && (this.game.getTick() % 3 === 0))
+    if (isUpdated && (this.game.getTick() % 2 === 0))
       this.network.ioSock.to(this.id).emit("snapShot", this.game.exportState());
   }
 
@@ -67,7 +64,7 @@ export class Match {
     this.playersMap.set(playerId, localId);
     this.playerSockets.set(playerId, socketId);
     this.addPlayerListen(socket, localId);
-    this.game.spawnPlayer(localId, true);
+    this.game.spawnPlayer(localId, false);
   };
 
   reconnectPlayer(playerId: string, socketId: string): boolean
@@ -80,10 +77,15 @@ export class Match {
     const previousSocket = previousSocketId ? this.network.getSock(previousSocketId) : undefined;
     previousSocket?.removeAllListeners("input");
     this.playerSockets.set(playerId, socketId);
-    socket.emit("joinStatus", 0);
     this.addPlayerListen(socket, localId);
-    this.game.spawnPlayer(localId, false);
-    socket.emit("playerReady", this.game.exportState(), localId);
+    this.game.spawnPlayer(localId, true);
+    socket.once("playerLoading", () => socket.emit("playerInfo", this.game.exportState(), localId));
+    socket.once("playerReady", () =>
+      {
+        socket.emit("gameReady", this.game.exportState(), this.nickList);
+        socket.emit("scores", this.game.exportScore());
+      });
+    socket.emit("joinStatus", 0);
     return true;
   }
 
@@ -92,7 +94,15 @@ export class Match {
     const player = this.playersMap.get(playerId);
     if (!player)
       return ;
-    this.game.removePlayer(player);
+    const socketId = this.playerSockets.get(playerId);
+    if (socketId)
+    {
+      const socket = this.network.getSock(socketId);
+      socket?.removeAllListeners("input");
+      socket?.removeAllListeners("playerReady");
+    }
+    if (!this.game.isActive())
+      this.game.removePlayer(player);
     this.playersMap.delete(playerId);
     this.playerSockets.delete(playerId);
   };
@@ -107,29 +117,48 @@ export class Match {
 
   private addPlayerListen(socket: ServerSocket, localId: number)
   {
-    socket.once("playerReady", () => {
-      socket.emit("playerReady", this.game.exportState(), localId);
-      socket.on("input", (tick: number, data: PlayerInput) => {
-        data.id = localId;
-        this.game.addEvent(tick, {type:"input", input: data});
+    socket.once("playerLoading", () =>
+    {
+      socket.emit("playerInfo", this.game.exportState(), localId);
+      socket.once("playerReady", () =>
+      {
+        socket.on("input", (tick: number, data: PlayerInput) =>
+        {
+          data.id = localId;
+          this.game.addEvent(tick, {type:"input", input: data});
+        });
+        this.game.setPlayerReady(localId, true);
+        this.checkStartMatch(socket);
       });
-      this.checkStartMatch(socket);
+
     })
   }
 
-  private checkStartMatch(socket: ServerSocket)
+  private checkStartMatch(socket: ServerSocket): boolean
   {
-    //left for debug
     if (this.state.isStarted)
     {
-      const nickList = Array.from(this.playersMap.entries()).map(([playerId, localId]) => [playerId, localId] as [string, number]);
-      socket.emit("gameReady", this.gameReadyExport(), nickList);
-      return ;
+      socket.emit("gameReady", this.gameReadyExport(), this.nickList);
+      return true;
     }
-    //placeholder, should probably start on some command
     let numReady = this.game.countReadyPlayers();
     if (numReady >= this.game.mapConfig.worldConfig.numPlayers)
+    {
       this.startMatch();
+      return true;
+    }
+    return false;
+  }
+
+  private callbackOnFrag(id: number, author: number)
+  {
+    let message: AnnounceEvent;
+    if (author === 0)
+      message = {type: "dead", data: {id: id}};
+    else
+      message = {type: "frag", data: {id: id, author: author}}
+    this.network.ioSock.to(this.id).emit("announce", message);
+    this.network.ioSock.to(this.id).emit("scores", this.game.exportScore());
   }
 
   pauseMatch()
@@ -144,7 +173,17 @@ export class Match {
     this.network.ioSock.to(this.id).emit("gamePause", this.game.getTick(), false);
   }
 
-  destroy(){};
+  destroy()
+  {
+    this.playerSockets.forEach((socketId) => {
+      const socket = this.network.getSock(socketId);
+      socket?.removeAllListeners("input");
+      socket?.removeAllListeners("playerReady");
+    });
+    this.playersMap.clear();
+    this.playerSockets.clear();
+    this.game.destroy();
+  };
 
   hasSlots()
   {

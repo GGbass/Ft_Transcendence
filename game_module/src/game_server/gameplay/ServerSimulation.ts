@@ -2,18 +2,18 @@ import { GameModes, Simulation } from "../../game_common/gameplay/Simulation";
 import EventEmitter from "eventemitter3";
 import { ManagerEvents, PlayerInput } from "@/game_common/network/Interfaces";
 import { GameConstructData, GameMap } from "../../game_common/utility/SharedConfig";
-import { GameObjectType } from "@/game_common/gameobjects/GameObject";
+import { GameObject, GameObjectType } from "@/game_common/gameobjects/GameObject";
 import path from 'path';
 import { Player } from "@/game_common/gameobjects/Player";
 import { ScoreMap } from "./ScoreMap";
-
+import { Body } from "matter-js";
 
 export const PUBLIC_FOLDER = path.resolve("./public");
 
 interface PlayerResult
 {
   id: string,
-  frags: number,
+  kills: number,
   deaths: number,
   hero: string,
   team?: number,
@@ -45,6 +45,7 @@ export class ServerSimulation extends Simulation
     this.id = id;
     this.players = new Set<Player>();
     this.playerIds = new Map<number, string>();
+    this.playerIds.set(0, "Game");
     this.score = new ScoreMap();
   }
 
@@ -53,7 +54,8 @@ export class ServerSimulation extends Simulation
 
   override start(): void
   {
-    this.matter.isActive = true;
+    this.unpause();
+    this.matter.tick = 0;
     this.startTime = Date.now();
     this.eventQueue.add(this.params.duration, {type:"gameEnd"});
     this.eventsGame.on("frag", (id: number, author: number) => this.updateScore(id, author));
@@ -69,6 +71,7 @@ export class ServerSimulation extends Simulation
     this.score.set(player.id, [0, 0]);
     if (this.params.mode === GameModes.teams)
       this.addToTeams(player);
+    Body.setPosition(player.body, this.findSpawn(player));
     return player.id;
   }
 
@@ -100,6 +103,14 @@ export class ServerSimulation extends Simulation
     return player?.label;
   }
 
+  setPlayerReady(id: number, isReady: boolean)
+  {
+    const player = this.matter.dynamics.get(id);
+    if (!player)
+      return ;
+    (player as Player).state.isReady = isReady;
+  }
+
   private addToTeams(player: Player)
   {
     let team = 0;
@@ -122,6 +133,11 @@ export class ServerSimulation extends Simulation
     this.players.forEach((player: Player) => this.removePlayer(player.id));
   }
 
+  exportScore(): Array<[number, number, number]>
+  {
+    return this.score.getValues();
+  }
+
   exportResult(): GameResult
   {
     let result: GameResult = {
@@ -136,7 +152,7 @@ export class ServerSimulation extends Simulation
       let score = this.score.get(player.id) as [number, number];
       result.players[index++] = {
         id: this.playerIds.get(player.id) as string,
-        frags: score[0],
+        kills: score[0],
         deaths: score[1],
         hero: player.label,
         team: this.params.mode === GameModes.teams ? player.team : undefined,
@@ -149,23 +165,26 @@ export class ServerSimulation extends Simulation
 
   private updateScore(id: number, author: number)
   {
-    let oldScoreAuthor = this.score.get(author) as [number, number];
     let oldScoreSubject = this.score.get(id) as [number, number];
-    this.score.set(author, [oldScoreAuthor[0] + 1, oldScoreAuthor[1]]);
     this.score.set(id, [oldScoreSubject[0], oldScoreSubject[1] + 1]);
-    if (this.params.mode === GameModes.teams)
+    if (author !== 0)
     {
-      let teamId = (this.matter.dynamics.get(author) as Player).team;
-      if (teamId > -1)
-        this.params.teamScores![teamId]++;
+      let oldScoreAuthor = this.score.get(author) as [number, number];
+      this.score.set(author, [oldScoreAuthor[0] + 1, oldScoreAuthor[1]]);
+      if (this.params.mode === GameModes.teams)
+      {
+        let teamId = (this.matter.dynamics.get(author) as Player).team;
+        if (teamId > -1)
+          this.params.teamScores![teamId]++;
+      }
     }
-
-    this.eventsManager.emit("frag", this.playerIds.get(id)!, this.playerIds.get(author)!);
-    console.log("new scores", this.score.values(), this.params.teamScores);
+    this.eventsManager.emit("frag", id, author);
   }
 
   private assignWinner(result: GameResult)
   {
+    if (this.score.getValues().length === 0)
+      return ;
     if (this.params.mode === GameModes.teams)
     {
       let winningTeam = 0;
@@ -178,8 +197,7 @@ export class ServerSimulation extends Simulation
     }
     else
     {
-      this.score.hasWinner();
-      let winnerId = this.score.values()[0][0];
+      let winnerId = this.score.getValues()[0][0];
       result.players.forEach((player: PlayerResult) => {
         if (this.playerIds.get(winnerId) === player.id)
           player.won = true;

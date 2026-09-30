@@ -3,10 +3,15 @@
 export interface IDialogue
 {
   FIND_GAME: string,
+  CONNECTING: string,
+  CONNECT: string,
   RECONNECT: string,
   LEAVE: string,
   CANCEL_SEARCH: string,
   OFFLINE: string,
+  MUSIC: string,
+  ON: string,
+  OFF: string,
   MSG_WELCOME: string,
   MSG_CONNECTING: string,
   MSG_CONNECTION_ATTMT: string,
@@ -18,16 +23,23 @@ export interface IDialogue
   MSG_SEARCHING_FOR: string,
   MSG_GAME_ABANDONDED: string,
   MSG_GAME_START: string,
-  MSG_GAME_END: string
+  MSG_GAME_END: string,
+  MSG_DEAD: string,
+  MSG_FRAG: string
 }
 
 export const IDialogueEnglish: IDialogue =
 {
   FIND_GAME:              "FIND GAME",
   RECONNECT:              "RECONNECT",
+  CONNECTING:             "CONNECTING...",
+  CONNECT:                "CONNECT TO SERVER",
   LEAVE:                  "LEAVE",
   CANCEL_SEARCH:          "CANCEL SEARCH",
   OFFLINE:                "OFFLINE",
+  MUSIC:                  "MUSIC",
+  ON:                     "ON",
+  OFF:                    "OFF",
   MSG_WELCOME:            "Welcome",
   MSG_CONNECTING:         "Connecting to server",
   MSG_CONNECTION_FAILED:  "Server connection failed",
@@ -39,7 +51,9 @@ export const IDialogueEnglish: IDialogue =
   MSG_SEARCHING_FOR:      "Searching for match",
   MSG_GAME_ABANDONDED:    "Game abandoned",
   MSG_GAME_START:         "Game staring",
-  MSG_GAME_END:           "Game ended"
+  MSG_GAME_END:           "Game ended",
+  MSG_DEAD:               " dies of natural causes!",
+  MSG_FRAG:               "'s head was pwned by "
 }
 
 

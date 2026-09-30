@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { PlayerController } from "./PlayerController";
 import { CameraController } from './CameraFollower';
 import { Player } from '@/game_common/gameobjects/Player';
+import { EntitySprite } from '../render/EntitySprite';
 
 export class PlayerClient
 {
@@ -12,13 +13,18 @@ export class PlayerClient
   sprite: Phaser.GameObjects.Sprite;
   localId: number;
 
-  constructor (sprite: Phaser.GameObjects.Sprite)
+  constructor (entity: EntitySprite, bounds: Phaser.Geom.Rectangle)
   {
-    this.scene = sprite.scene;
-    this.sprite = sprite;
+    this.scene = entity.sprite.scene;
+    this.sprite = entity.sprite;
     this.controller = new PlayerController(this.scene, 'keymap');
-    this.camera = new CameraController(this.sprite);
-    console.log("Player constructed");
+    this.camera = new CameraController(this.sprite, bounds);
+  }
+
+  destroy()
+  {
+    this.controller.destroy();
+    this.camera.destroy();
   }
 
 }

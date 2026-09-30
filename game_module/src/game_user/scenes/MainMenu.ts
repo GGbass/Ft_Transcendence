@@ -70,7 +70,7 @@ export class MainMenu extends Scene
     const language = "ENGLISH";
     this.dialogue = IDictionaries[language];
     this.network = new PlayerNetwork();
-    this.options = {hero: -1, map: -1, heroPos: {x: -100, y: -100}, mapPos: {x: -100, y: -100}, menu: EActiveMenu.none, status: {state: EPlayerGameStatus.offline}};
+    this.options = {hero: -1, map: -1, heroPos: {x: -1000, y: -1000}, mapPos: {x: -1000, y: -1000}, menu: EActiveMenu.none, status: {state: EPlayerGameStatus.offline}};
   }
 
   preload()
@@ -182,8 +182,10 @@ export class MainMenu extends Scene
       {x:6, y: 1}, {x: this.window.halfW, y: this.window.h * MM_HERO_POS_X});
     this.gridHero.setTitles(Array.from(this.config.characters, (hero) => hero.title), 20);
     const anims = this.config.characters.map((hero) => this.anims.get(hero.animModes["idle"].label));
+    const mapThumbs = this.config.maps.map((map) => map.thumb.label);
     const offsets: {x: number, y: number}[] = this.config.characters.map((hero) => ({x: hero.hitbox.xOffset, y: hero.hitbox.yOffset}));
     this.gridHero.setSprites(anims, 2, offsets);
+    this.gridMap.setImages(mapThumbs);
     this.gridHero.setCallbackOnClick(this.callbackHeroSelect, this);
     this.gridMap.setCallbackOnClick(this.callbackMapSelect, this);
     this.gridHero.toggle();
@@ -298,7 +300,6 @@ export class MainMenu extends Scene
                         hero: this.config.characters[this.options.hero].label};
     const gameTitles = {map: this.config.maps[this.options.map].title,
                         hero: this.config.characters[this.options.hero].title};
-
     this.updateStatus();
     this.network.sock.once("joinStatus", (status: number) =>
     {
@@ -418,6 +419,7 @@ export class MainMenu extends Scene
       this.load.json(map.data.label, map.data.fileName);
       this.load.image(map.mapImage.label, map.mapImage.fileName);
       this.load.image(map.background.label, map.background.fileName);
+      this.load.image(map.thumb.label, map.thumb.fileName);
       if (map.backLayers)
         map.backLayers.forEach((file) => this.load.image(file.label, file.fileName));
     });

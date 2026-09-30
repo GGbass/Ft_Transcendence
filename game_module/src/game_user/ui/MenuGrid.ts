@@ -42,7 +42,7 @@ export class MenuGrid
       center.y += (this.gaps.y) / 2;
     this.center = center;
     this.midOfGrid = {x: Math.floor(sizeGrid.x / 2), y: Math.floor(sizeGrid.y / 2)};
-    this.backgrounds = Array.from({length: sizeGrid.x * sizeGrid.y}, () => this.scene.add.image(-100, -100, backLabel).setScale(scale).setInteractive());
+    this.backgrounds = Array.from({length: sizeGrid.x * sizeGrid.y}, () => this.scene.add.image(-1000, -1000, backLabel).setScale(scale).setInteractive());
     this.placeImages();
   }
 
@@ -51,7 +51,7 @@ export class MenuGrid
     if (this.titles)
       this.titles.forEach((text) => text.destroy());
     this.titles = Array.from({length: titles.length}, (_, index) =>
-      this.scene.add.bitmapText(-100, -100, UI.font, titles[index], size).setTint(UI.color_main));
+      this.scene.add.bitmapText(-1000, -1000, UI.font, titles[index], size).setTint(UI.color_main));
     this.placeTitles();
   }
 
@@ -61,11 +61,24 @@ export class MenuGrid
       this.overlay.forEach((item) => item.destroy());
     this.overlay = animations.map((animation: Phaser.Animations.Animation) => {
       const frame = animation.frames[0];
-      return this.scene.add.sprite(-100, -100, frame.textureKey, frame.frame.name)
+      return this.scene.add.sprite(-1000, -1000, frame.textureKey, frame.frame.name)
         .setScale(scale)
         .play({key: animation.key, frameRate: 10});
     });
     this.overlayOffsets = offsets;
+    this.placeOverlay();
+  }
+
+  setImages(imageLabels: string[])
+  {
+    console.log("menu", imageLabels);
+    if (this.overlay)
+      this.overlay.forEach((item) => item.destroy());
+    this.overlay = Array.from(imageLabels, (image: string, index: number) =>
+      this.scene.add.sprite(-1000, -1000, image));
+    const scale = this.sizeItem.w / this.overlay[0].width;
+    this.overlay.forEach((image) => image.setScale(scale));
+    this.overlayOffsets = Array(imageLabels.length).fill({x:0,y:0});
     this.placeOverlay();
   }
 
@@ -161,6 +174,7 @@ export class MenuGrid
         return ;
       const pos = { x: this.center.x + (col - this.midOfGrid.x) * this.gaps.x + this.overlayOffsets![index].x,
                     y: this.center.y + (row - this.midOfGrid.y) * this.gaps.y + this.overlayOffsets![index].y};
+      console.log("pos overlay", pos, this.overlay![index].texture.key);
       this.overlay![index].setPosition(pos.x, pos.y);
     });
   }

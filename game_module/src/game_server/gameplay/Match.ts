@@ -1,5 +1,5 @@
 import { GameNetwork } from "../network/Network";
-import { ManagerEvents, PlayerInput, ServerSocket } from "../../game_common/network/Interfaces";
+import { AnnounceEvent, ManagerEvents, PlayerInput, ServerSocket } from "../../game_common/network/Interfaces";
 import EventEmitter from "eventemitter3";
 import { GameConstructData, GameMap } from "@/game_common/utility/SharedConfig";
 import { ServerSimulation } from "./ServerSimulation";
@@ -42,8 +42,8 @@ export class Match {
     this.game.start();
     this.nickList = Array.from(this.playersMap.entries()).map(([playerId, localId]) => [playerId, localId] as [string, number]);
     this.network.ioSock.to(this.id).emit("gameReady", this.gameReadyExport(), this.nickList);
-    this.network.ioSock.to(this.id).emit("announce", "Game started");
-    this.events.on("frag", (id: string, author: string) => this.callbackOnFrag(id, author));
+    this.network.ioSock.to(this.id).emit("announce", {type: "start"});
+    this.events.on("frag", (id: number, author: number) => this.callbackOnFrag(id, author));
   }
 
   update(){
@@ -150,12 +150,14 @@ export class Match {
     return false;
   }
 
-  private callbackOnFrag(id: string, author: string)
+  private callbackOnFrag(id: number, author: number)
   {
-    const deadNick = id.slice(0, this.config.server.maxNickLength);
-    const authorNick = author.slice(0, this.config.server.maxNickLength);
-    const line: string = `${deadNick}'s head was pwned by ${authorNick}`;
-    this.network.ioSock.to(this.id).emit("announce", line);
+    let message: AnnounceEvent;
+    if (author === 0)
+      message = {type: "dead", data: {id: id}};
+    else
+      message = {type: "frag", data: {id: id, author: author}}
+    this.network.ioSock.to(this.id).emit("announce", message);
     this.network.ioSock.to(this.id).emit("scores", this.game.exportScore());
   }
 

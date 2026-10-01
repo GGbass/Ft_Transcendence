@@ -1,5 +1,3 @@
-version: '3.8'
-
 networks:
   transcendence-net:
     driver: bridge
@@ -50,6 +48,9 @@ services:
   game-service:
     build: ./game-service
     container_name: game-service
+    ports:
+      - "8080:8080"
+      - "3000:3000"
     volumes:
       - ./game-service:/app
       - /app/node_modules

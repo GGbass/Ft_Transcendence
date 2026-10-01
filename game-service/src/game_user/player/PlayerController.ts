@@ -13,6 +13,7 @@ interface KeyMap
 	SPECIAL: Phaser.Input.Keyboard.Key | undefined
 	SECONDARY: Phaser.Input.Keyboard.Key | undefined
 	DODGE: Phaser.Input.Keyboard.Key | undefined
+  SCORES: Phaser.Input.Keyboard.Key | undefined
 }
 
 export interface InputEvents
@@ -50,7 +51,8 @@ export class PlayerController extends Phaser.Events.EventEmitter
         ATTACK: this.scene.input.keyboard?.addKey(keyConfig.ATTACK?.toUpperCase() || 'F'),
         SECONDARY: this.scene.input.keyboard?.addKey(keyConfig.SECONDARY?.toUpperCase() || 'E'),
         SPECIAL: this.scene.input.keyboard?.addKey(keyConfig.SPECIAL?.toUpperCase() || 'R'),
-        DODGE: this.scene.input.keyboard?.addKey(keyConfig.DODGE?.toUpperCase() || 'SHIFT')
+        DODGE: this.scene.input.keyboard?.addKey(keyConfig.DODGE?.toUpperCase() || 'SHIFT'),
+        SCORES: this.scene.input.keyboard?.addKey(keyConfig.SCORES?.toUpperCase() || 'TAB')
     }
   }
 
@@ -65,6 +67,8 @@ export class PlayerController extends Phaser.Events.EventEmitter
     this.keyMap.SPECIAL?.on('down', () => this.events.emit("action", EPlayerActionTypes.special));
     this.keyMap.SECONDARY?.on('down', () => this.events.emit("action", EPlayerActionTypes.secondary));
     this.keyMap.DODGE?.on('down', () => this.events.emit("action", EPlayerActionTypes.dodge));
+    this.keyMap.SCORES?.on('down', () => this.events.emit("scoresVisible", true));
+    this.keyMap.SCORES?.on('up', () => this.events.emit("scoresVisible", false));
   }
 
   handleMoveKeyDown(keyPressed: Phaser.Input.Keyboard.Key)

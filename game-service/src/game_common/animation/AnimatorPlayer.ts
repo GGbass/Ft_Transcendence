@@ -21,23 +21,22 @@ export class AnimatorPlayer extends Animator
     const action = this.playerState.action;
     if (action !== EPlayerActionTypes.move)
       this.setAnim(G_ActionAnimMap.get(action)!, this.playerState.actionStep);
-    if(!this.updateMoveAnim())
+    else if(!this.updateMoveAnim())
         this.step();
   }
 
   private updateMoveAnim(): boolean
   {
     const velocity = this.body.velocity;
-    if (!IsZero(velocity.y))
+    if (!this.playerState.isOnGround)
     {
       if (velocity.y < 0)
         return this.playAnim('jump', true);
       else
         return this.playAnim('fall', true);
     }
-    else if (!IsZero(velocity.x))
+    else if (this.playerState.InputVelocity !== 0)
       return this.playAnim('walk', true);
     return this.playAnim('idle', true);
   }
-
 }

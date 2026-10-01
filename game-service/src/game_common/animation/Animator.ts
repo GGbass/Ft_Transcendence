@@ -82,8 +82,9 @@ export class Animator
   {
     if (this.state.type !== type)
       this.playAnim(type);
-    this.state.now = now;
-    this.state.frame = Math.trunc(now * this.state.inverseTPF);
+    const normalizedNow = now % this.state.duration;
+    this.state.now = normalizedNow;
+    this.state.frame = Math.trunc(normalizedNow * this.state.inverseTPF);
     this.state.nextFrameTick = (this.state.frame + 1) * this.state.tpf;
   }
 

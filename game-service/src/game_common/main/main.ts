@@ -1,19 +1,30 @@
-import { GameOver } from '../../game_user/scenes/GameOver.ts';
 import { GameScene } from '../../game_user/scenes/Game';
 import { MainMenu } from '../../game_user/scenes/MainMenu';
 import { AUTO, Game } from 'phaser';
 import { Preloader } from '../../game_user/scenes/Preloader';
+import { OfflinePreview } from '@/game_user/scenes/OfflinePreview.ts';
+import { UIScene } from '@/game_user/scenes/UIOverlay.ts';
 
 //  Find out more information about the Game Config at:
 //  https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig
 
-export const GAME_WIDTH:number = 1024;
-export const GAME_HEIGHT:number = 768;
+export const DF_GAME_WIDTH:number = 1280;
+export const DF_GAME_HEIGHT:number = 720;
+
+export const enum EScenes
+{
+  preload = "ScenePreload",
+  mainMenu = "SceneMainMenu",
+  game = "SceneGame",
+  UI = "SceneUserInterface",
+  offline = "SceneOffline"
+}
+
 
 const config: Phaser.Types.Core.GameConfig = {
   type: AUTO,
-  width: GAME_WIDTH,
-  height: GAME_HEIGHT,
+  width: DF_GAME_WIDTH,
+  height: DF_GAME_HEIGHT,
   pixelArt: true,
   parent: 'game-container',
   backgroundColor: '#028af8',
@@ -21,8 +32,12 @@ const config: Phaser.Types.Core.GameConfig = {
     Preloader,
     MainMenu,
     GameScene,
-    GameOver
+    UIScene,
+    OfflinePreview
   ],
+  audio: {
+        disableWebAudio: true // Forces HTML5 Audio tags for all sounds
+    },
   physics: {
     default: 'matter',
     matter: {

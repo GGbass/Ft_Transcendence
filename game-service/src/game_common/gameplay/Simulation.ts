@@ -1,24 +1,30 @@
 import { GameConstructData, GameMap } from "../utility/SharedConfig";
-import { constructWorld, MatterData } from "@/game_server/utils/WorldConstructor";
 import { PlayerInput } from "../network/Interfaces";
-import { Body, Engine} from "matter-js";
+import Matter, { Body, Composite, Engine} from "matter-js";
 import { GameObject, GameObjectType, IObjectState } from "../gameobjects/GameObject";
 import { GameObjectFactory } from "./Factory";
-import { EPlayerActionTypes, Player } from "../gameobjects/Player";
+import { Player } from "../gameobjects/Player";
 import { IAnimationModes } from "../animation/Animator";
 import { EventQueue } from "../utility/EventQueue";
 import EventEmitter from "eventemitter3";
+import { IProjectileParams } from "../gameobjects/Projectile";
+import { Pickup } from "../gameobjects/Pickup";
+import { Constructors, MatterData, ObjectConstructData } from "../utility/Constructors";
 
 type EventInput = { type: "input", input: PlayerInput };
-type EventSpawn = { type: "spawn", id: number };
-type EventDespawn = { type: "despawn", id: number };
+type EventSpawn = { type: "spawnPlayer", id: number };
+type EventDespawn = { type: "despawnPlayer", id: number };
+type EventSpawnItem = { type: "spawnItem", pickup: Pickup };
+type EventGameEnd = { type: "gameEnd" };
 
-type TickEvents = EventInput | EventSpawn | EventDespawn;
+type TickEvents = EventInput | EventSpawn | EventDespawn | EventGameEnd | EventSpawnItem;
 
 export interface IGameEventTypes
 {
   frag: (id: number, author: number) => void,
-  dead: (id: number) => void
+  dead: (id: number) => void,
+  destroy: (id: number) => void,
+  spawn: (id: number) => void
 }
 
 export class GameEvents extends EventEmitter<IGameEventTypes> {}
@@ -34,34 +40,62 @@ export interface SnapObject
   velY?: number,
   angle?: number,
   state?: IObjectState,
-  anim?: {type: keyof IAnimationModes, now: number}
+  anim?: {type: keyof IAnimationModes, now: number},
+  proj?: IProjectileParams
 }
 
-export type Snapshot = SnapObject[];
+export type Snapshot =
+{
+  tick: number;
+  snaps: SnapObject[];
+  idLast: number;
+}
+
+export enum GameModes
+{
+  ffa = "ffa",
+  teams = "teams"
+}
+
+export interface GameParams
+{
+  duration: number,
+  inverseFPS: number,
+  numPlayers: number,
+  respTime: number,
+  mode: GameModes,
+  numPlayerTeam?: number,
+  teams?: Set<number>[],
+  teamScores?: number[],
+}
 
 export class Simulation
 {
   protected matter: MatterData;
   protected factory: GameObjectFactory;
   protected eventQueue: EventQueue<TickEvents>;
-  protected scores: Map<number, number>;
-  protected gameEvents: GameEvents;
+  protected params: GameParams;
   protected isConstructed: boolean;
+  protected spawners: Matter.Vector[];
   readonly config: GameConstructData;
   readonly mapConfig: GameMap;
+  eventsGame: GameEvents;
 
   constructor (mapConfig: GameMap, config: GameConstructData)
   {
     this.isConstructed = false;
     this.mapConfig = mapConfig;
     this.config = config;
+    this.spawners = [];
     this.eventQueue = new EventQueue<TickEvents>(config.server.lookback);
-    this.gameEvents = new GameEvents();
-    this.scores = new Map<number, number>();
-    constructWorld(mapConfig.worldConfig, config).then((value: MatterData) => {
-      this.matter = value;
-      this.factory = new GameObjectFactory(this.matter, config, this.gameEvents);
+    this.eventsGame = new GameEvents();
+    this.initializeParams(mapConfig.worldConfig);
+    Constructors.constructSimulation(mapConfig, config, this.eventsGame).then((matter) =>
+    {
+      this.matter = matter;
+      this.factory = new GameObjectFactory(this.matter, config, this.eventsGame);
       this.isConstructed = true;
+      this.setSpawners();
       this.addListeners();
       this.onConstructed();
     }).catch((reason: any) => console.log("failed to create match:", reason));
@@ -92,8 +126,6 @@ export class Simulation
     events?.forEach((event: TickEvents) => this.executeEvent(event));
     this.matter.dynamics.forEach((obj: GameObject) => {if (obj.update) obj.update();})
     Engine.update(this.matter.engine, this.matter.timer.fixedDelta);
-    // if (events)
-    //   console.log("after move", this.matter.tick, this.matter.dynamics.get(6)?.body.position);
     this.matter.tick++;
   }
 
@@ -107,16 +139,14 @@ export class Simulation
     this.eventQueue.clean(this.matter.tick);
   }
 
-  spawnPlayer(id: number)
+  spawnPlayer(id: number, reset: boolean)
   {
     const player = this.matter.dynamics.get(id) as Player;
-    if (!player)
+    if (!player || this.spawners.length === 0)
       return ;
-    if (!this.scores.has(id))
-      this.scores.set(id, 0);
-    //some game logic here
-    Body.setPosition(player.body, {x: 300, y: 400});
-    player.reset();
+    this.eventsGame.emit("spawn", id);
+    if (reset)
+      player.reset();
   }
 
   despawnPlayer(id: number)
@@ -124,11 +154,13 @@ export class Simulation
     const player = this.matter.dynamics.get(id) as Player;
     if (!player)
       return ;
-    Body.setPosition(player.body, {x: -100, y: -100});
+    const spawnPos = this.findSpawn(player);
+    Body.setPosition(player.body, spawnPos);
     player.state.isReady = false;
   }
 
-  applyInput(input: PlayerInput){
+  applyInput(input: PlayerInput)
+  {
     const player = this.matter.dynamics.get(input.id) as Player;
     if (!player)
       return ;
@@ -138,6 +170,7 @@ export class Simulation
   start()
   {
     this.unpause();
+    this.eventQueue.add(this.params.duration, {type:"gameEnd"});
   }
 
   pause()
@@ -151,7 +184,8 @@ export class Simulation
     this.matter.timer.refresh();
   }
 
-  getTick(): number{
+  getTick(): number
+  {
     return this.matter.tick;
   }
 
@@ -160,38 +194,71 @@ export class Simulation
     return this.isConstructed && this.matter.isActive;
   }
 
-  exportState(): SnapObject[]
+  exportState(): Snapshot
   {
-    return Array.from(this.matter.dynamics, (pair:[number, GameObject]) =>
+    const snaps = Array.from(this.matter.dynamics, (pair:[number, GameObject]) =>
     {
       const obj = pair[1];
       const body: Body | undefined = obj.body;
       const anim: {type: keyof IAnimationModes, now: number} | undefined = obj.animator ? obj.animator.getSnap() : undefined;
-      return ({
-        id: obj.id,
-        type: obj.type,
-        label: obj.label,
-        x: body?.position.x,
-        y: body?.position.y,
-        velX: body?.velocity.x,
-        velY: body?.velocity.y,
-        angle: body?.angle,
-        state: obj.state,
-        anim: anim
-      } as SnapObject)
+      let snap: SnapObject = {id: obj.id, type: obj.type, label: obj.label, state: obj.state, anim: anim};
+      if (body)
+      {
+        snap.x = body.position.x,
+        snap.y = body.position.y,
+        snap.velX = body.velocity.x,
+        snap.velY = body.velocity.y,
+        snap.angle = body.angle
+      }
+      if (obj.type === GameObjectType.projectile)
+        snap.proj = obj.params;
+      return snap;
     })
+    return {tick:this.matter.tick, snaps: snaps, idLast: this.matter.idLast};
+  }
+
+  protected endGame()
+  {
+    this.matter.isActive = false;
+  }
+
+  destroy()
+  {
+    if (this.matter?.world)
+      Composite.clear(this.matter.world, false, true);
+    this.eventsGame?.removeAllListeners();
+  }
+
+  protected findSpawn(player: Player): Matter.Vector
+  {
+    if (player.team > -1)
+      return  this.spawners[player.team % this.spawners.length];
+    const randomSpawnId = (this.matter.tick + player.id) % this.spawners.length;
+    return this.spawners[randomSpawnId];
+  }
+
+  private initializeParams(worldConfig: any)
+  {
+    const params: Partial<GameParams> = {};
+    params.duration = this.config.server.fps * worldConfig.duration;
+    params.mode = worldConfig.mode;
+    params.numPlayers = worldConfig.numPlayers;
+    params.inverseFPS = 1 / this.config.server.fps;
+    if (worldConfig.mode === GameModes.teams)
+    {
+      params.teams = new Array<Set<number>>(2);
+      params.teams[0] = new Set<number>();
+      params.teams[1] = new Set<number>();
+      params.teamScores = new Array<number>(2);
+    }
+    this.params = params as GameParams;
   }
 
   private addListeners()
   {
-    this.gameEvents.on("frag", (id: number, author: number) => {
-      this.eventQueue.add(this.matter.tick + 120, {type:"spawn", id: id}); //time should be in config
-      this.scores.set(author, (this.scores.get(author) ?? 0) + 1);
-      console.log(id, "'s head was pwned by", author);
-      console.log("new scores", this.scores);
-    })
-    this.gameEvents.on("dead", (id: number) => this.despawnPlayer(id));
-  };
+    this.eventsGame.on("dead", (id: number) => this.playerDead(id));
+    this.eventsGame.on("destroy", (id: number) => this.handleItemDestroy(id));
+  }
 
   private executeEvent(event: TickEvents)
   {
@@ -200,13 +267,54 @@ export class Simulation
       case "input":
         this.applyInput(event.input);
         break ;
-      case "spawn":
-        this.spawnPlayer(event.id);
+      case "spawnPlayer":
+        this.spawnPlayer(event.id, true);
         break ;
-      case "despawn":
+      case "despawnPlayer":
         this.despawnPlayer(event.id);
         break ;
+      case "spawnItem":
+        event.pickup.spawn();
+        break ;
+      case "gameEnd":
+        this.endGame();
+        break ;
     }
+  }
+
+  private playerDead(id: number)
+  {
+    this.eventQueue.add(this.matter.tick + this.mapConfig.worldConfig.playerRespawnTime, {type:"spawnPlayer", id: id}); //time should be in config
+    const heal = this.factory.create(GameObjectType.pickup, "potion_hp") as Pickup;
+    const player = this.matter.dynamics.get(id) as Player;
+    heal.setParams(player.body.position, false);
+    heal.spawn();
+    heal.jump(5);
+    this.despawnPlayer(id);
+  }
+
+  private handleItemDestroy(id: number)
+  {
+    const gameObject = this.matter.dynamics.get(id);
+    if (!gameObject)
+      return ;
+    if (gameObject.type !== GameObjectType.pickup || !(gameObject as Pickup).state.isRespawner)
+    {
+      this.factory.remove(gameObject);
+      return ;
+    }
+    const pickup = gameObject as Pickup;
+    pickup.despawn();
+    this.addEvent(pickup.state.respawnDelay! + this.matter.tick, {type: "spawnItem", pickup});
+  }
+
+  private setSpawners()
+  {
+    this.mapConfig.worldConfig.objects.forEach((obj: ObjectConstructData) =>
+    {
+      if (obj.type === GameObjectType.spawnPoint)
+        this.spawners.push({x: obj.x, y: obj.y});
+    })
   }
 
   debugPlayerState()
@@ -230,6 +338,11 @@ export class Simulation
   {
     const player = this.matter.dynamics.get(id) as Player;
     console.log("anim", player.animator.debugGetState());
+  }
+
+  getLastId()
+  {
+    return this.matter.idLast;
   }
 }
 

@@ -61,8 +61,8 @@ export class DebugRender
     this.sock.emit("requestMatches");
     this.sock.once("matchList", (data: any) => this.sock.emit("joinMatch", data[0].id));
 
-    this.sock.on("snapShot", (tick: number, snap: Snapshot) => {
-      this.sim.importSnapshot(tick, snap);
+    this.sock.on("snapShot", (snap: Snapshot) => {
+      this.sim.importSnapshot(snap);
       });
   }
 

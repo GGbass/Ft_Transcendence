@@ -1,20 +1,20 @@
 import { Simulation, SnapObject, Snapshot } from "@/game_common/gameplay/Simulation";
 import { PlayerInput } from "@/game_common/network/Interfaces";
-import { GameObject } from "@/game_common/gameobjects/GameObject";
+import { GameObject, GameObjectType } from "@/game_common/gameobjects/GameObject";
 import { GameConstructData, GameMap } from "../../game_common/utility/SharedConfig";
 import { Body} from "matter-js";
 import { RetroQueue } from "@/game_common/utility/RetroQueue";
 import { Animator } from "@/game_common/animation/Animator";
+import { EPlayerActionTypes } from "@/game_common/gameobjects/Player";
 
 interface SnapState
 {
-  snapTick: number,
+  snap: Snapshot,
+  tickTimes: RetroQueue<number>
   lookahead: number,
   lastCorrected: number,
   speedFactor: number,
   isApplied: boolean,
-  snap: Snapshot,
-  tickTimes: RetroQueue<number>
 }
 
 const DF_CORRECTION_FRAMES = 10;
@@ -25,6 +25,7 @@ export class PlayerSimulation extends Simulation
   private lastInput: PlayerInput;
   private eventsScene?: Phaser.Events.EventEmitter;
   private snaps: SnapState;
+  private nickList: Map<number, string>;
 
   constructor(mapConfig: GameMap, config: GameConstructData, events?: Phaser.Events.EventEmitter)
   {
@@ -32,7 +33,9 @@ export class PlayerSimulation extends Simulation
     this.eventsScene = events;
     this.lastInput = {id:0};
     const size = config.server.lookback;
-    this.snaps = {isApplied: true, lookahead: this.config.server.lookahead / 2, snapTick: 0, snap: [], tickTimes: new RetroQueue<number>(size), lastCorrected: 0, speedFactor: 1};
+    this.snaps = {isApplied: true, lookahead: this.config.server.lookahead / 2, snap: {tick:0, snaps: [], idLast: 0}, tickTimes: new RetroQueue<number>(size), lastCorrected: 0, speedFactor: 1};
+    this.nickList = new Map<number, string>();
+    this.setAudioEventsListener();
   }
 
   override onConstructed(): void {
@@ -59,12 +62,11 @@ export class PlayerSimulation extends Simulation
     return undefined;
   }
 
-  setLastSnap(tick: number, snapshot: Snapshot)
+  setLastSnap(snapshot: Snapshot)
   {
-    this.snaps.tickTimes.push(tick, performance.now());
-    if (this.snaps.snapTick > tick)
+    if (this.snaps.snap.tick > snapshot.tick)
       return ;
-    this.snaps.snapTick = tick;
+    this.snaps.tickTimes.push(snapshot.tick, performance.now());
     this.snaps.snap = snapshot;
     this.snaps.isApplied = false;
   }
@@ -73,18 +75,37 @@ export class PlayerSimulation extends Simulation
   {
     if (this.snaps.isApplied)
       return ;
+    let lookahead = this.snaps.lookahead;
     let currentTick = this.matter.tick;
-    this.matter.tick = this.snaps.snapTick;
-    this.importSnapshot(this.snaps.snapTick, this.snaps.snap);
-    for (let tick = this.snaps.snapTick + 1; tick < currentTick; tick++)
+    let targetTick = this.snaps.snap.tick + lookahead;
+    if (Math.abs(currentTick - targetTick) > lookahead)
+      currentTick = targetTick;
+    this.matter.tick = this.snaps.snap.tick;
+    this.importSnapshot(this.snaps.snap);
+    while (this.matter.tick < currentTick)
       this.step();
     this.snaps.isApplied = true;
-    this.updateDelta(this.snaps.snapTick + this.snaps.lookahead);
+    if (this.snaps.lastCorrected + this.config.server.lookback < targetTick)
+      this.updateDelta(targetTick);
   }
 
-  importSnapshot(tick: number, snapshot: Snapshot)
+  private updateDelta(targetTick: number)
   {
-    for (const item of snapshot)
+    this.snaps.lastCorrected = this.matter.tick;
+    const front = this.snaps.tickTimes.front();
+    const back  = this.snaps.tickTimes.back();
+    if (front![0] <= back![0])
+      return ;
+    let delta = (front![1] - back![1]) / (front![0] - back![0]);
+    const error = this.matter.tick - targetTick;
+    const lookback = this.config.server.lookback;
+    delta *= (lookback + error) / lookback;
+    this.matter.timer.setDelay(delta);
+  }
+
+  importSnapshot(snapshot: Snapshot)
+  {
+    for (const item of snapshot.snaps)
     {
       let gameObject = this.matter.dynamics.get(item.id);
       if (gameObject && (gameObject.type !== item.type || gameObject.label !== item.label))
@@ -97,14 +118,15 @@ export class PlayerSimulation extends Simulation
       if (!gameObject)
         continue ;
       this.applySnap(gameObject, item);
-      gameObject.lastTick = tick;
+      gameObject.lastTick = snapshot.tick;
     }
 
     for (const obj of this.matter.dynamics.values())
     {
-      if (obj.lastTick !== tick)
+      if (obj.lastTick !== snapshot.tick)
         this.factory.remove(obj);
     }
+    this.matter.idLast = snapshot.idLast;
   }
 
   private applySnap(obj: GameObject, snap: SnapObject)
@@ -118,21 +140,13 @@ export class PlayerSimulation extends Simulation
     Object.assign(obj.state, snap.state);
     if (snap.anim)
       (obj.animator as Animator).setAnim(snap.anim.type, snap.anim.now);
+    if (snap.proj)
+      Object.assign(obj.params, snap.proj);
   }
 
-  private updateDelta(targetTick: number)
+  private setAudioEventsListener()
   {
-    let delta = this.matter.timer.delta;
-    if (this.snaps.lastCorrected + DF_CORRECTION_FRAMES < targetTick)
-    {
-      const front = this.snaps.tickTimes.front();
-      const back  = this.snaps.tickTimes.back();
-      delta = (front![1] - back![1]) / (front![0] - back![0]);
-      const error = this.matter.tick - targetTick;
-      this.snaps.speedFactor = 1 + Math.max(-0.02, Math.min(0.02, error * DF_CORRECTION_FACTOR));
-      this.snaps.lastCorrected = this.matter.tick;
-    }
-    this.matter.timer.setDelay(delta * this.snaps.speedFactor);
+    this.eventsGame?.on("destroy", (id) => this.eventsScene?.emit("soundOnDestroy", id));
   }
 
   getObjectMap(): Map<number, GameObject>
@@ -146,9 +160,29 @@ export class PlayerSimulation extends Simulation
     this.snaps.lastCorrected = tick;
   }
 
+  getTimeRemaining(): number
+  {
+    return Math.ceil((this.params.duration - this.matter.tick) * this.params.inverseFPS);
+  }
+
+  refreshTimer()
+  {
+    this.matter.timer.refresh();
+  }
   debugMatter()
   {
     return this.matter;
+  }
+
+  offlineAddPlayer(label: string): GameObject | undefined
+  {
+    return this.factory.create(GameObjectType.player, label);
+  }
+
+  override endGame()
+  {
+    this.matter.isActive = false;
+    this.eventsScene?.emit("endGame");
   }
 
   // getInputCurrent(): PlayerInput | undefined

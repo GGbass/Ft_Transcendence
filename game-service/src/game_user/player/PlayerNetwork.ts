@@ -1,37 +1,92 @@
-import type * as Phaser from "phaser";
 import { PlayerSocket } from "../../game_common/network/Interfaces";
 import { io } from "socket.io-client";
 
+interface TransportEvents
+{
+  open: () => void;
+  close: (reason: string) => void;
+  error: (error: Error) => void;
+  reconnect_attempt: (attempt: number) => void;
+  reconnect_error: (error: Error) => void;
+  reconnect_failed: () => void;
+  reconnect: (attempt: number) => void;
+}
+
+interface CallbackItem
+{
+  event: keyof TransportEvents,
+  callback: (...args: any[]) => void,
+  bound: (...args: any[]) => void,
+  context?: any,
+  once: boolean
+}
 
 export class PlayerNetwork
 {
+  private static readonly playerTokenKey = "game-player-token";
+  private readonly playerToken: string;
+  private callbacks: Array<CallbackItem>;
   sock: PlayerSocket;
-  private events: Phaser.Events.EventEmitter;
 
-  constructor (events: Phaser.Events.EventEmitter)
+  constructor ()
   {
-    this.events = events;
-    if (!this.sock)
-      this.sock = io("http://localhost:3000"); // placeholder
-    this.setUpListen();
+    this.playerToken = this.getPlayerToken();
+    this.callbacks = new Array<CallbackItem>();
   };
 
   connect(address: string)
   {
+    this.disconnect();
+    this.sock = io(address, {auth: {playerToken: this.playerToken}, reconnectionAttempts: 3});
+    this.callbacks.forEach((item:CallbackItem) => this.applyCallback(item));
+  }
+
+  disconnect()
+  {
     if (this.sock)
+    {
+      this.sock.removeAllListeners();
+      this.sock.io.removeAllListeners();
       this.sock.disconnect();
-    this.sock = io(address);
+      this.sock = undefined as any;
+    }
   }
 
-  setEvents(events: Phaser.Events.EventEmitter)
+  setCallback(event: keyof TransportEvents, callback: (...args: any[]) => void, context?: any, once?: boolean)
   {
-    this.events = events;
+    if (this.callbacks.some((item) => item.event === event && item.callback === callback && item.context === context))
+      return ;
+    const bound = context ? callback.bind(context) : callback;
+    const item: CallbackItem = {event, callback, bound, context, once: once ?? false};
+    this.callbacks.push(item);
+    if (this.sock)
+      this.applyCallback(item);
   }
 
-  private setUpListen()
+  removeCallback(event: keyof TransportEvents, callback: (...args: any[]) => void, context?: any)
   {
-    this.sock.on("gameReady", () => {
-      console.log("Starting game");
-    })
+    const matches = this.callbacks.filter((item) => item.event === event && item.callback === callback && item.context === context);
+    if (this.sock)
+      matches.forEach((item) => this.sock.io.off(event as any, item.bound));
+    this.callbacks = this.callbacks.filter((item) => !(item.event === event && item.callback === callback && item.context === context));
+  }
+
+  private applyCallback(item: CallbackItem)
+  {
+    if (item.once)
+      this.sock.io.once(item.event as any, item.bound);
+    else
+      this.sock.io.on(item.event as any, item.bound);
+  }
+
+  private getPlayerToken(): string
+  {
+    const storedToken = window.localStorage.getItem(PlayerNetwork.playerTokenKey);
+    if (storedToken)
+      return storedToken;
+    console.log("unauthorized player, generating id");
+    const token = crypto.randomUUID();
+    window.localStorage.setItem(PlayerNetwork.playerTokenKey, token);
+    return token;
   }
 }

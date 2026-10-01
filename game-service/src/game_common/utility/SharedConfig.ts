@@ -15,9 +15,12 @@ export interface IFile
 export interface GameMap
 {
   label:string,
-  tileMap: IFile,
-  tileSet: IFile,
+  title: string,
+  data: IFile,
+  mapImage: IFile,
   background: IFile,
+  backLayers: IFile[],
+  thumb: IFile,
   worldConfig: any
 }
 
@@ -26,5 +29,6 @@ export interface GameConstructData
   maps: GameMap[],
   characters: PlayerConfig[],
   gameObjects: ObjectConstructData[],
+  audio: IFile[],
   server: any
 }

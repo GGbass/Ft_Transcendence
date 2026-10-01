@@ -1,18 +1,30 @@
-import { Body } from "matter-js";
+import Matter, { Body } from "matter-js";
 import * as Colliders from "../utility/Collision";
 import { EPlayerActionTypes, IPlayerParams, IPlayerState, Player } from "../gameobjects/Player";
-import { IsZero } from "../utility/Maths";
-import { MatterData } from "@/game_server/utils/WorldConstructor";
+import { IsZero, SetNonZeroComponents } from "../utility/Maths";
 import { PlayerAttacks } from "../gameobjects/PlayerActions";
 import { GameObjectFactory } from "./Factory";
+import { MovingPlatform } from "../gameobjects/Platform";
+import { GameObjectType } from "../gameobjects/GameObject";
+import { MatterData } from "../utility/Constructors";
+
+interface IActionCosts
+{
+  attack: number,
+  second: number,
+  special: number,
+  dash: number
+}
 
 export class MoverPlayer
 {
   player: Player;
   body: Body;
+  contact?: MovingPlatform;
   state: IPlayerState;
   params: IPlayerParams;
   matter: MatterData;
+  costs: IActionCosts;
   attack: PlayerAttacks;
 
   constructor(player: Player, matter: MatterData, factory: GameObjectFactory)
@@ -22,6 +34,13 @@ export class MoverPlayer
     this.state = player.state;
     this.params = player.params;
     this.matter = matter; //should be done separately in the collision manager
+    const moves = player.config.moves;
+    this.costs = {
+      attack: moves[0].cost,
+      second: moves[2].cost,
+      special: moves[1].cost,
+      dash: moves[3].cost
+    }
     this.attack = new PlayerAttacks(player, matter, factory);
     this.setListeners();
   }
@@ -42,33 +61,38 @@ export class MoverPlayer
 
   jumpPlayer()
   {
-    if (this.state.isOnGround)
-      Body.setVelocity(this.body, {x: 0, y: -this.params.jumpForce});
+    if (this.state.isOnGround && this.state.action === EPlayerActionTypes.move)
+      Body.setVelocity(this.body, {x: 0, y: this.body.velocity.y -this.params.jumpForce});
   }
 
   actionPlayer(type: EPlayerActionTypes): boolean
   {
-    //something about endurance here
     if (type === EPlayerActionTypes.secondary)
       type = this.player.config.moves[2].type; // probably can be done more elegantly
+    if (this.state.action === type)
+      return false;
     switch (type)
     {
       case EPlayerActionTypes.melee:
-        //endurance logic
+        if (!this.payActionCost(this.costs.attack))
+          return false;
         this.setState(EPlayerActionTypes.melee);
         return true;
       case EPlayerActionTypes.ranged:
       case EPlayerActionTypes.block:
-        //endurance logic
+        if (!this.payActionCost(this.costs.second))
+          return false;
         this.setState(type);
         return true;
       case EPlayerActionTypes.special:
-        //special charged? endurance?
+        if (this.state.charges !== 0 || !this.payActionCost(this.costs.special))
+          return false;
+        this.state.isInvulnerable = true; //maybe too op, needs playtests
         this.setState(EPlayerActionTypes.special);
-        this.state.isInvulnerable = true;
         return true;
       case EPlayerActionTypes.dodge:
-        //endurance logic
+        if (!this.payActionCost(this.costs.dash))
+          return false;
         this.dodge();
         return true;
       case EPlayerActionTypes.dead:
@@ -89,12 +113,13 @@ export class MoverPlayer
         this.state.actionStep = this.state.actionEnd;
       return ;
     }
-    if (this.state.actionStep > this.state.actionEnd)
+    if (this.state.actionStep >= this.state.actionEnd)
       this.refresh();
+    this.checkOnGround();
     switch(this.state.action)
     {
       case EPlayerActionTypes.move:
-        this.move();
+        this.applyMoveInput(this.state.InputVelocity);
         break ;
       case EPlayerActionTypes.melee:
       case EPlayerActionTypes.special:
@@ -104,35 +129,67 @@ export class MoverPlayer
     }
   }
 
-  private move()
+  destroy()
   {
-    const velocity = this.body.velocity;
-    if (this.state.isOnGround && this.state.InputVelocity === 0)
-    {
-      Body.setVelocity(this.body, {x: 0, y: velocity.y});
-      return ;
-    }
-    let targetVelocity = this.state.InputVelocity * this.params.speedBase;
+    this.attack.destroy();
+
+  }
+
+  private payActionCost(cost: number): boolean
+  {
+    if (this.state.energy < cost)
+      return false;
+    this.state.energy -= cost;
+    this.state.cooldown = this.params.cooldown;
+    return true;
+  }
+
+  private applyMoveInput(input: number)
+  {
+    let velocity = this.body.velocity;
+    let targetVelocity = input * this.params.speedBase;
     if (!this.state.isOnGround)
       targetVelocity *= this.params.airDamping;
+    if (targetVelocity === 0)
+      targetVelocity = velocity.x;
     Body.setVelocity(this.body, {x: targetVelocity, y: velocity.y});
-    if (!IsZero(velocity.x))
-      this.state.facing = velocity.x > 0 ? 1: -1;
+    if (input !== 0)
+      this.state.facing = input;
+  }
+
+  private checkOnGround()
+  {
+    if (!this.state.isOnGround)
+      return ;
+    this.state.lastHit = 0;
+    if (this.state.action === EPlayerActionTypes.dodge) //very ugly, no other way for now
+      return ;
+    let velocity = this.body.velocity;
+    if (velocity.y < 0 && !IsZero(velocity.y))
+      return ;
+    velocity.x = 0;
+    if (this.contact)
+      velocity = SetNonZeroComponents(velocity, this.contact.state.velocity);
+    Body.setVelocity(this.body, velocity);
   }
 
   private refresh()
   {
+    if (this.state.action === EPlayerActionTypes.special)
+      this.state.charges = this.params.charges;
     this.state.action = EPlayerActionTypes.move;
     this.state.actionStep = 0;
     this.state.actionEnd = 1000000;
     this.state.isInvulnerable = false;
+    this.player.isSoundPlayed = false;
   }
   private dodge()
   {
-    let target = this.state.facing * this.params.speedBase * 2;
-    Body.setVelocity(this.body, {x: target, y: this.body.velocity.y});
-    this.state.isInvulnerable = true;
     this.setState(EPlayerActionTypes.dodge);
+    let targetX = this.state.facing * this.params.speedBase * 2;
+    let targetY = this.body.velocity.y;
+    Body.setVelocity(this.body, {x: targetX, y: targetY});
+    this.state.isInvulnerable = true;
   }
 
   private feetHit(body: Body)
@@ -142,6 +199,8 @@ export class MoverPlayer
     {
       this.state.groundContacts++;
       this.state.isOnGround = true;
+      if (body.plugin.gameObject && body.plugin.gameObject.type === GameObjectType.movingObstacle)
+        this.registerPlatform(body);
     }
   }
 
@@ -150,12 +209,27 @@ export class MoverPlayer
     if (body.label === 'ground')
     {
       this.state.groundContacts--;
+      if (body.plugin.gameObject && body.plugin.gameObject.type === GameObjectType.movingObstacle)
+        this.unregisterPlatform(body);
       if (this.state.groundContacts < 1)
       {
         this.state.isOnGround = false;
         this.state.groundContacts = 0;
       }
     }
+  }
+
+  private registerPlatform(body: Body)
+  {
+    const platform = body.plugin.gameObject as MovingPlatform;
+    if (body.plugin.gameObject.type === GameObjectType.movingObstacle)
+      this.contact = platform;
+  }
+
+  private unregisterPlatform(body: Body)
+  {
+    if (body.plugin.gameObject.type === GameObjectType.movingObstacle)
+      this.contact = undefined;
   }
 
   private setState(type: EPlayerActionTypes)
@@ -165,21 +239,5 @@ export class MoverPlayer
     this.state.actionEnd = this.player.config.durations[type];
     Body.setVelocity(this.body, {x: 0, y: this.body.velocity.y});
   }
-  // private meleeAttack(damage: number)
-  // {
-  //   const pos = this.body.position;
-  //   Body.setPosition(this.meleeSensor, {x: pos.x + this.state.facing * 45, y: pos.y});
-  //   const collisions = Query.collides(this.meleeSensor, this.engine.world.bodies);
-  //   collisions.forEach((collision: Matter.Collision) => {
-  //     const otherBody = collision.bodyA === this.meleeSensor ? collision.bodyB : collision.bodyA;
-  //     if (otherBody.parent === this.body)
-  //       return ;
-  //     const otherObject = otherBody.parent.plugin.gameObject as GameObject | undefined;
-  //     if (!otherObject)
-  //       return ;
-  //     if (otherObject.type === GameObjectType.player)
-  //       (otherObject as Player).beHit(damage, this.body.position, this.player.id);
-  //   })
-  //   Body.setPosition(this.meleeSensor, {x: -100, y: -100});
-  // }
+
 }

@@ -7,6 +7,6 @@ RUN npm install
 
 COPY . .
 
-EXPOSE 3000
+EXPOSE 8080 3000
 
-CMD ["npm", "run", "dev"]
+CMD ["sh", "-c", "npm run server & npm run dev -- --host 0.0.0.0"]

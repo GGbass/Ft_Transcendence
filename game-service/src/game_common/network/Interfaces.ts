@@ -2,6 +2,7 @@ import { Server, Socket } from "socket.io";
 import { Socket as ClientSocket } from "socket.io-client";
 import { Snapshot } from "../gameplay/Simulation";
 import { EPlayerActionTypes } from "../gameobjects/Player";
+import { GameResult } from "@/game_server/gameplay/ServerSimulation";
 
 export interface PlayerInput
 {
@@ -25,33 +26,62 @@ export interface MatchData {
   isReady: boolean
 }
 
+export enum EPlayerGameStatus
+{
+  offline,
+  connectingServer,
+  game,
+  queue,
+  ready
+}
+
+export interface IPlayerGameParams
+{
+  state: EPlayerGameStatus,
+  hero?: string,
+  map?: string
+}
+
+type AnnounceFrag = { type: "frag", data: {id: number, author: number} };
+type AnnounceDead = { type: "dead", data: {id: number} };
+type AnnounceStart = { type: "start"};
+type AnnounceEnd = { type: "end"};
+
+export type AnnounceEvent = AnnounceDead | AnnounceFrag | AnnounceStart | AnnounceEnd;
+
 export interface GameServerEvents
 {
-  gameReady: (tick: number) => void,
+  gameReady: (snap: Snapshot, nickList: [string, number][]) => void,
   joinStatus: (status: number) => void,
-  playerReady: (snap: Snapshot, id: number) => void,
-  playerDied: (playerId: string) => void,
+  playerStatus: (status: IPlayerGameParams) => void,
+  playerInfo: (snap: Snapshot, id: number) => void,
   playerSpawn: (playerId: string, data: any) => void,
-  snapShot: (tick: number, snapshot: Snapshot, debugtime: number) => void,
-  matchList: (matches: MatchData[]) => void,
-  gamePause: (tick: number, isPaused: boolean) => void
+  snapShot: (snapshot: Snapshot) => void,
+  matchList: (maps: string[]) => void,
+  gamePause: (tick: number, isPaused: boolean) => void,
+  announce: (event: AnnounceEvent) => void,
+  scores: (scores: [number, number, number][]) => void
 }
 
 export interface GameClientEvents
 {
   selectHero: (label: string) => void,
   input: (tick: number, data: PlayerInput) => void,
+  playerLoading: () => void,
   playerReady: () => void,
   requestMatches: () => void,
-  joinMatch: (matchId: string) => void,
-  leaveMatch: () => void
+  requestStatus: () => void,
+  joinMatch: (map: string, hero: string) => void,
+  leaveMatch: () => void,
+  abandonMatch: () => void
 }
 
 export interface ManagerEvents
 {
   worldConstructed: (id: string) => void,
   matchReady: (id: string) => void,
-  matchEnded: (id: string) => void
+  matchEnded: (id: string, result: GameResult) => void,
+  frag: (id: number, author: number) => void
 }
 
 export type GameServer = Server<GameClientEvents, GameServerEvents>;

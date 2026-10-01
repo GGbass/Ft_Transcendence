@@ -1,3 +1,4 @@
+import Matter from "matter-js";
 
 
 export function IsZero(x: number, eps = 1e-9)
@@ -13,3 +14,13 @@ export function Normalize(x: number)
     return -1;
   return 1;
 }
+
+export function SetNonZeroComponents(target: Matter.Vector, source: Matter.Vector): Matter.Vector
+{
+  if (!IsZero(source.x))
+    target.x = source.x;
+  if (!IsZero(source.y))
+    target.y = source.y;
+  return target;
+}
+

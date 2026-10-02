@@ -7,6 +7,7 @@ const DEFAULT_FRIENDS = [
 	{ id: "1", name: "Ana", status: "online" },
 	{ id: "2", name: "Marc\n", status: "ingame" },
 	{ id: "3", name: "Leo", status: "offline" },
+	
 ];
 
 import { useState } from "react";

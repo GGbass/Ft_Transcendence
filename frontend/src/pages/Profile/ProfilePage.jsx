@@ -5,6 +5,8 @@ import { apiUrl } from "../../lib/serviceOrigins";
 import ProfileData from "./Profile.json";
 import EditProfile from "./EditProfile.jsx";
 import MatchHistory from "../../components/History/MatchHistory.jsx";
+import { getGameResults } from "../../api/Match/MatchHistory.js";
+import { FAKE_MATCHES } from "../../api/Match/FakeMatches.js";
 import "./ProfilePage.css";
 
 // picks up any picture or gif dropped into ./avatars, keyed by filename
@@ -65,27 +67,26 @@ async function fetchProfileData({
 	setIsLoading,
 }) {
 	try {
-		const [profileRes, historyRes] = await Promise.all([
+		const [profileRes, matchHistory] = await Promise.all([
 			fetch(apiUrl("/api/profile"), { credentials: "include" }),
-			fetch(apiUrl("/api/match-history"), { credentials: "include" }),
+			getGameResults(),
 		]);
 
-		if (!profileRes.ok || !historyRes.ok) {
+		if (!profileRes.ok) {
 			throw new Error("Profile request failed");
 		}
 
 		const profileData = await profileRes.json();
-		const historyData = await historyRes.json();
 
 		if (!ignore()) {
 			setProfile(applyAvatarPreset(profileData));
-			setMatchHistory(historyData.matches);
+			setMatchHistory(matchHistory);
 			setIsLoading(false);
 		}
 	} catch {
 		if (!ignore()) {
 			setProfile(applyAvatarPreset(buildFakeProfile()));
-			setMatchHistory([]);
+			setMatchHistory(FAKE_MATCHES);
 			setIsLoading(false);
 		}
 	}

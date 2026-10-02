@@ -4,6 +4,7 @@ import { translations } from "../../lib/translations";
 import { apiUrl } from "../../lib/serviceOrigins";
 import ProfileData from "./Profile.json";
 import EditProfile from "./EditProfile.jsx";
+import MatchHistory from "../../components/History/MatchHistory.jsx";
 import "./ProfilePage.css";
 
 // picks up any picture or gif dropped into ./avatars, keyed by filename
@@ -286,46 +287,6 @@ function renderProfileHeader({ profile, currentTranslations, onEditClick }) {
 	);
 }
 
-function renderMatchCard(match, currentTranslations) {
-	const isWin = match.result === "win";
-
-	return (
-		<li key={match.id} className="MatchCard">
-			<span
-				className={
-					isWin ? "MatchResult MatchWin" : "MatchResult MatchLoss"
-				}
-			>
-				{isWin ? currentTranslations.win : currentTranslations.loss}
-			</span>
-			<span className="MatchOpponent">
-				{currentTranslations.vs} {match.opponent}
-			</span>
-			<span className="MatchDate">{match.date}</span>
-		</li>
-	);
-}
-
-function renderMatchHistory(matchHistory, currentTranslations) {
-	return (
-		<div className="MatchHistorySection">
-			<h2 className="SectionTitle">
-				{currentTranslations.matchHistoryTitle}
-			</h2>
-
-			{matchHistory.length === 0 ? (
-				<p className="StatusMessage">{currentTranslations.noMatches}</p>
-			) : (
-				<ul className="MatchList">
-					{matchHistory.map((match) =>
-						renderMatchCard(match, currentTranslations),
-					)}
-				</ul>
-			)}
-		</div>
-	);
-}
-
 function renderProfileContent({
 	isLoading,
 	loadError,
@@ -364,7 +325,10 @@ function renderProfileContent({
 					setIsEditing(true);
 				},
 			})}
-			{renderMatchHistory(matchHistory, currentTranslations)}
+			<MatchHistory
+				matches={matchHistory}
+				currentTranslations={currentTranslations}
+			/>
 
 			{isEditing &&
 				renderEditModal({

@@ -12,9 +12,10 @@
 		rounded-4xl;
 }
 
-.LoginCard 
-{
-	@apply max-w-md
+.LoginCard {
+	@apply w-full
+		min-w-0
+		max-w-md
 		bg-indigo-950/60
 		border
 		border-indigo-800
@@ -78,17 +79,54 @@
 }
 
 .SubmitButton {
-	@apply bg-orange-600
+	@apply w-full
+		min-h-11
+		bg-orange-600
 		hover:bg-orange-500
 		text-white
 		font-semibold
 		rounded-lg
-		py-2
-		mt-2
-		duration-300
+		py-2.5
+		mt-8
+		duration-600
 		cursor-pointer
 		disabled:opacity-50
 		disabled:cursor-not-allowed;
+}
+
+.LoginDivider {
+	@apply flex
+		items-center
+		gap-3
+		my-5
+		text-xs
+		font-medium
+		uppercase
+		text-indigo-300;
+}
+
+.LoginDivider::before,
+.LoginDivider::after {
+	content: "";
+	@apply h-px
+		flex-1
+		bg-indigo-700;
+}
+
+.GithubButton {
+	@apply w-full
+		min-h-11
+		border
+		border-indigo-500/70
+		bg-indigo-900/50
+		text-white
+		font-semibold
+		rounded-lg
+		py-2.5
+		duration-300
+		cursor-pointer
+		hover:bg-indigo-800
+		hover:border-orange-400;
 }
 
 .SignupLink {

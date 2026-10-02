@@ -199,7 +199,7 @@ export default function Header({ selectedLanguage, onSelectLanguage }) {
 
 /* 	const isLogIn = status === "authenticated";
  */	/* debug only */
-	const isLogIn = false;
+	const isLogIn = true;
 	/* const isLogIn = true */
 	/* end of debug */
 

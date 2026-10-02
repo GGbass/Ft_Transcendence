@@ -127,6 +127,11 @@ export class UIScene extends Phaser.Scene
       this.network.sock.on("announce", (msg: AnnounceEvent) => this.announceCallback(msg));
     this.eventsScene.emit("UISceneConstructed");
     this.events.once("shutdown", this.callbackOnShutdown, this);
+    this.events.on("wake", () =>
+    {
+      this.scene.bringToTop();
+      this.music.play();
+    });
   }
 
   update()
@@ -295,6 +300,7 @@ export class UIScene extends Phaser.Scene
 
   private callbackMenu()
   {
+    this.music.stop();
     if (this.sim && this.sim.isActive())
     {
       this.scene.sleep(EScenes.game);
@@ -384,6 +390,11 @@ export class UIScene extends Phaser.Scene
   {
     let player = "";
     let author = "";
+    const data = "data" in msg ? msg.data as any: undefined;
+    if (data && data.id)
+      player = this.nickList.get(data.id) as string;
+    if (data && data.author)
+      author = this.nickList.get(data.author) as string;
     switch(msg.type)
     {
       case "start":
@@ -394,17 +405,19 @@ export class UIScene extends Phaser.Scene
         this.messages.board.push(this.dialogue.MSG_GAME_END);
         break;
       case "dead":
-        if (this.nickList)
-          player = this.nickList.get(msg.data.id) as string;
         this.messages.board.push(player + this.dialogue.MSG_DEAD);
         break ;
       case "frag":
-        if (this.nickList)
-        {
-          player = this.nickList.get(msg.data.id) as string;
-          author = this.nickList.get(msg.data.author) as string;
-        }
         this.messages.board.push(player + this.dialogue.MSG_FRAG + author);
+        break ;
+      case "abandoned":
+        this.messages.board.push(player + this.dialogue.MSG_ABANDONED);
+        break ;
+      case "left":
+        this.messages.board.push(player + this.dialogue.MSG_LEFT);
+        break ;
+      case "recon":
+        this.messages.board.push(player + this.dialogue.MSG_RECONNECTED);
         break ;
     }
   }

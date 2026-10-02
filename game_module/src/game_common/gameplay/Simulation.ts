@@ -24,7 +24,8 @@ export interface IGameEventTypes
   frag: (id: number, author: number) => void,
   dead: (id: number) => void,
   destroy: (id: number) => void,
-  spawn: (id: number) => void
+  spawn: (id: number) => void,
+  despawn: (id: number) => void
 }
 
 export class GameEvents extends EventEmitter<IGameEventTypes> {}
@@ -145,6 +146,7 @@ export class Simulation
     if (!player || this.spawners.length === 0)
       return ;
     this.eventsGame.emit("spawn", id);
+    player.state.isInvulnerable = false;
     if (reset)
       player.reset();
   }
@@ -157,6 +159,8 @@ export class Simulation
     const spawnPos = this.findSpawn(player);
     Body.setPosition(player.body, spawnPos);
     player.state.isReady = false;
+    player.state.isInvulnerable = true;
+    this.eventsGame.emit("despawn", id);
   }
 
   applyInput(input: PlayerInput)

@@ -44,10 +44,13 @@ export interface IPlayerGameParams
 
 type AnnounceFrag = { type: "frag", data: {id: number, author: number} };
 type AnnounceDead = { type: "dead", data: {id: number} };
+type AnnounceLeft = { type: "left", data: {id: number} };
+type AnnounceReconnected = { type: "recon", data: {id: number} };
+type AnnounceAbandoned = { type: "abandoned", data: {id: number} };
 type AnnounceStart = { type: "start"};
 type AnnounceEnd = { type: "end"};
 
-export type AnnounceEvent = AnnounceDead | AnnounceFrag | AnnounceStart | AnnounceEnd;
+export type AnnounceEvent = AnnounceDead | AnnounceFrag | AnnounceStart | AnnounceEnd | AnnounceLeft | AnnounceAbandoned | AnnounceReconnected;
 
 export interface GameServerEvents
 {

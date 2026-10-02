@@ -5,7 +5,6 @@ import { GameConstructData, GameMap } from "../../game_common/utility/SharedConf
 import { Body} from "matter-js";
 import { RetroQueue } from "@/game_common/utility/RetroQueue";
 import { Animator } from "@/game_common/animation/Animator";
-import { EPlayerActionTypes } from "@/game_common/gameobjects/Player";
 
 interface SnapState
 {

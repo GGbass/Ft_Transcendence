@@ -17,6 +17,7 @@ export function parseMap(config: GameConstructData, map: GameMap, readMapConfig:
       Object.assign(data, structuredClone(baseConfig));
     applyScaleToObject(data, map.worldConfig.scale);
   })
+  map.worldConfig.decor.forEach((decorItem: any) => applyScaleToObject(decorItem, map.worldConfig.scale));
 
   function applyScaleToObject(data: ObjectConstructData, scale: number)
   {

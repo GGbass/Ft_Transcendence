@@ -1,0 +1,26 @@
+# Disaster Recovery (DR) Plan — Transcendence
+
+## 1. Objectives & Metrics
+- RPO (Recovery Point Objective): 24 hours (automated daily dumps) / On-demand before major updates.
+- RTO (Recovery Time Objective): < 5 minutes to restore database service.
+
+## 2. Backup Strategy
+- Format: Gzip-compressed PostgreSQL SQL dumps (.sql.gz).
+- Location: ./backups/
+- Retention: 7-day rolling window handled by infrastructure/scripts/backup.sh.
+
+## 3. Recovery Procedures
+
+### Scenario A: Database Corruption or Accidental Data Deletion
+1. List available backups:
+   ls -lt backups/
+2. Execute the restore script:
+   ./infrastructure/scripts/restore.sh backups/<backup_file>.sql.gz
+3. Verify database health:
+   curl -i http://localhost/api/status
+
+### Scenario B: Complete Container/Host Failure
+1. Re-deploy containers:
+   docker compose up -d --build
+2. Restore database state:
+   ./infrastructure/scripts/restore.sh backups/<latest_backup>.sql.gz

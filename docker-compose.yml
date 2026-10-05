@@ -6,26 +6,23 @@ volumes:
   postgres_data:
 
 services:
-  nginx:
-    build: ./infrastructure/nginx
-    container_name: nginx
-    ports:
-      - "80:80"
-    depends_on:
-      - frontend
-      - auth-service
-      - game-service
-    networks:
-      - transcendence-net
-
-  frontend:
-    build: ./frontend
-    container_name: frontend
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres
+    environment:
+      POSTGRES_DB: transcendence
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
     volumes:
-      - ./frontend:/app
-      - /app/node_modules
+      - postgres_data:/var/lib/postgresql/data
     networks:
       - transcendence-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d transcendence"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
 
   auth-service:
     build: ./auth-service
@@ -41,9 +38,31 @@ services:
       DB_USERNAME: postgres
       DB_PASSWORD: postgrespassword
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     networks:
       - transcendence-net
+    healthcheck:
+      test: ["CMD-SHELL", "php -r \"exit(@file_get_contents('http://127.0.0.1:8000/api/health') ? 0 : 1);\""]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - transcendence-net
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"require('http').get('http://127.0.0.1:5173', (r) => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1));\""]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
   game-service:
     build: ./game-service
@@ -56,16 +75,30 @@ services:
       - /app/node_modules
     networks:
       - transcendence-net
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"require('http').get('http://127.0.0.1:8080', (r) => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1));\""]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
-  postgres:
-    image: postgres:16-alpine
-    container_name: postgres
-    environment:
-      POSTGRES_DB: transcendence
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgrespassword
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
+  nginx:
+    build: ./infrastructure/nginx
+    container_name: nginx
+    ports:
+      - "80:80"
+    depends_on:
+      frontend:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+      game-service:
+        condition: service_healthy
     networks:
       - transcendence-net
-...
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/api/health > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s

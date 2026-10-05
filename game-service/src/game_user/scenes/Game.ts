@@ -5,7 +5,7 @@ import { PlayerSimulation } from '../gameplay/PlayerSimulation';
 import { GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
 import { Snapshot } from '@/game_common/gameplay/Simulation';
 import { EPlayerActionTypes, Player } from '@/game_common/gameobjects/Player';
-import { GameObject } from '@/game_common/gameobjects/GameObject';
+import { GameObject, GameObjectType } from '@/game_common/gameobjects/GameObject';
 import { SpriteFactory } from '../render/SpriteFactory';
 import { EntitySprite } from '../render/EntitySprite';
 import { EventBus } from '@/game_common/main/EventBus';
@@ -60,14 +60,13 @@ export class GameScene extends Scene
         this.scene.launch(EScenes.UI, [this.player.player, this.sim, this]);
       });
       this.network.sock.emit("playerLoading");
-    });
-    this.events.once("shutdown", this.callbackOnShutdown, this);
+    })
     EventBus.emit('current-scene-ready', this);
   }
 
 	update(time: number, delta: number): void
   {
-    if (!this.sim || !this.sim.isActive() || !this.player || !this.player.sprite)
+    if (!this.sim.isActive())
       return;
     this.sim.reconcile();
     if (this.sim.update())
@@ -80,47 +79,18 @@ export class GameScene extends Scene
       }
     }
     this.reconcileSprites();
-    if (this.player?.sprite)
-      this.sound.setListenerPosition(this.player.sprite.x, this.player.sprite.y);
+    this.sound.setListenerPosition(this.player.sprite.x, this.player.sprite.y);
   }
 
-  callbackOnShutdown()
+  destroy()
   {
-    if (this.network)
-    {
-      this.network.removeCallback("close", this.returnToMenu, this);
-      if (this.network.sock)
-      {
-        this.network.sock.off("snapShot");
-        this.network.sock.off("scores");
-        this.network.sock.off("playerInfo");
-        this.network.sock.off("gameReady");
-      }
-    }
-    this.sim?.destroy();
-    this.player?.destroy();
-    this.player = undefined as any;
-    this.spriteFactory?.clear();
-    this.events.off("worldConstructed");
-    this.events.off("UISceneConstructed");
-    this.events.off("resume");
-    this.events.off("move");
-    this.events.off("jump");
-    this.events.off("action");
-    this.events.off("soundOnDestroy");
-    this.events.off("nickList");
-    this.events.off("scores");
-    this.events.off("scoresVisible");
-    this.events.off("endGame");
+    this.sim.destroy();
+    this.player.destroy();
   }
 
   reconcileSprites()
   {
-    if (!this.sim || !this.spriteFactory)
-      return;
     const gameObjects = this.sim.getObjectMap();
-    if (!gameObjects)
-      return;
     gameObjects.forEach((obj:GameObject) => {
       let sprite: EntitySprite | undefined = obj.sprite;
       if (!sprite)
@@ -189,8 +159,6 @@ export class GameScene extends Scene
     this.events.on("move", (dir: number) => this.sim.addInput({id: this.player.localId, x: dir}));
     this.events.on("jump", () => this.sim.addInput({id: this.player.localId, jump: true}));
     this.events.on("action", (type: EPlayerActionTypes) => this.sim.addInput({id: this.player.localId, action: type}));
-    this.sim.eventsGame.on("dead", (id: number) => this.spriteFactory.getSprite(id)?.setVisible(false));
-    this.sim.eventsGame.on("spawn", (id: number) => this.spriteFactory.getSprite(id)?.setVisible(true));
   }
 
   private addAudioEventListeners()
@@ -245,7 +213,6 @@ export class GameScene extends Scene
       sprite.nick?.setNick(nick);
     })
     const scores = Array.from(this.nickList.values(), (nick: string) => [nick, 0, 0]);
-    this.events.emit("nickList", this.nickList);
     this.events.emit("scores", scores);
   }
 

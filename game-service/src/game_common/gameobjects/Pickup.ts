@@ -57,7 +57,7 @@ export class Pickup extends GameObject
     this.hitbox = config.hitbox;
     this.typePickup = config.typePickup;
     this.effect = config.effect;
-    this.state = {hp: 1, facing: 1, isActive: false, isRespawner: false, center: {x: -1000, y: -1000}, respawnDelay: 0};
+    this.state = {hp: 1, facing: 1, isActive: false, isRespawner: false, center: {x: -100, y: -100}, respawnDelay: 0};
     this.addBodies();
     this.addListeners();
   }
@@ -85,7 +85,7 @@ export class Pickup extends GameObject
   despawn()
   {
     this.state.isActive = false;
-    Body.setPosition(this.body, {x: -1000, y: -1000});
+    Body.setPosition(this.body, {x: -100, y: -100});
   }
 
   update()
@@ -137,10 +137,10 @@ export class Pickup extends GameObject
 
   private addBodies()
   {
-    this.body = Bodies.rectangle(-1000, -1000, this.hitbox.width, this.hitbox.height,
+    this.body = Bodies.rectangle(-100, -100, this.hitbox.width, this.hitbox.height,
       {...this.hitbox.options, collisionFilter: {category: CollisionTypes.pickup, mask: CollisionMasks.pickup}});
     this.gravity = this.matter.gravity * this.body.mass;
-    this.sensor = Bodies.rectangle(-1000, -1000, this.hitbox.width, this.hitbox.height,
+    this.sensor = Bodies.rectangle(-100, -100, this.hitbox.width, this.hitbox.height,
       {...this.hitbox.options, isSensor: true, collisionFilter: {category: CollisionTypes.attack, mask: CollisionMasks.attack}});
     Composite.add(this.matter.world, this.sensor);
     this.body.plugin = this.body.plugin ?? {};

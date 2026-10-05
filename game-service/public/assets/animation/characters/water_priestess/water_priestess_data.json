@@ -28,12 +28,13 @@
     }
   },
   "params": {
-    "speedBase": 5,
-    "maxHP": 80,
-    "maxEnergy": 135,
+    "speedBase": 6,
+    "maxHP": 100,
+    "maxEnergy": 150,
     "jumpForce": 20,
     "airDamping": 0.7,
-    "poise": 0.3,
+    "meleeDamage": 20,
+    "poise": 0.5,
     "gravity": 0.015,
     "regen": 0.5,
     "cooldown": 60,
@@ -46,7 +47,7 @@
       "start": 16,
       "end": 24,
       "damage": 30,
-      "cost": 30,
+      "cost": 20,
       "box": { "x": 70, "y": -10, "height": 20, "width": 80 }
     },
     {
@@ -55,7 +56,7 @@
       "start": 32,
       "end": 84,
       "damage": 60,
-      "cost": 40,
+      "cost": 35,
       "box": { "x": 110, "y": -5, "height": 80, "width": 170 }
     },
     {
@@ -63,8 +64,8 @@
       "duration": 32,
       "start": 0,
       "end": 28,
-      "damage": 25,
-      "cost": 30,
+      "damage": 20,
+      "cost": 10,
       "box": { "x": 60, "y": -25, "height": 0, "width": 0 },
       "label": "bolt"
     },

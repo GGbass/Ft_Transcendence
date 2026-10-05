@@ -32,9 +32,4 @@ export class TextBoard
     this.lines.length = 0;
     this.text.setText("");
   }
-
-  destroy()
-  {
-    this.text?.destroy();
-  }
 }

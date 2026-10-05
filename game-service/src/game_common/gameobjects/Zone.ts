@@ -78,8 +78,7 @@ export class Zone extends GameObject
     if (!body.parent.plugin.gameObject || body.parent.label === 'ground')
       return ;
     const gameObject = body.parent.plugin.gameObject;
-    if (!this.contacts.has(gameObject))
-      this.contacts.set(gameObject, false);
+    this.contacts.set(gameObject, false);
   }
 
   private unregisterContact(body: Body)
@@ -132,4 +131,5 @@ export class Zone extends GameObject
       return ;
     (target as Player).restoreEnergy(this.profile.factor);
   }
+
 }

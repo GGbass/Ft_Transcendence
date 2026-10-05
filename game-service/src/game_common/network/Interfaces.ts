@@ -42,13 +42,6 @@ export interface IPlayerGameParams
   map?: string
 }
 
-type AnnounceFrag = { type: "frag", data: {id: number, author: number} };
-type AnnounceDead = { type: "dead", data: {id: number} };
-type AnnounceStart = { type: "start"};
-type AnnounceEnd = { type: "end"};
-
-export type AnnounceEvent = AnnounceDead | AnnounceFrag | AnnounceStart | AnnounceEnd;
-
 export interface GameServerEvents
 {
   gameReady: (snap: Snapshot, nickList: [string, number][]) => void,
@@ -59,7 +52,7 @@ export interface GameServerEvents
   snapShot: (snapshot: Snapshot) => void,
   matchList: (maps: string[]) => void,
   gamePause: (tick: number, isPaused: boolean) => void,
-  announce: (event: AnnounceEvent) => void,
+  announce: (message: string) => void,
   scores: (scores: [number, number, number][]) => void
 }
 
@@ -81,7 +74,7 @@ export interface ManagerEvents
   worldConstructed: (id: string) => void,
   matchReady: (id: string) => void,
   matchEnded: (id: string, result: GameResult) => void,
-  frag: (id: number, author: number) => void
+  frag: (id: string, author: string) => void
 }
 
 export type GameServer = Server<GameClientEvents, GameServerEvents>;

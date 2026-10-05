@@ -66,6 +66,7 @@ export class PlayerSimulation extends Simulation
   {
     if (this.snaps.snap.tick > snapshot.tick)
       return ;
+    console.log("snaps own, serv", this.matter.tick, snapshot.tick);
     this.snaps.tickTimes.push(snapshot.tick, performance.now());
     this.snaps.snap = snapshot;
     this.snaps.isApplied = false;

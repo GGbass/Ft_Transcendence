@@ -58,6 +58,7 @@ export class PlayerNetwork
       return ;
     const bound = context ? callback.bind(context) : callback;
     const item: CallbackItem = {event, callback, bound, context, once: once ?? false};
+    console.log("adding item", event);
     this.callbacks.push(item);
     if (this.sock)
       this.applyCallback(item);

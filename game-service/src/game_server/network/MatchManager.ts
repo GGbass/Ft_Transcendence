@@ -162,6 +162,7 @@ export class MatchManager{
     const existingMatch = this.getMatchByPlayerId(playerId);
     if (existingMatch && existingMatch.reconnectPlayer(playerId, socket.id))
     {
+      console.log("reconnected");
       this.clearDisconnectTimer(playerId);
       this.playerSocket.set(playerId, socket.id);
       this.network.joinRoom(socket.id, existingMatch.id);
@@ -184,6 +185,7 @@ export class MatchManager{
       {
         match = this.createMatch(map);
         this.matchesPending.set(map.label, match);
+        console.log("match list", Array.from(this.matchesPending.values(), (match: Match) => match.mapConfig.label));
       }
     });
   }

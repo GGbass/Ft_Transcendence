@@ -12,7 +12,6 @@ import { ObjectConstructData } from "@/game_common/utility/Constructors";
 import { ListBoard } from "../ui/ListBoard";
 import { AudioSystem, ISoundProfile } from "../player/AudioSystem";
 import { IDialogue, IDictionaries } from "../ui/Dictionary";
-import { AnnounceEvent } from "@/game_common/network/Interfaces";
 
 const R_BAR_SIZE = {width: 0.125, height: 0.020};
 const R_BAR_POSX_HP = 0.3930;
@@ -81,6 +80,8 @@ export class UIScene extends Phaser.Scene
   eventsScene:  Phaser.Events.EventEmitter;
   sim: PlayerSimulation;
   player: Player;
+  state: IPlayerState;
+  params: IPlayerParams;
   window: {w: number, h: number};
   health: IBar;
   energy: IBar;
@@ -90,9 +91,9 @@ export class UIScene extends Phaser.Scene
   messages: TextWindow;
   buttonMenu: MenuButton;
   buttonMusic: MenuButton;
+  audio: AudioSystem;
   music: Phaser.Sound.BaseSound;
-  dialogue: IDialogue;
-  nickList: Map<number, string>;
+  dialogue:     IDialogue;
 
   constructor()
   {
@@ -102,9 +103,10 @@ export class UIScene extends Phaser.Scene
   init(input: [Player, PlayerSimulation, Phaser.Scene])
   {
     this.player = input[0];
+    this.state = input[0].state;
+    this.params = input[0].params;
     this.sim = input[1];
     this.eventsScene = input[2].events;
-    this.eventsScene.once("nickList", (nickList: Map<number, string>) => this.nickList = nickList);
     this.window = {w: DF_GAME_WIDTH, h: DF_GAME_HEIGHT};
     this.network = this.registry.get("g_network");
     this.config = this.registry.get("g_config");
@@ -124,17 +126,14 @@ export class UIScene extends Phaser.Scene
     this.placeLeaderBoard();
     this.createAudio();
     if (this.network)
-      this.network.sock.on("announce", (msg: AnnounceEvent) => this.announceCallback(msg));
+      this.network.sock.on("announce", (msg: string) => this.messages.board.push(msg));
     this.eventsScene.emit("UISceneConstructed");
-    this.events.once("shutdown", this.callbackOnShutdown, this);
   }
 
   update()
   {
-    if (!this.player || !this.player.state || !this.health || !this.energy || !this.chargeCounter || !this.timer)
-      return;
-    this.fillBar(this.health, this.player.state.hp);
-    this.fillBar(this.energy, this.player.state.energy);
+    this.fillBar(this.health, this.state.hp);
+    this.fillBar(this.energy, this.state.energy);
     this.chargeCounter.setCount(this.player.state.charges);
     this.updateTimer();
   }
@@ -193,6 +192,11 @@ export class UIScene extends Phaser.Scene
     const posY = this.window.h * R_TEXT_OFFSETY + R_EDGE_OFFSET;
     const board = new TextBoard(this, posX, posY, F_MAX_LINES, F_LINE_LENGTH, {...DF_TEXT_PARAMS, align: 'left', fontSize: 16});
     this.messages = {image: frame, board: board, x: posX, y: posY, height: board.text.height, width: board.text.width};
+    this.messages.board.push("Sample text");
+    this.messages.board.push("Hello there! General Kenobi! You are a bold one!");
+    this.messages.board.push("You're probaly asking yourself, \"Did he fire five...\"");
+    this.messages.board.push("Wait for me! On the third day look to the east.");
+    this.messages.board.push("You're calling this a knife?! This is a knife!");
     this.messages.board.text.setAlpha(0.8);
   }
 
@@ -242,10 +246,10 @@ export class UIScene extends Phaser.Scene
     const textEne = this.add.text(barEndPosX, barPosY - barHeight / 2, "100/100", DF_TEXT_PARAMS);
     textHp.setPosition(textHp.x - textHp.width / 2, textHp.y + barHeight / 2);
     textEne.setPosition(textEne.x - textEne.width / 2, textEne.y + barHeight / 2);
-    this.health = {bar: bar_hp, text: textHp, fill: 0, max: this.player.params.maxHP, color: COLOR_HEALTH, ...posHp};
-    this.energy = {bar: bar_energy, text: textEne, fill: 0, max: this.player.params.maxEnergy, color: COLOR_ENERGY, ...posEnd};
-    this.fillBar(this.health, this.player.state.hp);
-    this.fillBar(this.energy, this.player.state.energy);
+    this.health = {bar: bar_hp, text: textHp, fill: 0, max: this.params.maxHP, color: COLOR_HEALTH, ...posHp};
+    this.energy = {bar: bar_energy, text: textEne, fill: 0, max: this.params.maxEnergy, color: COLOR_ENERGY, ...posEnd};
+    this.fillBar(this.health, this.state.hp);
+    this.fillBar(this.energy, this.state.energy);
   }
 
   private fillBar(bar: IBar, fill: number)
@@ -295,68 +299,19 @@ export class UIScene extends Phaser.Scene
 
   private callbackMenu()
   {
-    if (this.sim && this.sim.isActive())
+    this.scene.wake(EScenes.mainMenu, {gameEnded: !this.sim.isActive()}).bringToTop();
+    if (this.sim.isActive())
     {
       this.scene.sleep(EScenes.game);
       this.scene.sleep(EScenes.UI);
-      this.scene.wake(EScenes.mainMenu, {gameEnded: false});
-      this.scene.bringToTop(EScenes.mainMenu);
     }
     else
     {
-      this.scene.stop(EScenes.game);
-      this.scene.stop(EScenes.UI);
-      this.scene.wake(EScenes.mainMenu, {gameEnded: true});
-      this.scene.bringToTop(EScenes.mainMenu);
+      console.log("stopping");
+      this.scene.stop(EScenes.game).bringToTop();
+      this.scene.stop(EScenes.UI).bringToTop();
     }
-    if (this.network?.sock)
-      this.network.sock.emit("leaveMatch");
-  }
-
-  callbackOnShutdown()
-  {
-    if (this.network?.sock)
-      this.network.sock.off("announce");
-    if (this.eventsScene)
-    {
-      this.eventsScene.off("nickList");
-      this.eventsScene.off("scoresVisible");
-      this.eventsScene.off("scores");
-      this.eventsScene.off("endGame");
-    }
-    if (this.music)
-    {
-      this.music.stop();
-      this.music.destroy();
-      this.music = undefined as any;
-    }
-    this.leaderBoard?.destroy();
-    this.leaderBoard = undefined as any;
-    this.buttonMenu?.destroy();
-    this.buttonMenu = undefined as any;
-    this.buttonMusic?.destroy();
-    this.buttonMusic = undefined as any;
-    this.chargeCounter?.destroy();
-    this.chargeCounter = undefined as any;
-    this.messages?.board?.destroy();
-    this.messages = undefined as any;
-    if (this.health)
-    {
-      this.health.bar?.destroy();
-      this.health.text?.destroy();
-      this.health = undefined as any;
-    }
-    if (this.energy)
-    {
-      this.energy.bar?.destroy();
-      this.energy.text?.destroy();
-      this.energy = undefined as any;
-    }
-    if (this.timer?.text)
-    {
-      this.timer.text.destroy();
-      this.timer = undefined as any;
-    }
+    this.network.sock.emit("leaveMatch");
   }
 
   private callbackMusicToggle()
@@ -376,36 +331,9 @@ export class UIScene extends Phaser.Scene
 
   private createAudio()
   {
+    this.audio = new AudioSystem(this, this.player.config.audio);
     this.music = this.sound.add(this.sim.mapConfig.worldConfig.music,
       {volume: 0.15, loop: true, source: {x: 0, y: 0}});
-  }
-
-  private announceCallback(msg: AnnounceEvent)
-  {
-    let player = "";
-    let author = "";
-    switch(msg.type)
-    {
-      case "start":
-        this.messages.board.push(this.dialogue.MSG_GAME_START);
-        this.music.play();
-        break;
-      case "end":
-        this.messages.board.push(this.dialogue.MSG_GAME_END);
-        break;
-      case "dead":
-        if (this.nickList)
-          player = this.nickList.get(msg.data.id) as string;
-        this.messages.board.push(player + this.dialogue.MSG_DEAD);
-        break ;
-      case "frag":
-        if (this.nickList)
-        {
-          player = this.nickList.get(msg.data.id) as string;
-          author = this.nickList.get(msg.data.author) as string;
-        }
-        this.messages.board.push(player + this.dialogue.MSG_FRAG + author);
-        break ;
-    }
+    this.music.play();
   }
 }

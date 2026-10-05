@@ -89,12 +89,4 @@ export class ListBoard
       item.setVisible(isVisible);
   }
 
-  destroy()
-  {
-    this.back?.destroy();
-    this.header?.forEach((item) => item.destroy());
-    this.header = [];
-    this.list?.forEach((item) => item.destroy());
-    this.list = [];
-  }
 }

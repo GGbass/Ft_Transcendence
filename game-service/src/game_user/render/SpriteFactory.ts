@@ -69,20 +69,10 @@ export class SpriteFactory
     return this.spriteMap;
   }
 
-  clear()
-  {
-    this.spriteMap.forEach((entity) => {
-      if (entity.parent?.sprite === entity)
-        entity.parent.sprite = undefined;
-      entity.destroy();
-    });
-    this.spriteMap.clear();
-  }
-
   private createPlayer(obj: Player): EntitySprite
   {
     const playerData = this.config.characters.find((player: PlayerConfig) => player.label === obj.label) as PlayerConfig;
-    const sprite = this.scene.add.sprite(-1000, -1000, playerData.image.label);
+    const sprite = this.scene.add.sprite(-100, -100, playerData.image.label);
     const health = new HealthBar(sprite, playerData.hitbox.height / 2 + 5, obj);
     const nick = new NickNameBar(sprite, playerData.hitbox.height / 2 + 10, 'john doe', obj);
     const entity = new EntitySprite(sprite, obj, playerData.hitbox);
@@ -97,7 +87,7 @@ export class SpriteFactory
   {
     const objData = this.constructors.get(obj.type)?.get(obj.label) as IProjectileData;
     const frame = this.scene.anims.get(objData.frames[0].label).frames[0];
-    const sprite = this.scene.add.sprite(-1000, -1000, frame.textureKey, 0);
+    const sprite = this.scene.add.sprite(-100, -100, frame.textureKey, 0);
     const entity = new EntitySprite(sprite, obj, objData!.hitbox);
     obj.sprite = entity;
     this.spriteMap.set(obj.id, entity);
@@ -107,7 +97,7 @@ export class SpriteFactory
   private createPickup(obj: Pickup): EntitySprite
   {
     const config = this.constructors.get(obj.type)?.get(obj.label) as IPickupConfig;
-    const sprite = this.scene.add.sprite(-1000, -1000, config.atlas.label, config.label);
+    const sprite = this.scene.add.sprite(-100, -100, config.atlas.label, config.label);
     const entity = new EntitySprite(sprite, obj, config.hitbox);
     obj.sprite = entity;
     this.spriteMap.set(obj.id, entity);
@@ -117,7 +107,7 @@ export class SpriteFactory
   private createGeneric(obj: GameObject)
   {
     const objData = this.constructors.get(obj.type)?.get(obj.label);
-    const sprite = this.scene.add.sprite(-1000, -1000, objData?.image.label);
+    const sprite = this.scene.add.sprite(-100, -100, objData?.image.label);
     let hitbox = objData?.hitbox;
     if (obj.hitbox)
       hitbox = obj.hitbox;
@@ -130,10 +120,8 @@ export class SpriteFactory
   private createZone(obj: GameObject)
   {
     const zone = obj as Zone;
-    const sprite = this.scene.add.sprite(-1000, -1000, '');
+    const sprite = this.scene.add.sprite(-100, -100, '');
     const entity = new EntitySprite(sprite, zone, zone.hitbox);
-    obj.sprite = entity;
-    this.spriteMap.set(obj.id, entity);
     return entity;
   }
 

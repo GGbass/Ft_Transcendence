@@ -39,6 +39,7 @@ export class OfflinePreview extends Scene
     this.spriteFactory = new SpriteFactory(this, this.config);
   }
 
+
   create()
   {
     this.sim = new PlayerSimulation(this.mapConfig, this.config, this.events);

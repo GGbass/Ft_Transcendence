@@ -6,7 +6,7 @@ import { GameObject, GameObjectType } from "@/game_common/gameobjects/GameObject
 import path from 'path';
 import { Player } from "@/game_common/gameobjects/Player";
 import { ScoreMap } from "./ScoreMap";
-import { EZoneType, IZoneConfig, Zone } from "@/game_common/gameobjects/Zone";
+import { Body } from "matter-js";
 
 export const PUBLIC_FOLDER = path.resolve("./public");
 
@@ -71,6 +71,7 @@ export class ServerSimulation extends Simulation
     this.score.set(player.id, [0, 0]);
     if (this.params.mode === GameModes.teams)
       this.addToTeams(player);
+    Body.setPosition(player.body, this.findSpawn(player));
     return player.id;
   }
 
@@ -164,20 +165,20 @@ export class ServerSimulation extends Simulation
 
   private updateScore(id: number, author: number)
   {
-    if (author === 0)
-      return console.log(`${id} dies in lava`);
-    let oldScoreAuthor = this.score.get(author) as [number, number];
     let oldScoreSubject = this.score.get(id) as [number, number];
-    this.score.set(author, [oldScoreAuthor[0] + 1, oldScoreAuthor[1]]);
     this.score.set(id, [oldScoreSubject[0], oldScoreSubject[1] + 1]);
-    if (this.params.mode === GameModes.teams)
+    if (author !== 0)
     {
-      let teamId = (this.matter.dynamics.get(author) as Player).team;
-      if (teamId > -1)
-        this.params.teamScores![teamId]++;
+      let oldScoreAuthor = this.score.get(author) as [number, number];
+      this.score.set(author, [oldScoreAuthor[0] + 1, oldScoreAuthor[1]]);
+      if (this.params.mode === GameModes.teams)
+      {
+        let teamId = (this.matter.dynamics.get(author) as Player).team;
+        if (teamId > -1)
+          this.params.teamScores![teamId]++;
+      }
     }
-
-    this.eventsManager.emit("frag", this.playerIds.get(id)!, this.playerIds.get(author)!);
+    this.eventsManager.emit("frag", id, author);
   }
 
   private assignWinner(result: GameResult)

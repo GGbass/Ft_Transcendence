@@ -56,4 +56,12 @@ export class MenuButton
     this.boundCallback = callback.bind(context);
     this.image.on("pointerdown", this.boundCallback);
   }
+
+  destroy()
+  {
+    if (this.boundCallback)
+      this.image.off("pointerdown", this.boundCallback);
+    this.image?.destroy();
+    this.text?.destroy();
+  }
 }

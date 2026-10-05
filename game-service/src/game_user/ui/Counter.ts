@@ -109,4 +109,11 @@ export class UICounter
     return this.items[0].height;
   }
 
+  destroy()
+  {
+    this.items?.forEach((item) => item.destroy());
+    this.items = [];
+    this.anim?.destroy();
+  }
+
 }

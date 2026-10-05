@@ -56,6 +56,13 @@ export class EntitySprite
       this.updateAnimator();
   }
 
+  setVisible(isVisible: boolean)
+  {
+    this.sprite.setVisible(isVisible);
+    this.health?.setVisible(isVisible);
+    this.nick?.setVisible(isVisible);
+  }
+
   private updatePosition(): Matter.Vector
   {
     let pos = {x: 0, y: 0};

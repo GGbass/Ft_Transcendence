@@ -7,7 +7,6 @@ import LoginPageBackground from "../../components/imgs/LoginBackground/LoginBG.j
 import { useContext } from "react";
 import { AuthContext } from "../../context/AuthProvider";
 export default function LoginPage({ selectedLanguage }) {
-	
 	const currentTranslations = translations[selectedLanguage.code];
 	const navigate = useNavigate();
 	const { login } = useContext(AuthContext);
@@ -17,9 +16,8 @@ export default function LoginPage({ selectedLanguage }) {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 
 	function handleGithubLogin() {
-	window.location.href =
-		"http://localhost:8000/auth/github/redirect";
-}
+		window.location.href = "http://localhost:8000/auth/github/redirect";
+	}
 	async function handleSubmit(event) {
 		event.preventDefault();
 
@@ -41,8 +39,7 @@ export default function LoginPage({ selectedLanguage }) {
 
 			if (!result.ok) {
 				throw new Error(
-					result.error ||
-					currentTranslations.loginFailed
+					result.error || currentTranslations.loginFailed,
 				);
 			}
 
@@ -52,13 +49,10 @@ export default function LoginPage({ selectedLanguage }) {
 			}
 
 			navigate("/");
-
 		} catch (error) {
 			console.error("LOGIN PAGE ERROR:", error);
 
-			setErrorMessage(
-				currentTranslations.loginFailed
-			);
+			setErrorMessage(currentTranslations.loginFailed);
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -66,24 +60,14 @@ export default function LoginPage({ selectedLanguage }) {
 
 	return (
 		// <RegisterPageBackground>
-			<LoginPageBackground>
+		<LoginPageBackground>
 			<section className="LoginContainer">
 				<div className="LoginCard">
 					<h1 className="LoginTitle">
 						{currentTranslations.loginTitle}
 					</h1>
-						<button
-								type="button"
-								className="SubmitButton"
-								onClick={handleGithubLogin}>
-								Continue with GitHub
-								</button>
-					<div style={{ margin: "1rem 0", textAlign: "center" }}>
-						or
-					</div>
 					<form className="LoginForm" onSubmit={handleSubmit}>
 						<div className="InputGroup">
-							
 							<label className="InputLabel" htmlFor="email">
 								{currentTranslations.emailLabel}
 							</label>
@@ -124,6 +108,17 @@ export default function LoginPage({ selectedLanguage }) {
 						</button>
 					</form>
 
+					<div className="LoginDivider">
+						<span>{currentTranslations.loginOrContinue}</span>
+					</div>
+					<button
+						type="button"
+						className="GithubButton"
+						onClick={handleGithubLogin}
+					>
+						{currentTranslations.githubLoginButton}
+					</button>
+
 					<p className="SignupLink">
 						{currentTranslations.noAccountText}{" "}
 						<Link to="/register">
@@ -132,6 +127,6 @@ export default function LoginPage({ selectedLanguage }) {
 					</p>
 				</div>
 			</section>
-			</LoginPageBackground>
+		</LoginPageBackground>
 	);
 }

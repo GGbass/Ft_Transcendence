@@ -1,6 +1,6 @@
 import Matter, { Bodies, Body, Query } from "matter-js";
 import { CollisionMasks, CollisionTypes, Hitbox, MatterData, ObjectConstructData } from "../utility/Constructors";
-import { GameObject, GameObjectType } from "./GameObject";
+import { GameObject, GameObjectType, IObjectState } from "./GameObject";
 import { IFile } from "../utility/SharedConfig";
 import { Animator, IAnimationModes, IFrameData } from "../animation/Animator";
 import { Player } from "./Player";
@@ -26,6 +26,13 @@ export interface IProjectileParams
   team: number
 }
 
+export interface IProjectileState extends IObjectState
+{
+  actionTick: number,
+  hit: boolean,
+  soundPlayed: boolean
+}
+
 export class Projectile extends GameObject
 {
   private matter: MatterData; //probably unnecessary, see checkHit()
@@ -34,9 +41,9 @@ export class Projectile extends GameObject
   private events: GameEvents;
   private body: Body;
   private speed: number;
-  private hit: boolean;
-  private soundPlayed: boolean;
+  private duration: number;
   private config: IProjectileData;
+  state:  IProjectileState;
   params: IProjectileParams;
 
   constructor(id: number, config: IProjectileData, matter: MatterData, events: GameEvents)
@@ -47,11 +54,11 @@ export class Projectile extends GameObject
     this.config = config;
     this.animModes = config.animModes;
     this.speed = config.speed;
-    this.params = {damage: 0, team: -1};
-    this.hit = false;
-    this.soundPlayed = false;
+    this.params = {damage: 0, team: -1, owner: 0};
+    this.state = {soundPlayed: false, actionTick: 0, hit: false, facing: 1, hp: 1};
+    this.duration = config.frames.find((frame: IFrameData) => frame.type === "dead")?.duration ?? 1;
     this.animator = new Animator(this);
-    this.body = Bodies.rectangle(-100, -100, config.hitbox.width, config.hitbox.height, {isSensor: true, ...config.hitbox.options, frictionAir:0, collisionFilter:{category: CollisionTypes.projectile, mask: CollisionMasks.projectile}});
+    this.body = Bodies.rectangle(-1000, -1000, config.hitbox.width, config.hitbox.height, {isSensor: true, ...config.hitbox.options, frictionAir:0, collisionFilter:{category: CollisionTypes.projectile, mask: CollisionMasks.projectile}});
     this.body.plugin = this.body.plugin ?? {};
     this.body.plugin.gameObject = this;
   }
@@ -67,11 +74,18 @@ export class Projectile extends GameObject
 
   update()
   {
-    if (!this.hit)
+    if (!this.state.hit)
       this.checkHit();
+    if (this.state.hit)
+    {
+      if (this.state.actionTick === this.duration)
+        this.events.emit("destroy", this.id);
+      else
+        this.animator.setAnim("dead", this.state.actionTick);
+      this.state.actionTick++;
+      return ;
+    }
     this.animator.update();
-    if (this.animator.getType() === "dead" && this.animator.isLastTick())
-      this.events.emit("destroy", this.id);
   }
 
   setOwner(player: Player)
@@ -83,9 +97,9 @@ export class Projectile extends GameObject
 
   getSound(): [keyof ISoundProfile | undefined, number]
   {
-    if (this.soundPlayed || !this.hit)
+    if (!this.state.hit || this.state.actionTick !== 1)
       return [undefined, 0];
-    this.soundPlayed = true;
+    this.state.soundPlayed = true;
     return ["attack", this.matter.tick];
   }
 
@@ -95,7 +109,7 @@ export class Projectile extends GameObject
     const collisions = Query.collides(this.body, this.matter.world.bodies);
     collisions.forEach((collision: Matter.Collision) =>
     {
-      if (this.hit)
+      if (this.state.hit)
         return ;
       const otherBody = collision.bodyA === this.body ? collision.bodyB : collision.bodyA;
       if (otherBody.parent === this.body)
@@ -119,7 +133,7 @@ export class Projectile extends GameObject
   private explode()
   {
     this.animator.playAnim("dead");
-    this.hit = true;
+    this.state.hit = true;
     Body.setVelocity(this.body, {x: 0, y: 0});
   }
 

@@ -172,6 +172,8 @@ export class Player extends GameObject
 
   die(id: number)
   {
+    if (this.state.action === EPlayerActionTypes.dead || !this.state.isReady)
+      return ;
     this.state.hp = 0;
     this.controller.actionPlayer(EPlayerActionTypes.dead);
     Body.setVelocity(this.body, {x: 0, y: this.body.velocity.y});

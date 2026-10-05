@@ -17,6 +17,7 @@ export class CameraController
 
   destroy()
   {
-    this.sprite.scene.cameras.main.stopFollow();
+    if (this.sprite && this.sprite.scene)
+      this.sprite.scene.cameras?.main.stopFollow();
   }
 }

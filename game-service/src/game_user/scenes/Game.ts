@@ -5,7 +5,7 @@ import { PlayerSimulation } from '../gameplay/PlayerSimulation';
 import { GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
 import { Snapshot } from '@/game_common/gameplay/Simulation';
 import { EPlayerActionTypes, Player } from '@/game_common/gameobjects/Player';
-import { GameObject, GameObjectType } from '@/game_common/gameobjects/GameObject';
+import { GameObject } from '@/game_common/gameobjects/GameObject';
 import { SpriteFactory } from '../render/SpriteFactory';
 import { EntitySprite } from '../render/EntitySprite';
 import { EventBus } from '@/game_common/main/EventBus';
@@ -60,13 +60,15 @@ export class GameScene extends Scene
         this.scene.launch(EScenes.UI, [this.player.player, this.sim, this]);
       });
       this.network.sock.emit("playerLoading");
-    })
+    });
+    this.events.once("shutdown", this.callbackOnShutdown, this);
+    this.events.on("wake", () => this.callbackOnWake(), this);
     EventBus.emit('current-scene-ready', this);
   }
 
 	update(time: number, delta: number): void
   {
-    if (!this.sim.isActive())
+    if (!this.sim || !this.sim.isActive() || !this.player || !this.player.sprite)
       return;
     this.sim.reconcile();
     if (this.sim.update())
@@ -79,18 +81,62 @@ export class GameScene extends Scene
       }
     }
     this.reconcileSprites();
-    this.sound.setListenerPosition(this.player.sprite.x, this.player.sprite.y);
   }
 
-  destroy()
+  callbackOnWake()
   {
-    this.sim.destroy();
-    this.player.destroy();
+    this.network.sock.once("playerInfo", (snap: Snapshot, id: number) =>
+    {
+      this.sim.importSnapshot(snap);
+      this.sim.setTick(snap.tick);
+      this.reconcileSprites();
+      this.constructPlayerClient(id);
+      this.expectUpdates();
+      this.network.sock.emit("playerReady");
+    });
+    this.network.sock.emit("playerLoading");
+    this.sim.refreshTimer();
+  }
+
+  callbackOnShutdown()
+  {
+    if (this.network)
+    {
+      this.network.removeCallback("close", this.returnToMenu, this);
+      if (this.network.sock)
+      {
+        this.network.sock.off("snapShot");
+        this.network.sock.off("scores");
+        this.network.sock.off("playerInfo");
+        this.network.sock.off("gameReady");
+      }
+    }
+    this.sim?.destroy();
+    this.player?.destroy();
+    this.player = undefined as any;
+    this.spriteFactory?.clear();
+    this.events.off("worldConstructed");
+    this.events.off("UISceneConstructed");
+    this.events.off("resume");
+    this.events.off("wake");
+    this.events.off("move");
+    this.events.off("jump");
+    this.events.off("action");
+    this.events.off("soundOnDestroy");
+    this.events.off("nickList");
+    this.events.off("scores");
+    this.events.off("scoresVisible");
+    this.events.off("endGame");
+    this.children.removeAll();
   }
 
   reconcileSprites()
   {
+    if (!this.sim || !this.spriteFactory)
+      return;
     const gameObjects = this.sim.getObjectMap();
+    if (!gameObjects)
+      return;
     gameObjects.forEach((obj:GameObject) => {
       let sprite: EntitySprite | undefined = obj.sprite;
       if (!sprite)
@@ -109,6 +155,7 @@ export class GameScene extends Scene
 
   private expectUpdates()
   {
+    this.network.sock.off("gameReady");
     this.network.sock.once("gameReady", (snap: Snapshot, nickList: [string, number][]) => {
       this.sim.importSnapshot(snap);
       this.sim.setTick(snap.tick);
@@ -116,11 +163,14 @@ export class GameScene extends Scene
       this.setNicknames(nickList);
       this.scene.sleep(EScenes.mainMenu);
       this.sim.start();
+      this.network.sock.off("snapShot");
       this.network.sock.on("snapShot", (snapshot: Snapshot) => this.sim.setLastSnap(snapshot));
+      this.network.sock.off("scores");
       this.network.sock.on("scores", (scores) => this.updateScores(scores));
       this.network.setCallback("close", this.returnToMenu, this);
+      this.events.off('resume');
       this.events.on('resume', () => this.sim.refreshTimer());
-    })
+    });
   }
 
   private constructTilemap(mapConfig: GameMap)
@@ -142,7 +192,7 @@ export class GameScene extends Scene
       walls.forEach((layer) => this.addLayer(layer, pos, 1));
     this.addLayer(back, pos, 0.8);
     const decorObjects = this.mapConfig.worldConfig.decor;
-    decorObjects.forEach((item: any) => this.placeDecorItem(item, this.mapConfig.worldConfig.scale));
+    decorObjects.forEach((item: any) => this.placeDecorItem(item, mapConfig.worldConfig.scale));
   }
 
   private addLayer(image: Phaser.GameObjects.Image | Phaser.GameObjects.TileSprite, pos: Matter.Vector, scrollFactor: number)
@@ -159,6 +209,8 @@ export class GameScene extends Scene
     this.events.on("move", (dir: number) => this.sim.addInput({id: this.player.localId, x: dir}));
     this.events.on("jump", () => this.sim.addInput({id: this.player.localId, jump: true}));
     this.events.on("action", (type: EPlayerActionTypes) => this.sim.addInput({id: this.player.localId, action: type}));
+    // this.sim.eventsGame.on("despawn", (id: number) => this.spriteFactory.getSprite(id)?.setVisible(false));
+    this.sim.eventsGame.on("spawn", (id: number) => this.spriteFactory.getSprite(id)?.setVisible(true));
   }
 
   private addAudioEventListeners()
@@ -174,6 +226,7 @@ export class GameScene extends Scene
 
   private constructPlayerClient(id: number)
   {
+    this.player?.destroy();
     const playerSprite = this.spriteFactory.getSprite(id);
     this.player = new PlayerClient(playerSprite!, this.overlay.getBounds());
     this.player.localId = id;
@@ -182,8 +235,6 @@ export class GameScene extends Scene
 
   private placeDecorItem(item: any, scale: number)
   {
-    item.x *= scale;
-    item.y *= scale;
     if (item.type === 'anim')
     {
       const sprite = this.add.sprite(item.x, item.y, "");
@@ -213,6 +264,7 @@ export class GameScene extends Scene
       sprite.nick?.setNick(nick);
     })
     const scores = Array.from(this.nickList.values(), (nick: string) => [nick, 0, 0]);
+    this.events.emit("nickList", this.nickList);
     this.events.emit("scores", scores);
   }
 

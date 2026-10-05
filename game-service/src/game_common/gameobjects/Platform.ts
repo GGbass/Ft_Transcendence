@@ -41,7 +41,7 @@ export class MovingPlatform extends GameObject
     this.hitbox = config.hitbox;
     this.matter = matter;
     this.events = events;
-    this.body = Bodies.rectangle(-100, -100, this.hitbox.width, this.hitbox.height, {...this.hitbox.options,
+    this.body = Bodies.rectangle(-1000, -1000, this.hitbox.width, this.hitbox.height, {...this.hitbox.options,
       collisionFilter: {category: CollisionTypes.solid, mask: CollisionMasks.solid}, label: 'ground', isStatic: true});
     this.state = {hp: 1, facing: 1, points: [], isYoyo: false, periodTicks: 1, endTick: 1, forward: true, velocity: {x: 0, y: 0}};
     this.body.plugin.gameObject = this;

@@ -45,6 +45,11 @@ export class HealthBar
     this.bar.setPosition(pos.x, pos.y);
   }
 
+  setVisible(isVisible: boolean)
+  {
+    this.bar.setVisible(isVisible);
+  }
+
   destroy()
   {
     this.bar.destroy();

@@ -16,7 +16,7 @@ class OAuthController extends Controller
             abort(404);
         }
 
-        return Socialite::driver($provider)->redirect();
+        return Socialite::driver($provider)->stateless()->redirect();
     }
     public function callback(string $provider)
     {
@@ -24,7 +24,7 @@ class OAuthController extends Controller
             abort(404);
         }
 
-        $socialUser = Socialite::driver($provider)->user();
+        $socialUser = Socialite::driver($provider)->stateless()->user();
 
         $providerIdColumn = $provider . '_id';
 
@@ -60,6 +60,6 @@ class OAuthController extends Controller
 
         request()->session()->regenerate();
 
-        return redirect('/dashboard');
+        return redirect( env('FRONTEND_URL', 'http://localhost:5137'));
     }       
 }

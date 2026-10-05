@@ -28,10 +28,10 @@ services:
       - transcendence-net
 
   auth-service:
-    build: .
+    build: ./auth-service
     container_name: auth-service
     volumes:
-      - .:/var/www/html
+      - ./auth-service:/var/www/html
       - /var/www/html/vendor
     environment:
       DB_CONNECTION: pgsql

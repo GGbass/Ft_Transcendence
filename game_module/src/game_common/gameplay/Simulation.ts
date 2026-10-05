@@ -1,6 +1,6 @@
 import { GameConstructData, GameMap } from "../utility/SharedConfig";
 import { PlayerInput } from "../network/Interfaces";
-import { Body, Composite, Engine} from "matter-js";
+import Matter, { Body, Composite, Engine} from "matter-js";
 import { GameObject, GameObjectType, IObjectState } from "../gameobjects/GameObject";
 import { GameObjectFactory } from "./Factory";
 import { Player } from "../gameobjects/Player";
@@ -23,7 +23,9 @@ export interface IGameEventTypes
 {
   frag: (id: number, author: number) => void,
   dead: (id: number) => void,
-  destroy: (id: number) => void
+  destroy: (id: number) => void,
+  spawn: (id: number) => void,
+  despawn: (id: number) => void
 }
 
 export class GameEvents extends EventEmitter<IGameEventTypes> {}
@@ -74,11 +76,11 @@ export class Simulation
   protected factory: GameObjectFactory;
   protected eventQueue: EventQueue<TickEvents>;
   protected params: GameParams;
-  protected eventsGame: GameEvents;
   protected isConstructed: boolean;
   protected spawners: Matter.Vector[];
   readonly config: GameConstructData;
   readonly mapConfig: GameMap;
+  eventsGame: GameEvents;
 
   constructor (mapConfig: GameMap, config: GameConstructData)
   {
@@ -143,9 +145,8 @@ export class Simulation
     const player = this.matter.dynamics.get(id) as Player;
     if (!player || this.spawners.length === 0)
       return ;
-    let randomSpawnId = 0;
-    randomSpawnId = (this.matter.tick + id) % this.spawners.length;
-    Body.setPosition(player.body, this.spawners[randomSpawnId]);
+    this.eventsGame.emit("spawn", id);
+    player.state.isInvulnerable = false;
     if (reset)
       player.reset();
   }
@@ -155,11 +156,15 @@ export class Simulation
     const player = this.matter.dynamics.get(id) as Player;
     if (!player)
       return ;
-    Body.setPosition(player.body, {x: -100, y: -100});
+    const spawnPos = this.findSpawn(player);
+    Body.setPosition(player.body, spawnPos);
     player.state.isReady = false;
+    player.state.isInvulnerable = true;
+    this.eventsGame.emit("despawn", id);
   }
 
-  applyInput(input: PlayerInput){
+  applyInput(input: PlayerInput)
+  {
     const player = this.matter.dynamics.get(input.id) as Player;
     if (!player)
       return ;
@@ -183,7 +188,8 @@ export class Simulation
     this.matter.timer.refresh();
   }
 
-  getTick(): number{
+  getTick(): number
+  {
     return this.matter.tick;
   }
 
@@ -222,8 +228,17 @@ export class Simulation
 
   destroy()
   {
-    Composite.clear(this.matter.world, false, true);
-    this.eventsGame.removeAllListeners();
+    if (this.matter?.world)
+      Composite.clear(this.matter.world, false, true);
+    this.eventsGame?.removeAllListeners();
+  }
+
+  protected findSpawn(player: Player): Matter.Vector
+  {
+    if (player.team > -1)
+      return  this.spawners[player.team % this.spawners.length];
+    const randomSpawnId = (this.matter.tick + player.id) % this.spawners.length;
+    return this.spawners[randomSpawnId];
   }
 
   private initializeParams(worldConfig: any)

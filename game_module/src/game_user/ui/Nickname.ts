@@ -37,6 +37,11 @@ export class NickNameBar
     this.bar.setText(name);
   }
 
+  setVisible(isVisible: boolean)
+  {
+    this.bar.setVisible(isVisible);
+  }
+
   destroy()
   {
     this.bar.destroy();

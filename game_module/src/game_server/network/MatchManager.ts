@@ -55,7 +55,14 @@ export class MatchManager{
       return ;
     if (this.matchesPending.get(match.mapConfig.label) === match)
       this.matchesPending.delete(match.mapConfig.label);
-    match.playersMap.forEach((localId, key: string) => this.playerMatch.delete(key));
+    match.playersMap.forEach((localId, key: string) =>
+    {
+      this.playerMatch.delete(key);
+      const status = this.getPlayerStatus(key);
+      const socket = this.playerSocket.get(key);
+      if (socket)
+        this.network.ioSock.to(socket).emit("playerStatus", status);
+    });
     match.destroy();
     this.matches.delete(matchId);
     this.updateAvailableMatches();
@@ -162,7 +169,6 @@ export class MatchManager{
     const existingMatch = this.getMatchByPlayerId(playerId);
     if (existingMatch && existingMatch.reconnectPlayer(playerId, socket.id))
     {
-      console.log("reconnected");
       this.clearDisconnectTimer(playerId);
       this.playerSocket.set(playerId, socket.id);
       this.network.joinRoom(socket.id, existingMatch.id);
@@ -185,7 +191,6 @@ export class MatchManager{
       {
         match = this.createMatch(map);
         this.matchesPending.set(map.label, match);
-        console.log("match list", Array.from(this.matchesPending.values(), (match: Match) => match.mapConfig.label));
       }
     });
   }
@@ -231,8 +236,7 @@ export class MatchManager{
 
   private scheduleDisconnect(playerId: string, socketId: string)
   {
-    if (this.playerSocket.get(playerId) !== socketId)
-      return;
+    this.leaveMatch(playerId);
     this.clearDisconnectTimer(playerId);
     this.disconnectTimers.set(playerId, setTimeout(() => {
       if (this.playerSocket.get(playerId) === socketId)
@@ -280,7 +284,6 @@ export class MatchManager{
     const matchId = this.playerMatch.get(playerId);
     if (matchId === undefined)
       return undefined;
-    const match = this.matches.get(matchId);
-    return match;
+    return this.matches.get(matchId);
   }
 }

@@ -23,7 +23,12 @@ export interface IDialogue
   MSG_SEARCHING_FOR: string,
   MSG_GAME_ABANDONDED: string,
   MSG_GAME_START: string,
-  MSG_GAME_END: string
+  MSG_GAME_END: string,
+  MSG_DEAD: string,
+  MSG_FRAG: string,
+  MSG_LEFT: string,
+  MSG_ABANDONED: string,
+  MSG_RECONNECTED: string
 }
 
 export const IDialogueEnglish: IDialogue =
@@ -49,7 +54,12 @@ export const IDialogueEnglish: IDialogue =
   MSG_SEARCHING_FOR:      "Searching for match",
   MSG_GAME_ABANDONDED:    "Game abandoned",
   MSG_GAME_START:         "Game staring",
-  MSG_GAME_END:           "Game ended"
+  MSG_GAME_END:           "Game ended",
+  MSG_DEAD:               " dies of natural causes!",
+  MSG_FRAG:               "'s head was pwned by ",
+  MSG_ABANDONED:          " abandoned the game",
+  MSG_LEFT:               " left",
+  MSG_RECONNECTED:        " reconnected"
 }
 
 

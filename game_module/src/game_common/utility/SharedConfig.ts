@@ -20,6 +20,7 @@ export interface GameMap
   mapImage: IFile,
   background: IFile,
   backLayers: IFile[],
+  thumb: IFile,
   worldConfig: any
 }
 

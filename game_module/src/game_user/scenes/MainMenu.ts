@@ -70,7 +70,7 @@ export class MainMenu extends Scene
     const language = "ENGLISH";
     this.dialogue = IDictionaries[language];
     this.network = new PlayerNetwork();
-    this.options = {hero: -1, map: -1, heroPos: {x: -100, y: -100}, mapPos: {x: -100, y: -100}, menu: EActiveMenu.none, status: {state: EPlayerGameStatus.offline}};
+    this.options = {hero: -1, map: -1, heroPos: {x: -1000, y: -1000}, mapPos: {x: -1000, y: -1000}, menu: EActiveMenu.none, status: {state: EPlayerGameStatus.offline}};
   }
 
   preload()
@@ -93,16 +93,19 @@ export class MainMenu extends Scene
     {
       this.scene.launch(EScenes.offline);
       this.scene.sleep();
-      return;
+      return ;
     }
     this.connectToServer();
+    this.registry.set("g_network", this.network);
     this.events.on("wake", (_sys: Phaser.Scenes.Systems, data?: { gameEnded: boolean }) =>
     {
       this.updateStatus();
       if (data?.gameEnded)
+      {
+        this.setStatus(EPlayerGameStatus.ready);
         this.log(this.dialogue.MSG_GAME_END);
+      }
     }, this);
-    this.registry.set("g_network", this.network);
   }
 
   update(time: number, delta: number): void
@@ -121,10 +124,9 @@ export class MainMenu extends Scene
   {
     if (this.scene.isSleeping(EScenes.game))
     {
-      this.scene.wake(EScenes.game)
+      this.scene.wake(EScenes.game);
       this.scene.wake(EScenes.UI);
-      this.network.sock.once("gameReady", () => this.scene.sleep());
-      this.network.sock.emit("playerReady");
+      this.scene.sleep();
     }
     else
       this.scene.launch(EScenes.game, this.config.maps[this.options.map]);
@@ -133,6 +135,7 @@ export class MainMenu extends Scene
     {
       this.log(this.dialogue.MSG_GAME_START);
       this.setStatus(EPlayerGameStatus.game);
+      this.scene.sleep();
     });
   }
 
@@ -182,8 +185,10 @@ export class MainMenu extends Scene
       {x:6, y: 1}, {x: this.window.halfW, y: this.window.h * MM_HERO_POS_X});
     this.gridHero.setTitles(Array.from(this.config.characters, (hero) => hero.title), 20);
     const anims = this.config.characters.map((hero) => this.anims.get(hero.animModes["idle"].label));
+    const mapThumbs = this.config.maps.map((map) => map.thumb.label);
     const offsets: {x: number, y: number}[] = this.config.characters.map((hero) => ({x: hero.hitbox.xOffset, y: hero.hitbox.yOffset}));
     this.gridHero.setSprites(anims, 2, offsets);
+    this.gridMap.setImages(mapThumbs);
     this.gridHero.setCallbackOnClick(this.callbackHeroSelect, this);
     this.gridMap.setCallbackOnClick(this.callbackMapSelect, this);
     this.gridHero.toggle();
@@ -273,22 +278,21 @@ export class MainMenu extends Scene
     this.network.connect(serverURL); //should be replaced in settings
   }
 
-  private updateStatus()
+  private updateStatus(): boolean
   {
     if (!this.network.sock || this.network.sock.disconnected)
+    {
       this.setStatus(EPlayerGameStatus.connectingServer);
+      return false;
+    }
     this.sendRequestStatus();
+    return true;
   }
 
   private sendRequestStatus()
   {
     if (!this.network.sock)
       return;
-    this.network.sock.once("playerStatus", (status) =>
-    {
-      this.setStatus(status.state);
-      this.setSelectedItems(status.map, status.hero);
-    });
     this.network.sock.emit("requestStatus");
   }
 
@@ -299,8 +303,7 @@ export class MainMenu extends Scene
     const gameTitles = {map: this.config.maps[this.options.map].title,
                         hero: this.config.characters[this.options.hero].title};
 
-    this.updateStatus();
-    this.network.sock.once("joinStatus", (status: number) =>
+    const checkJoinStatus = (status: number) =>
     {
       if (status === 0)
       {
@@ -308,10 +311,22 @@ export class MainMenu extends Scene
         this.log(this.dialogue.MSG_AWAITING_PLAYERS);
         this.setStatus(EPlayerGameStatus.queue);
         this.startGame();
+      };
+    }
+    if (!this.updateStatus())
+      return ;
+    this.network.sock.once("playerStatus", (status) =>
+    {
+      if (status.state === EPlayerGameStatus.ready || status.state === EPlayerGameStatus.game)
+      {
+        this.log(this.dialogue.MSG_SEARCHING_FOR + `:\n${gameTitles.map} - ${gameTitles.hero}`);
+        this.network.sock.emit("joinMatch", gameParams.map, gameParams.hero);
+        this.network.sock.once("joinStatus", (status: number) => checkJoinStatus(status));
       }
+      else
+        this.stopGame();
     });
-    this.log(this.dialogue.MSG_SEARCHING_FOR + `:\n${gameTitles.map} - ${gameTitles.hero}`);
-    this.network.sock.emit("joinMatch", gameParams.map, gameParams.hero);
+
   }
 
   private setStatus(status: EPlayerGameStatus)
@@ -363,6 +378,13 @@ export class MainMenu extends Scene
   private callbackConnectionSuccess()
   {
     this.connectionAttempts = 1;
+    this.network.sock.on("playerStatus", (status) =>
+    {
+      if (this.options.status.state === EPlayerGameStatus.game && status.state === EPlayerGameStatus.ready)
+        this.log(this.dialogue.MSG_GAME_END);
+      this.setStatus(status.state);
+      this.setSelectedItems(status.map, status.hero);
+    });
     this.sendRequestStatus();
     this.log(this.dialogue.MSG_CONNECTION_SUCCESS);
   }
@@ -418,6 +440,7 @@ export class MainMenu extends Scene
       this.load.json(map.data.label, map.data.fileName);
       this.load.image(map.mapImage.label, map.mapImage.fileName);
       this.load.image(map.background.label, map.background.fileName);
+      this.load.image(map.thumb.label, map.thumb.fileName);
       if (map.backLayers)
         map.backLayers.forEach((file) => this.load.image(file.label, file.fileName));
     });

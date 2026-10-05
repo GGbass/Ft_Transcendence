@@ -28,9 +28,9 @@
     }
   },
   "params": {
-    "speedBase": 7.5,
-    "maxHP": 100,
-    "maxEnergy": 100,
+    "speedBase": 6.5,
+    "maxHP": 90,
+    "maxEnergy": 120,
     "jumpForce": 20,
     "airDamping": 0.7,
     "poise": 0.2,
@@ -45,8 +45,8 @@
       "duration": 24,
       "start": 12,
       "end": 20,
-      "damage": 30,
-      "cost": 20,
+      "damage": 25,
+      "cost": 25,
       "box": { "x": 42, "y": -13, "height": 30, "width": 47 }
     },
     {
@@ -54,7 +54,7 @@
       "duration": 75,
       "start": 48,
       "end": 69,
-      "damage": 40,
+      "damage": 45,
       "cost": 35,
       "box": { "x": 80, "y": -10, "height": 80, "width": 100 }
     },
@@ -63,8 +63,8 @@
       "duration": 20,
       "start": 0,
       "end": 15,
-      "damage": 20,
-      "cost": 10,
+      "damage": 0,
+      "cost": 20,
       "box": { "x": 20, "y": -10, "height": 0, "width": 0 }
     },
     {

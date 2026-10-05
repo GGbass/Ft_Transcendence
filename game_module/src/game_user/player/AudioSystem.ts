@@ -55,7 +55,6 @@ export class AudioSystem
       this.keyCurrent = undefined;
       this.soundCurrent = undefined;
     });
-    console.log("playing sound", this.soundModes[soundKey[0]], soundKey[1]);
     this.soundCurrent!.play();
   }
 

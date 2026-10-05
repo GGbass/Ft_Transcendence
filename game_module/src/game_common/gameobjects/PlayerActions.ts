@@ -46,8 +46,8 @@ export class PlayerAttacks
     this.factory = factory;
     this.attacks = player.config.moves;
     this.bodies = new Array<Body>();
-    this.bodies.push(Bodies.rectangle(-100, -100, this.attacks[0].box!.width, this.attacks[0].box!.height, {isSensor: true, isStatic: true, collisionFilter: {category: CollisionTypes.attack, mask: CollisionMasks.attack}}));
-    this.bodies.push(Bodies.rectangle(-100, -100, this.attacks[1].box!.width, this.attacks[1].box!.height, {isSensor: true, isStatic: true, collisionFilter: {category: CollisionTypes.attack, mask: CollisionMasks.attack}}));
+    this.bodies.push(Bodies.rectangle(-1000, -1000, this.attacks[0].box!.width, this.attacks[0].box!.height, {isSensor: true, isStatic: true, collisionFilter: {category: CollisionTypes.attack, mask: CollisionMasks.attack}}));
+    this.bodies.push(Bodies.rectangle(-1000, -1000, this.attacks[1].box!.width, this.attacks[1].box!.height, {isSensor: true, isStatic: true, collisionFilter: {category: CollisionTypes.attack, mask: CollisionMasks.attack}}));
     Composite.add(matter.world, this.bodies);
     this.state = {now: 0, type: EPlayerActionTypes.melee, isBoxHere:false, shift: {x: 0, y: 0},playersHit: new Set<number>()};
     this.boxCurrent = this.bodies[0];
@@ -85,7 +85,7 @@ export class PlayerAttacks
   private refresh()
   {
     this.state.playersHit.clear();
-    Body.setPosition(this.boxCurrent, {x: -100, y: -100});
+    Body.setPosition(this.boxCurrent, {x: -1000, y: -1000});
     this.state.isBoxHere = false;
   }
 
@@ -106,7 +106,7 @@ export class PlayerAttacks
   {
     if (this.boxCurrent !== this.bodies[index] || !this.state.isBoxHere)
     {
-      Body.setPosition(this.boxCurrent, {x:-100, y:-100});
+      Body.setPosition(this.boxCurrent, {x:-1000, y:-1000});
       this.boxCurrent = this.bodies[index];
       this.state.shift = {x: this.attacks[index].box!.x * this.player.state.facing, y: this.attacks[index].box!.y};
       this.state.isBoxHere = true;

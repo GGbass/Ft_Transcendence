@@ -1,0 +1,145 @@
+export default {
+	/* header */
+	navHome: "Início",
+	navRegister: "Registrar-se",
+	navAbout: "Sobre",
+	navTesting: "Testes",
+	navPlay: "Jogar",
+	/* login start */
+	navLogin: "Entrar",
+	navProfile: "Perfil",
+	navLogout: "Sair",
+	currentRoute: "Rota atual:",
+	languageButtonLabel: "Idiomas",
+	/* header end */
+
+	/* home */
+	toolsButton: "Ferramentas que usamos",
+	toolsButtonOpen: "Ocultar ferramentas",
+	/* home end */
+
+	/* register */
+	toolsButton: "Ferramentas que usamos",
+	toolsButtonOpen: "Ocultar ferramentas",
+	registerTitle: "Crie sua conta",
+	registerDescription:
+		"Esta e a sua rota de cadastro. Adicione aqui seu formulario de cadastro.",
+	registerUsernameLabel: "Digite seu nome de usuário",
+	registerEmailLabel: "Digite seu email",
+	registerPasswordLabel: "Digite sua senha",
+	registerRepeatPasswordLabel: "Repita sua senha",
+	registerButtonLabel: "Registrar",
+	registerButtonLoading: "Criando conta...",
+	errorRequired: "Este campo é obrigatório",
+	errorEmailInvalid: "Digite um email válido",
+	errorPasswordMinLength: "A senha deve ter pelo menos 8 caracteres",
+	errorPasswordMismatch: "As senhas não coincidem",
+	registerSuccess: "Conta criada com sucesso!",
+	registerFailed: "Não foi possível criar a conta. Tente novamente.",
+	/* register end */
+
+	/* login */
+	loginTitle: "Entre na sua conta",
+	emailLabel: "Email",
+	passwordLabel: "Senha",
+	loginButton: "Entrar",
+	loginFailed: "Não foi possível entrar. Tente novamente.",
+	noAccountText: "Não tem uma conta?",
+	signupLink: "Crie uma",
+
+	/* profile */
+	profileLoading: "Carregando perfil...",
+	profileLoadFailed: "Não foi possível carregar seu perfil.",
+	wins: "Vitórias",
+	losses: "Derrotas",
+	matchHistoryTitle: "Histórico de partidas",
+	noMatches: "Ainda não há partidas jogadas.",
+	win: "Vitória",
+	loss: "Derrota",
+	vs: "vs",
+	avatarSingleFileError: "Escolha apenas uma imagem.",
+	avatarTooLargeError: "A imagem deve ter no máximo 3MB.",
+	/* profile end */
+	backendChecking: "verificando a conexão com o backend...",
+	backendFailed: "a conexão com o backend falhou",
+	/* testing page */
+	heroTitle: "Entre na arena",
+	heroSubtitle:
+		"Enfrente rivais, aperfeiçoe seus reflexos e domine a tabela de classificação.",
+	heroButton: "Jogar agora",
+	rosterTitle: "Lutadores em destaque",
+	fighters: [
+		{
+			name: "Crystal Mauler",
+			imageUrl:
+				"https://plus.unsplash.com/premium_vector-1720283428988-0ed5c69f9412?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+			description: "Um lutador de cristal poderoso.",
+		},
+		{
+			name: "Fire Knight",
+			imageUrl:
+				"https://images.unsplash.com/photo-1529778873920-4da4926a72c2?auto=format&fit=crop&w=800&q=80",
+			description: "Um cavaleiro de fogo valente.",
+		},
+		{
+			name: "Water Priestess",
+			imageUrl:
+				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
+			description:
+				"Especialista defensivo que pune a sobreextensão com ataques aquáticos.",
+		},
+		{
+			name: "Monk",
+			imageUrl:
+				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
+			description:
+				"Um lutador resistente, projetado para aguentar e contra-atacar.",
+		},
+	],
+	featuresTitle: "Ferramentas que usamos",
+	ctaTitle: "Pronto para começar?",
+	ctaButton: "Criar conta",
+	/* testing page end */
+
+	/* home features */
+	features: [
+		{
+			title: "Rota do Laravel",
+			text: "O controlador envia dados para a visualização e mantém a lógica da página organizada.",
+		},
+		{
+			title: "Componente React",
+			text: "Essa parte da página agora é renderizada por React em vez de Blade.",
+		},
+		{
+			title: "Estilos com Tailwind",
+			text: "O layout permanece limpo e rápido usando classes utilitárias diretamente na marcação.",
+		},
+		{
+			title: "Banco de dados MySQL",
+			text: "Os dados são armazenados e gerenciados com eficiência usando um banco de dados MySQL.",
+		},
+	],
+	/* home features end */
+
+	/* friends */
+	friendsTitle: "Amigos",
+	noFriends: "Ainda não há amigos.",
+	friendsEmpty: "Ainda não há amigos",
+	friendStatus: { online: "Online", ingame: "Em jogo", offline: "Offline" },
+	friendAddPlaceholder: "Adicione um amigo pelo nome de usuário",
+	friendAddButton: "Adicionar",
+	friendAddFailed: "Não foi possível adicionar esse amigo. Tente novamente.",
+	/* friends end */
+
+	/* notifications */
+	notificationsTitle: "Alertas",
+	notificationsEmpty: "Sem notificações",
+	notificationLabels: {
+		friendRequest: "enviou um pedido de amizade",
+		accept: "Aceitar",
+		decline: "Recusar",
+		dismiss: "Dispensar",
+	},
+	/* notifications end */
+};

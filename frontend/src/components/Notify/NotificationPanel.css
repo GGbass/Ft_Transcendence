@@ -1,0 +1,170 @@
+/* NotificationPanel.css */
+@reference "tailwindcss";
+
+
+.NotificationPanel
+{
+	@apply fixed
+		right-0
+		py-12
+		top-72 /* below the FriendPanel tab; tune so the tabs don't overlap */
+		flex
+		items-start
+		duration-500;
+}
+
+.NotificationPanelOpen
+{
+	@apply translate-x-0;
+}
+
+.NotificationPanelClosed
+{
+	@apply translate-x-72; /* = card width */
+}
+
+.NotificationCard
+{
+	@apply w-72
+		max-h-[50vh]
+		flex
+		flex-col
+		bg-indigo-950
+		border-2
+		border-r-0
+		border-indigo-800
+		rounded-l-2xl
+		shadow-xl
+		overflow-hidden;
+}
+
+.NotificationTitle
+{
+	@apply font-[Anton]
+		text-2xl
+		text-yellow-400
+		px-4
+		py-3
+		bg-indigo-900
+		border-b-2
+		border-indigo-800;
+}
+
+.NotificationBody
+{
+	@apply flex-1
+		overflow-y-auto
+		p-2;
+}
+
+.NotificationList
+{
+	@apply flex
+		flex-col
+		gap-2;
+}
+
+.NotificationItem
+{
+	@apply flex
+		flex-col
+		gap-2
+		p-3
+		rounded-xl
+		bg-indigo-900;
+}
+
+.NotificationText
+{
+	@apply text-sm
+		text-white
+		break-words;
+}
+
+.NotificationFrom
+{
+	@apply font-bold
+		text-yellow-400;
+}
+
+.NotificationActions
+{
+	@apply flex
+		gap-2;
+}
+
+.NotificationAccept
+{
+	@apply flex-1
+		py-1
+		rounded-lg
+		bg-orange-600
+		text-white
+		text-sm
+		font-bold
+		duration-300
+		cursor-pointer
+		hover:bg-orange-500;
+}
+
+.NotificationDecline
+{
+	@apply flex-1
+		py-1
+		rounded-lg
+		bg-indigo-800
+		text-indigo-200
+		text-sm
+		duration-300
+		cursor-pointer
+		hover:bg-indigo-700;
+}
+
+.NotificationEmpty
+{
+	@apply text-center
+		text-sm
+		text-indigo-300
+		p-4;
+}
+
+.NotificationToggle
+{
+	@apply relative
+		flex
+		flex-col
+		items-center
+		px-2
+		py-4
+		bg-indigo-800
+		text-white
+		rounded-l-xl
+		duration-300
+		cursor-pointer
+		hover:bg-indigo-700;
+}
+
+.NotificationToggleLabel
+{
+	@apply font-[Anton]
+		tracking-wider
+		[writing-mode:vertical-rl];
+}
+
+.NotificationBadge
+{
+	@apply absolute
+		-top-2
+		-left-2
+		min-w-5
+		h-5
+		px-1
+		flex
+		items-center
+		justify-center
+		rounded-full
+		bg-orange-600
+		text-white
+		text-xs
+		font-bold;
+}

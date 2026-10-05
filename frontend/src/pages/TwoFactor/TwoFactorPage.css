@@ -1,0 +1,130 @@
+.TwoFactorPage {
+	min-height: calc(100vh - 80px);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 2rem;
+	background:
+		radial-gradient(
+			circle at top,
+			rgba(72, 61, 139, 0.18),
+			transparent 45%
+		),
+		#0f172a;
+}
+
+.TwoFactorCard {
+	width: 100%;
+	max-width: 430px;
+	padding: 2.5rem;
+	border: 1px solid rgba(129, 140, 248, 0.25);
+	border-radius: 18px;
+
+	background: rgba(15, 23, 42, 0.92);
+
+	box-shadow:
+		0 25px 60px rgba(0, 0, 0, 0.35);
+
+	text-align: center;
+}
+
+.TwoFactorIcon {
+	font-size: 2.8rem;
+	margin-bottom: 1rem;
+}
+
+.TwoFactorTitle {
+	margin: 0;
+	color: #ffffff;
+	font-size: 1.8rem;
+	font-weight: 700;
+}
+
+.TwoFactorDescription {
+	margin: 0.75rem 0 2rem;
+	color: #94a3b8;
+	line-height: 1.6;
+}
+
+.TwoFactorForm {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+.TwoFactorInput {
+	width: 100%;
+	box-sizing: border-box;
+
+	padding: 1rem;
+
+	border-radius: 10px;
+	border: 1px solid #475569;
+
+	background: #111827;
+	color: #ffffff;
+
+	font-size: 1.5rem;
+	font-weight: 600;
+	letter-spacing: 0.5rem;
+	text-align: center;
+
+	outline: none;
+}
+
+.TwoFactorInput:focus {
+	border-color: #818cf8;
+
+	box-shadow:
+		0 0 0 3px rgba(129, 140, 248, 0.15);
+}
+
+.TwoFactorButton {
+	width: 100%;
+	padding: 0.9rem;
+
+	border: none;
+	border-radius: 10px;
+
+	background: #ff4d00;
+	color: white;
+
+	font-size: 1rem;
+	font-weight: 700;
+
+	cursor: pointer;
+	transition:
+		transform 0.15s ease,
+		opacity 0.15s ease;
+}
+
+.TwoFactorButton:hover:not(:disabled) {
+	transform: translateY(-1px);
+}
+
+.TwoFactorButton:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+.TwoFactorError {
+	margin: 0;
+	color: #f87171;
+	font-size: 0.9rem;
+}
+
+.TwoFactorBack {
+	margin-top: 1.25rem;
+
+	border: none;
+	background: transparent;
+
+	color: #a5b4fc;
+
+	cursor: pointer;
+	font-size: 0.9rem;
+}
+
+.TwoFactorBack:hover {
+	text-decoration: underline;
+}

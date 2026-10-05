@@ -1,0 +1,72 @@
+@import "tailwindcss";
+@reference "../../index.css";
+
+.FriendSection {
+	@apply flex
+		flex-col
+		gap-1
+		mb-3;
+}
+
+.FriendSectionTitle {
+	@apply px-2
+		text-xs
+		font-bold
+		uppercase
+		tracking-wider
+		text-yellow-400;
+}
+
+.FriendHandler {
+	@apply flex
+		flex-col
+		gap-2
+		p-3
+		border-t
+		border-indigo-800;
+}
+
+.FriendHandlerRow {
+	@apply flex
+		items-center
+		gap-2;
+}
+
+.FriendHandlerInput {
+	@apply flex-1
+		min-w-0
+		px-3
+		py-2
+		text-sm
+		text-indigo-100
+		placeholder-indigo-400
+		bg-indigo-950
+		border
+		border-indigo-800
+		rounded-lg
+		focus:outline-none
+		focus:border-orange-500
+		duration-200;
+}
+
+.FriendHandlerButton {
+	@apply px-3
+		py-2
+		text-sm
+		font-semibold
+		text-white
+		bg-orange-600
+		border
+		border-orange-500
+		rounded-lg
+		duration-200
+		hover:bg-orange-500
+		disabled:opacity-50
+		disabled:cursor-not-allowed;
+}
+
+.FriendHandlerError {
+	@apply text-xs
+		text-red-400
+		px-1;
+}

@@ -1,128 +1,120 @@
+import React from "react";
+import { Link } from "react-router-dom";
+import { translations } from "../../lib/translations";
+import PageBackground from "../../components/imgs/PageBackground/HomeBackground.jsx";
 import "./HomePage.css";
-import { useEffect, useState } from "react";
-import Header from "../../components/Header/Header.jsx";
-import backgroundImage from "../../../images/background.jpg";
 
-const features = [
-	{
-		title: "Laravel route",
-		text: "The controller sends data into the view and keeps the page logic organized.",
-	},
-	{
-		title: "React component",
-		text: "This part of the page is now rendered by React instead of Blade.",
-	},
-	{
-		title: "Tailwind styling",
-		text: "The layout stays clean and fast using utility classes directly in the markup.",
-	},
-	{
-		title: "MySQL database",
-		text: "Data is stored and managed efficiently using a MySQL database.",
-	},
-];
+import MoulerGif from "../../../images/crystal_mauler.gif";
+import FireKnightGif from "../../../images/fire_knight.gif";
+import WaterPriestessGif from "../../../images/water_priestess.gif";
+import WizardGif from "../../../images/wizard.gif";
 
-export default function HomePage() {
-	const [backendStatus, setBackendStatus] = useState(
-		"checking backend connection...",
+function renderHeroSection(currentTranslations) {
+	return (
+		<section className="HeroSection">
+			<h1 className="HeroTitle">{currentTranslations.heroTitle}</h1>
+			<p className="HeroSubtitle">{currentTranslations.heroSubtitle}</p>
+			{/* check for if logged send to play , it's not send to log in  */}
+			<Link to="/play" className="HeroButton">
+				{currentTranslations.heroButton}
+			</Link>
+		</section>
 	);
-	const [isBackendConnected, setIsBackendConnected] = useState(null);
-	const [showFeatures, setShowFeatures] = useState(false);
+}
 
-	useEffect(() => {
-		let ignore = false;
+function renderRosterSection(currentTranslations) {
+	return (
+		<section className="RosterSection">
+			<h2 className="SectionTitle">{currentTranslations.rosterTitle}</h2>
+			<div className="RosterGrid">
+				{currentTranslations.fighters.map((fighter) =>
+					renderFighterCard(fighter),
+				)}
+			</div>
+		</section>
+	);
+}
 
-		async function loadBackendStatus() {
-			try {
-				const response = await fetch("/api/status");
+function renderFighterCard(fighter) {
+	let fighterGif;
 
-				if (!response.ok) {
-					throw new Error("Backend status request failed");
-				}
-
-				const data = await response.json();
-
-				if (!ignore) {
-					setBackendStatus(
-						`${data.message} on port ${data.port} at ${data.time}`,
-					);
-					setIsBackendConnected(true);
-				}
-			}
-			catch (error)
-			{
-				if (!ignore) {
-					setBackendStatus("backend connection failed");
-					setIsBackendConnected(false);
-				}
-			}
-		}
-
-		loadBackendStatus();
-
-		return () => {
-			ignore = true;
-		};
-	}, []);
+	switch (fighter.name) {
+		case "Crystal Mauler":
+			fighterGif = MoulerGif;
+			break;
+		case "Fire Knight":
+			fighterGif = FireKnightGif;
+			break;
+		case "Water Priestess":
+			fighterGif = WaterPriestessGif;
+			break;
+		case "Monk":
+			fighterGif = WizardGif;
+			break;
+		default:
+			fighterGif = fighter.imageUrl;
+	}
 
 	return (
-		<div
-			className="background-image"
-			style={{
-				backgroundImage: `url(${backgroundImage})`,
-			}}>
-			<Header />
+		<article key={fighter.name} className="FighterCard">
+			<img src={fighterGif} alt={fighter.name} className="FighterImage" />
+			<h3 className="FighterName">{fighter.name}</h3>
+			<p className="FighterDescription">{fighter.description}</p>
+		</article>
+	);
+}
 
-			<button
-				className="ToolsUsed"
-				type="button"
-				onClick={() => setShowFeatures((prev) => !prev)}
-				aria-expanded={showFeatures}
-				aria-controls="features-list"
-			>
-				{showFeatures ? "Hide tools we used" : "Tools we used"}
-			</button>
-
-			{/* <section className="mx-auto max-w-5xl px-3 py-6"> */}
-			<section className="FeaturesSection">
-				{showFeatures && (
-					<div id="features-list" className="FeaturesGrid">
-						{features.map((feature) => (
-							<article
-								key={feature.title}
-								className="FeatureCard"
-							>
-								<h2 className="FeatureTitle">
-									{feature.title}
-								</h2>
-								<p className="FeatureText">
-									{feature.text}
-								</p>
-							</article>
-						))}
-					</div>
+function renderFeaturesSection(currentTranslations) {
+	return (
+		<section className="FeaturesSection">
+			<h2 className="SectionTitle">
+				{currentTranslations.featuresTitle}
+			</h2>
+			<div className="FeaturesGrid">
+				{currentTranslations.features.map((feature) =>
+					renderFeatureCard(feature),
 				)}
-				{/* Connection with Backend */}
+			</div>
+		</section>
+	);
+}
 
+function renderFeatureCard(feature) {
+	return (
+		<article key={feature.title} className="FeatureCard">
+			<h3 className="FeatureTitle">{feature.title}</h3>
+			<p className="FeatureText">{feature.text}</p>
+		</article>
+	);
+}
+
+function renderCtaSection(currentTranslations) {
+/* 	const isLogged = false;
+ */	return (
+		<section className="CtaSection">
+			<h2 className="CtaTitle">{currentTranslations.ctaTitle}</h2>
+			{/* in case of logged it should  redirect to play */}
+		{/* 	{if (isLogged)
 				{
-					<div className="ConnectionTest">
-						<p className="TextInsideConnectionTest">
-							Backend connection test
-						</p>
-						<p
-							className={`BackendStatusText ${
-								isBackendConnected === true
-									? "BackendStatusConnected"
-									: isBackendConnected === false
-										? "BackendStatusFailed"
-										: ""
-							}`}
-						>
-							{backendStatus}
-						</p>
-					</div>
+					
 				}
-			</section>
-		</div>
+			} */}
+			<Link to="/register" className="CtaButton">
+				{currentTranslations.ctaButton}
+			</Link>
+		</section>
+	);
+}
+
+export default function HomePage({ selectedLanguage }) {
+	const currentTranslations = translations[selectedLanguage.code];
+
+	return (
+		<PageBackground>
+			{renderHeroSection(currentTranslations)}
+			{renderRosterSection(currentTranslations)}
+			{renderFeaturesSection(currentTranslations)}
+			{renderCtaSection(currentTranslations)}
+		</PageBackground>
 	);
 }

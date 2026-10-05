@@ -1,0 +1,109 @@
+
+
+
+@import "tailwindcss";
+
+.ToolsToggleButton
+{
+	@apply	flex
+			justify-center;
+}
+
+.ToolsUsed 
+{
+	@apply items-center
+		gap-4
+		text-4xl
+		p-12
+		text-red-300
+		duration-500
+		cursor-pointer;
+}
+
+.ToolsUsed:hover 
+{
+	@apply text-red-900
+		text-shadow-lg
+		text-shadow-blue-300;
+		transition: color 2.5s;
+}
+
+.FeaturesSection {
+	@apply 	mt-20
+			px-4
+			sm:px-6 
+			lg:px-8;
+}
+
+.FeaturesGrid {
+	@apply	grid
+			sm:grid-cols-3;
+}
+
+.FeatureCard {
+  @apply 	rounded-[5rem]
+  			border-0
+			border-slate-200
+			bg-transparent
+			p-9
+			pb-[1.25px]
+			mr-20
+			shadow-[0_1px_2px_0_rgb(255,255,255)]
+			transition-shadow
+			duration-150;
+}
+
+.FeatureTitle {
+  @apply 	text-sm
+  			font-semibold
+			text-[#e7eaf0];
+}
+
+.FeatureText {
+  @apply 	mt-2
+			text-sm
+			text-white;
+}
+
+.ConnectionTest
+{
+	@apply 	flex
+			justify-center
+			mt-[25.5rem]
+			border
+			border-transparent
+			bg-transparent
+			p-12;
+}
+
+.TextInsideConnectionTest
+{
+	@apply text-2xl
+			font-semibold
+			tracking-tight
+			text-white;
+}
+
+.BackendStatusText
+{
+	@apply 	flex justify-center
+			mt-1
+			text-sm
+			text-slate-600;
+}
+
+.BackendStatusConnected {
+	@apply text-[#07cd14];
+}
+
+.BackendStatusFailed {
+	@apply text-[#fcfcfc];
+}
+
+@media (min-width: 640px)
+{
+	.FeaturesGrid
+	{
+		grid-template-columns: repeat(6, minmax(4, 1fr));
+	}
+}

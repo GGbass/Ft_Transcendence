@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+.PlayPage {
+	@apply min-h-screen flex flex-col justify-center items-center gap-3 p-4
+		text-white [text-shadow:0_1px_3px_rgb(0_0_0_/_60%)];
+}
+
+.PlayLaunchButtons {
+	@apply flex flex-wrap justify-center gap-3;
+}
+
+.PlayLaunchButton {
+	@apply px-5 py-2.5 rounded-lg border border-indigo-400/60
+		bg-indigo-950/70 text-white font-semibold cursor-pointer
+		duration-300 hover:bg-orange-600 hover:border-orange-400;
+}
+
+.GameErrorText {
+	@apply max-w-lg text-center text-sm text-red-300;
+}
+
+.GameFrame {
+	@apply max-w-full border-2 border-indigo-400/40 rounded-xl overflow-hidden
+		shadow-[0_12px_30px_rgb(0_0_0_/_35%)] bg-indigo-950/70;
+	max-height: calc(100vh - 180px);
+}
+
+.GameFrameIFrame {
+	@apply block w-full h-full border-none;
+}
+
+.GameFramePlaceholder {
+	@apply w-full h-full grid place-items-center p-4 font-medium text-center
+		text-indigo-200/90;
+}
+
+@media (max-width: 1100px) {
+	.GameFrame {
+		width: min(95vw, 1024px) !important;
+		height: calc(min(95vw, 1024px) * 0.75) !important;
+	}
+}

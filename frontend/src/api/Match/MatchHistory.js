@@ -1,7 +1,8 @@
 import { apiUrl } from "../../lib/serviceOrigins";
 import { FAKE_MATCHES } from "./FakeMatches";
 
-export async function getGameResults() {
+export async function getGameResults() 
+{
 	try {
 		const response = await fetch(apiUrl("/api/match-history"), {
 			credentials: "include",

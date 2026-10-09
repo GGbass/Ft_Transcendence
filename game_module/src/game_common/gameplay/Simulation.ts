@@ -24,7 +24,8 @@ export interface IGameEventTypes
   frag: (id: number, author: number) => void,
   dead: (id: number) => void,
   destroy: (id: number) => void,
-  spawn: (id: number) => void
+  spawn: (id: number) => void,
+  despawn: (id: number) => void
 }
 
 export class GameEvents extends EventEmitter<IGameEventTypes> {}
@@ -145,6 +146,7 @@ export class Simulation
     if (!player || this.spawners.length === 0)
       return ;
     this.eventsGame.emit("spawn", id);
+    player.state.isInvulnerable = false;
     if (reset)
       player.reset();
   }
@@ -157,6 +159,8 @@ export class Simulation
     const spawnPos = this.findSpawn(player);
     Body.setPosition(player.body, spawnPos);
     player.state.isReady = false;
+    player.state.isInvulnerable = true;
+    this.eventsGame.emit("despawn", id);
   }
 
   applyInput(input: PlayerInput)
@@ -171,7 +175,20 @@ export class Simulation
   {
     this.unpause();
     this.eventQueue.add(this.params.duration, {type:"gameEnd"});
+    this.matter.dynamics.forEach((obj: GameObject) =>
+    {
+      if (obj.type === GameObjectType.player)
+      {
+        const player = obj as Player;
+        if (this.mapConfig.worldConfig.mode === GameModes.teams)
+          this.addToTeams(player);
+        Body.setPosition(obj.body, this.findSpawn(player));
+      }
+    });
+    this.onStart();
   }
+
+  protected onStart(){};
 
   pause()
   {
@@ -229,12 +246,25 @@ export class Simulation
     this.eventsGame?.removeAllListeners();
   }
 
+  private addToTeams(player: Player)
+  {
+    let team = 0;
+    if (this.params.teams![0].size >= this.params.numPlayerTeam!)
+      team = 1;
+    player.team = team;
+    this.params.teams![team].add(player.id);
+  }
+
   protected findSpawn(player: Player): Matter.Vector
   {
+    let spawnerId: number = 0;
     if (player.team > -1)
-      return  this.spawners[player.team % this.spawners.length];
-    const randomSpawnId = (this.matter.tick + player.id) % this.spawners.length;
-    return this.spawners[randomSpawnId];
+      spawnerId = player.team % this.spawners.length;
+    else
+      spawnerId = this.matter.tick + player.id;
+    spawnerId = spawnerId % this.spawners.length;
+    console.log("player, team, spawner", player.id, player.team, spawnerId);
+    return this.spawners[spawnerId];
   }
 
   private initializeParams(worldConfig: any)
@@ -249,7 +279,8 @@ export class Simulation
       params.teams = new Array<Set<number>>(2);
       params.teams[0] = new Set<number>();
       params.teams[1] = new Set<number>();
-      params.teamScores = new Array<number>(2);
+      params.teamScores = Array.from([0, 0]);
+      params.numPlayerTeam = Math.trunc(worldConfig.numPlayers / 2);
     }
     this.params = params as GameParams;
   }

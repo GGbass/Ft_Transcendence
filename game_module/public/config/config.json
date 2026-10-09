@@ -176,7 +176,7 @@
     {"label": "fire_swing", "fileName": "/assets/sound/effects/special/fire_swing.ogg"},
     {"label": "metal_spikes", "fileName": "/assets/sound/effects/special/metal_spikes.ogg"},
     {"label": "water_splash", "fileName": "/assets/sound/effects/special/water_splash.ogg"},
-    {"label": "cave_fight", "fileName": "/assets/sound/music/time_travel_175.ogg"}
+    {"label": "cave_fight", "fileName": "/assets/sound/music/battle_strings.wav"}
   ],
   "server":
   {

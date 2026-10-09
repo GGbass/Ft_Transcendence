@@ -1,7 +1,9 @@
 {
   "label": "crystal_mauler",
   "fileName": "./assets/animation/crystal_mauler/crystal_mauler_data.json",
-  "title": "CRYSTAL MAULER",
+  "title": [{"lang": "en", "title": "CRYSTAL MAULER"},
+            {"lang": "es", "title": "MAULERO\nDE CRISTAL"},
+            {"lang": "pt", "title": "MAULADOR\nDE CRISTAL"}],
   "frames": [
     { "label": "crystal_atk"    , "type": "attack1", "prefix": "crystal_atk_"    , "numberFrames": 7 , "duration": 28 },
     { "label": "crystal_death"  , "type": "dead"   , "prefix": "crystal_death_"  , "numberFrames": 15, "duration": 30 },

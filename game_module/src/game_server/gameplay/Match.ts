@@ -76,16 +76,16 @@ export class Match {
     const previousSocketId = this.playerSockets.get(playerId);
     const previousSocket = previousSocketId ? this.network.getSock(previousSocketId) : undefined;
     previousSocket?.removeAllListeners("input");
+    previousSocket?.removeAllListeners("playerLoading");
+    previousSocket?.removeAllListeners("playerReady");
+    socket.removeAllListeners("input");
+    socket.removeAllListeners("playerLoading");
+    socket.removeAllListeners("playerReady");
     this.playerSockets.set(playerId, socketId);
     this.addPlayerListen(socket, localId);
-    this.game.spawnPlayer(localId, true);
-    socket.once("playerLoading", () => socket.emit("playerInfo", this.game.exportState(), localId));
-    socket.once("playerReady", () =>
-      {
-        socket.emit("gameReady", this.game.exportState(), this.nickList);
-        socket.emit("scores", this.game.exportScore());
-      });
+    this.game.spawnPlayer(localId, false);
     socket.emit("joinStatus", 0);
+    this.network.ioSock.to(this.id).emit("announce", {type:"recon", data: {id: localId}});
     return true;
   }
 
@@ -100,11 +100,13 @@ export class Match {
       const socket = this.network.getSock(socketId);
       socket?.removeAllListeners("input");
       socket?.removeAllListeners("playerReady");
+      socket?.removeAllListeners("playerLoading");
     }
     if (!this.game.isActive())
       this.game.removePlayer(player);
     this.playersMap.delete(playerId);
     this.playerSockets.delete(playerId);
+    this.network.ioSock.to(this.id).emit("announce", {type:"abandoned", data: {id: player}});
   };
 
   despawn(playerId: string)
@@ -113,6 +115,7 @@ export class Match {
     if (localId === undefined)
       return ;
     this.game.despawnPlayer(localId);
+    this.network.ioSock.to(this.id).emit("announce", {type:"left", data: {id: localId}});
   }
 
   private addPlayerListen(socket: ServerSocket, localId: number)
@@ -139,6 +142,7 @@ export class Match {
     if (this.state.isStarted)
     {
       socket.emit("gameReady", this.gameReadyExport(), this.nickList);
+      socket.emit("scores", this.game.exportScore());
       return true;
     }
     let numReady = this.game.countReadyPlayers();

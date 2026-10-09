@@ -12,6 +12,11 @@ export interface IDialogue
   MUSIC: string,
   ON: string,
   OFF: string,
+  NAME: string,
+  KILLS: string,
+  DEATHS: string,
+  TEAM_RED: string,
+  TEAM_BLUE: string,
   MSG_WELCOME: string,
   MSG_CONNECTING: string,
   MSG_CONNECTION_ATTMT: string,
@@ -25,7 +30,10 @@ export interface IDialogue
   MSG_GAME_START: string,
   MSG_GAME_END: string,
   MSG_DEAD: string,
-  MSG_FRAG: string
+  MSG_FRAG: string,
+  MSG_LEFT: string,
+  MSG_ABANDONED: string,
+  MSG_RECONNECTED: string
 }
 
 export const IDialogueEnglish: IDialogue =
@@ -40,6 +48,11 @@ export const IDialogueEnglish: IDialogue =
   MUSIC:                  "MUSIC",
   ON:                     "ON",
   OFF:                    "OFF",
+  NAME:                   "NAME",
+  KILLS:                  "K",
+  DEATHS:                 "D",
+  TEAM_RED:               "TEAM RED",
+  TEAM_BLUE:              "TEAM BLUE",
   MSG_WELCOME:            "Welcome",
   MSG_CONNECTING:         "Connecting to server",
   MSG_CONNECTION_FAILED:  "Server connection failed",
@@ -53,11 +66,87 @@ export const IDialogueEnglish: IDialogue =
   MSG_GAME_START:         "Game staring",
   MSG_GAME_END:           "Game ended",
   MSG_DEAD:               " dies of natural causes!",
-  MSG_FRAG:               "'s head was pwned by "
+  MSG_FRAG:               "'s head was pwned by ",
+  MSG_ABANDONED:          " abandoned the game",
+  MSG_LEFT:               " left",
+  MSG_RECONNECTED:        " reconnected"
 }
 
-
-export const IDictionaries =
+export const IDialogueSpanish: IDialogue =
 {
-  ENGLISH: IDialogueEnglish
+  FIND_GAME:              "Buscar Partida",
+  RECONNECT:              "Reconectar",
+  CONNECTING:             "Conectando...",
+  CONNECT:                "Conectar al Servidor",
+  LEAVE:                  "Salir",
+  CANCEL_SEARCH:          "Cancelar Búsqueda",
+  OFFLINE:                "Desconectado",
+  MUSIC:                  "Música",
+  ON:                     "Sí",
+  OFF:                    "No",
+  NAME:                   "NOMBRE",
+  KILLS:                  "B",
+  DEATHS:                 "M",
+  TEAM_RED:               "EQUIPO R",
+  TEAM_BLUE:              "EQUIPO A",
+  MSG_WELCOME:            "Bienvenido(a)",
+  MSG_CONNECTING:         "Conectando al servidor",
+  MSG_CONNECTION_FAILED:  "Fallo de conexión con el servidor",
+  MSG_CONNECTION_ATTMT:   "Intentando reconectar",
+  MSG_CONNECTION_SUCCESS: "Conexión con el servidor establecida",
+  MSG_MATCH_FOUND:        "Partida encontrada",
+  MSG_AWAITING_PLAYERS:   "Esperando a los demás jugadores",
+  MSG_SEARCH_CANCELLED:   "Búsqueda cancelada",
+  MSG_SEARCHING_FOR:      "Buscando una partida",
+  MSG_GAME_ABANDONDED:    "Partida abandonada",
+  MSG_GAME_START:         "La partida comienza",
+  MSG_GAME_END:           "La partida ha terminado",
+  MSG_DEAD:               " muere por causas naturales!",
+  MSG_FRAG:               " ha destrozado la cabeza de ",
+  MSG_ABANDONED:          " ha abandonado la partida",
+  MSG_LEFT:               " ha salido",
+  MSG_RECONNECTED:        " se ha reconectado"
 }
+
+export const IDialoguePortuguese: IDialogue =
+{
+  FIND_GAME:              "PROCURAR PARTIDA",
+  RECONNECT:              "RECONECTAR",
+  CONNECTING:             "A LIGAR...",
+  CONNECT:                "LIGAR AO SERVIDOR",
+  LEAVE:                  "SAIR",
+  CANCEL_SEARCH:          "CANCELAR PROCURA",
+  OFFLINE:                "OFFLINE",
+  MUSIC:                  "MÚSICA",
+  ON:                     "LIGADA",
+  OFF:                    "DESLIGADA",
+  NAME:                   "NOME",
+  KILLS:                  "A",
+  DEATHS:                 "M",
+  TEAM_RED:               "EQUIPA V",
+  TEAM_BLUE:              "EQUIPA A",
+  MSG_WELCOME:            "Bem-vindo",
+  MSG_CONNECTING:         "A ligar ao servidor",
+  MSG_CONNECTION_FAILED:  "Falha na ligação ao servidor",
+  MSG_CONNECTION_ATTMT:   "A tentar ligar novamente",
+  MSG_CONNECTION_SUCCESS: "Ligação ao servidor estabelecida",
+  MSG_MATCH_FOUND:        "Partida encontrada",
+  MSG_AWAITING_PLAYERS:   "À espera dos outros jogadores",
+  MSG_SEARCH_CANCELLED:   "Procura cancelada",
+  MSG_SEARCHING_FOR:      "À procura de uma partida",
+  MSG_GAME_ABANDONDED:    "Partida abandonada",
+  MSG_GAME_START:         "A partida começou",
+  MSG_GAME_END:           "A partida terminou",
+  MSG_DEAD:               " morre de causas naturais!",
+  MSG_FRAG:               " teve a cabeça destruída por ",
+  MSG_ABANDONED:          " abandonou a partida",
+  MSG_LEFT:               " saiu",
+  MSG_RECONNECTED:        " voltou a ligar-se"
+}
+
+export const IDictionaries: Map<string, IDialogue> = new Map(
+[
+  ["en", IDialogueEnglish],
+  ["es", IDialogueSpanish],
+  ["pt", IDialoguePortuguese]
+]);

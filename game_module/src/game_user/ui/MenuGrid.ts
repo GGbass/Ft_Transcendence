@@ -51,7 +51,7 @@ export class MenuGrid
     if (this.titles)
       this.titles.forEach((text) => text.destroy());
     this.titles = Array.from({length: titles.length}, (_, index) =>
-      this.scene.add.bitmapText(-1000, -1000, UI.font, titles[index], size).setTint(UI.color_main));
+      this.scene.add.bitmapText(-1000, -1000, UI.font, titles[index], size, 1).setTint(UI.color_main));
     this.placeTitles();
   }
 
@@ -71,7 +71,6 @@ export class MenuGrid
 
   setImages(imageLabels: string[])
   {
-    console.log("menu", imageLabels);
     if (this.overlay)
       this.overlay.forEach((item) => item.destroy());
     this.overlay = Array.from(imageLabels, (image: string, index: number) =>
@@ -174,7 +173,6 @@ export class MenuGrid
         return ;
       const pos = { x: this.center.x + (col - this.midOfGrid.x) * this.gaps.x + this.overlayOffsets![index].x,
                     y: this.center.y + (row - this.midOfGrid.y) * this.gaps.y + this.overlayOffsets![index].y};
-      console.log("pos overlay", pos, this.overlay![index].texture.key);
       this.overlay![index].setPosition(pos.x, pos.y);
     });
   }

@@ -15,7 +15,7 @@ import { ISoundProfile } from "@/game_user/player/AudioSystem";
 export interface PlayerConfig
 {
   label: string,
-  title: string,
+  title: {lang: string, title: string}[],
   data: IFile,
   atlas: IFile,
   image: IFile,

@@ -1,7 +1,9 @@
 {
   "label": "leaf_ranger",
   "fileName": "./assets/animation/leaf_ranger/leaf_ranger_data.json",
-  "title": "LEAF RANGER",
+  "title": [{"lang": "en", "title": "LEAF RANGER"},
+            {"lang": "es", "title": "GUARDIÁN\nDE HOJAS"},
+            {"lang": "pt", "title": "GUARDIÃO\nDA FLORESTA"}],
   "frames": [
     { "label": "leaf_atk"    , "type": "attack1", "prefix": "leaf_atk_"    , "numberFrames": 10, "duration": 40 },
     { "label": "leaf_atk2"   , "type": "attack2", "prefix": "leaf_atk2_"   , "numberFrames": 15, "duration": 45 },

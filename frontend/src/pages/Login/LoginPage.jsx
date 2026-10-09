@@ -2,7 +2,7 @@ import "./LoginPage.css";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { translations } from "../../lib/translations";
-import { apiUrl } from "../../lib/serviceOrigins";
+import { apiUrl, SITE_USERNAME_STORAGE_KEY } from "../../lib/serviceOrigins";
 import RegisterPageBackground from "../../components/imgs//RegisterPage/Register.jsx";
 
 export default function LoginPage({ selectedLanguage }) {
@@ -30,6 +30,9 @@ export default function LoginPage({ selectedLanguage }) {
 				throw new Error(currentTranslations.loginFailed);
 			}
 
+			const payload = await response.json().catch(() => ({}));
+			const username = payload.username ?? payload.name ?? email.split("@")[0] ?? "Player";
+			window.localStorage.setItem(SITE_USERNAME_STORAGE_KEY, username);
 			navigate("/");
 		} catch (error) {
 			setErrorMessage(currentTranslations.loginFailed);

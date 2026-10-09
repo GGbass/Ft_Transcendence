@@ -24,6 +24,7 @@ interface CallbackItem
 export class PlayerNetwork
 {
   private static readonly playerTokenKey = "game-player-token";
+  private static readonly frontendUsernameKey = "site-username";
   private readonly playerToken: string;
   private callbacks: Array<CallbackItem>;
   sock: PlayerSocket;
@@ -81,9 +82,25 @@ export class PlayerNetwork
 
   private getPlayerToken(): string
   {
+    const params = new URLSearchParams(window.location.search);
+    const nicknameFromQuery = params.get("nickname")?.trim();
+    if (nicknameFromQuery)
+    {
+      window.localStorage.setItem(PlayerNetwork.playerTokenKey, nicknameFromQuery);
+      return nicknameFromQuery;
+    }
+
+    const frontendUsername = window.localStorage.getItem(PlayerNetwork.frontendUsernameKey)?.trim();
+    if (frontendUsername)
+    {
+      window.localStorage.setItem(PlayerNetwork.playerTokenKey, frontendUsername);
+      return frontendUsername;
+    }
+
     const storedToken = window.localStorage.getItem(PlayerNetwork.playerTokenKey);
     if (storedToken)
       return storedToken;
+
     console.log("unauthorized player, generating id");
     const token = crypto.randomUUID();
     window.localStorage.setItem(PlayerNetwork.playerTokenKey, token);

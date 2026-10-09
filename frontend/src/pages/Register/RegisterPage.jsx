@@ -2,7 +2,7 @@ import "./RegisterPage.css";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { translations } from "../../lib/translations";
-import { apiUrl } from "../../lib/serviceOrigins";
+import { apiUrl, SITE_USERNAME_STORAGE_KEY } from "../../lib/serviceOrigins";
 import RegisterPageBackground from "../../components/imgs/RegisterPage/Register.jsx";
 
 const REGISTER_ENDPOINT = apiUrl("/api/register");
@@ -37,6 +37,7 @@ async function OnSubmit(data) {
 		if (!response.ok) {
 			throw new Error("Registration request failed");
 		}
+		window.localStorage.setItem(SITE_USERNAME_STORAGE_KEY, data.username);
 		setSubmitStatus("success");
 		printRegisterData(data);
 		return { ok: true };

@@ -26,7 +26,6 @@ const MM_HERO_POS_X = 0.6;
 const MM_EDGE_GAP = 20;
 const MM_FINDG_SIZE = 0.3;
 const serverURL = "http://localhost:3000";
-const username = "Master Kenobi"
 
 interface IMenuOptions
 {
@@ -59,6 +58,7 @@ export class MainMenu extends Scene
   options:      IMenuOptions;
   dialogue:     IDialogue;
   language:     string;
+  playerName:   string;
   window: {w: number, h: number, halfW: number, halfH: number};
   connectionAttempts: number;
 
@@ -67,8 +67,8 @@ export class MainMenu extends Scene
     super(EScenes.mainMenu);
     this.window = {w: DF_GAME_WIDTH, h: DF_GAME_HEIGHT, halfW: DF_GAME_WIDTH / 2, halfH: DF_GAME_HEIGHT / 2};
     this.connectionAttempts = 1;
-    // get language setting
-    this.language = "es";
+    this.language = this.resolveLanguage();
+    this.playerName = this.resolvePlayerName();
     this.dialogue = IDictionaries.get(this.language)!;
     this.network = new PlayerNetwork();
     this.options = {hero: -1, map: -1, heroPos: {x: -1000, y: -1000}, mapPos: {x: -1000, y: -1000}, menu: EActiveMenu.none, status: {state: EPlayerGameStatus.offline}};
@@ -85,6 +85,7 @@ export class MainMenu extends Scene
   {
     this.parseConfig();
     this.registry.set("g_config", this.config);
+    this.registry.set("g_language", this.language);
     const background = this.add.image(0, 0, this.config.maps[0].background.label).setOrigin(0,0);
     background.setScale(this.window.w / background.width, this.window.h / background.height);
     const offlineMode = new URLSearchParams(window.location.search).get("mode") === "offline";
@@ -175,6 +176,30 @@ export class MainMenu extends Scene
         this.buttonFind.setVisible(true);
         this.buttonLeave.setVisible(true);
     }
+  }
+
+  private resolveLanguage(): string
+  {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = params.get("lang")?.trim().toLowerCase();
+    const fallback = window.localStorage.getItem("site-language")?.trim().toLowerCase() || "en";
+    const validLanguages = ["en", "es", "pt"];
+    const selected = validLanguages.includes(fromQuery ?? "") ? fromQuery : fallback;
+    return validLanguages.includes(selected) ? selected : "en";
+  }
+
+  private resolvePlayerName(): string
+  {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = params.get("nickname")?.trim();
+    if (fromQuery)
+      return fromQuery;
+
+    const cachedName = window.localStorage.getItem("site-username")?.trim();
+    if (cachedName)
+      return cachedName;
+
+    return "Player";
   }
 
   private createMenus()
@@ -429,7 +454,7 @@ export class MainMenu extends Scene
     const offset = {x: image.width * MM_MSG_POS_X, y: image.height * MM_MSG_POS_Y};
     const board = new TextBoard(this, image.x - offset.x, image.y - offset.y,
       MM_MAX_MSGS, MM_MAX_MSG_LENGTH, {...DF_TEXT_PARAMS, fontSize: 18, align: 'left'});
-    board.push(`${this.dialogue.MSG_WELCOME}, ${username}!`);
+    board.push(`${this.dialogue.MSG_WELCOME}, ${this.playerName}!`);
     this.messages = {board: board, image: image, x: offset.x, y: offset.y, width: image.width, height: image.height};
   }
 

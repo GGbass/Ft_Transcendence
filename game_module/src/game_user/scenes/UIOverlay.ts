@@ -107,8 +107,7 @@ export class UIScene extends Phaser.Scene
     this.window = {w: DF_GAME_WIDTH, h: DF_GAME_HEIGHT};
     this.network = this.registry.get("g_network");
     this.config = this.registry.get("g_config");
-    // get language setting
-    const language = "en";
+    const language = this.registry.get("g_language") ?? this.resolveLanguage();
     this.dialogue = IDictionaries.get(language)!;
   }
 
@@ -131,6 +130,16 @@ export class UIScene extends Phaser.Scene
       this.music.play();
     });
     this.eventsScene.emit("UISceneConstructed");
+  }
+
+  private resolveLanguage(): string
+  {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = params.get("lang")?.trim().toLowerCase();
+    const fallback = window.localStorage.getItem("site-language")?.trim().toLowerCase() || "en";
+    const validLanguages = ["en", "es", "pt"];
+    const selected = validLanguages.includes(fromQuery ?? "") ? fromQuery : fallback;
+    return validLanguages.includes(selected) ? selected : "en";
   }
 
   update()

@@ -38,10 +38,36 @@ const GAME_FRONTEND_BASE = resolveOrigin(
 );
 export const GAME_FRONTEND_ORIGIN = new URL(GAME_FRONTEND_BASE).origin;
 
+export const SITE_LANGUAGE_STORAGE_KEY = "site-language";
+export const SITE_USERNAME_STORAGE_KEY = "site-username";
+
+export function getStoredLanguageCode() {
+  if (typeof window === "undefined") {
+    return "en";
+  }
+
+  return (
+    window.localStorage.getItem(SITE_LANGUAGE_STORAGE_KEY)?.trim() || "en"
+  );
+}
+
+export function getStoredUsername() {
+  if (typeof window === "undefined") {
+    return "Player";
+  }
+
+  return (
+    window.localStorage.getItem(SITE_USERNAME_STORAGE_KEY)?.trim() || "Player"
+  );
+}
+
 export function apiUrl(path) {
   return `${BACKEND_ORIGIN}${normalizePath(path)}`;
 }
 
 export function gameFrontendUrl(path = "/") {
-  return `${GAME_FRONTEND_BASE}${normalizePath(path)}`;
+  const url = new URL(`${GAME_FRONTEND_BASE}${normalizePath(path)}`);
+  url.searchParams.set("lang", getStoredLanguageCode());
+  url.searchParams.set("nickname", getStoredUsername());
+  return url.toString();
 }

@@ -2,6 +2,7 @@ import "./LoginPage.css";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { translations } from "../../lib/translations";
+import { SITE_USERNAME_STORAGE_KEY } from "../../lib/serviceOrigins";
 // import RegisterPageBackground from "../../components/imgs//RegisterPage/Register.jsx";
 import LoginPageBackground from "../../components/imgs/LoginBackground/LoginBG.jsx";
 import { useContext } from "react";
@@ -48,6 +49,12 @@ export default function LoginPage({ selectedLanguage }) {
 				return;
 			}
 
+			const username =
+				result.data?.username ??
+				result.data?.name ??
+				email.split("@")[0] ??
+				"Player";
+			window.localStorage.setItem(SITE_USERNAME_STORAGE_KEY, username);
 			navigate("/");
 		} catch (error) {
 			console.error("LOGIN PAGE ERROR:", error);

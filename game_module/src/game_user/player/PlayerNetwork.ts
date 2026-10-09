@@ -23,6 +23,7 @@ interface CallbackItem {
 
 export class PlayerNetwork {
   private static readonly playerTokenKey = "game-player-token";
+  private static readonly frontendUsernameKey = "site-username";
   private readonly playerToken: string;
   private callbacks: Array<CallbackItem>;
   private profile: ParentProfile | null = null;
@@ -118,6 +119,28 @@ export class PlayerNetwork {
   }
 
   private getPlayerToken(): string {
+    const nicknameFromQuery = new URLSearchParams(window.location.search)
+      .get("nickname")
+      ?.trim();
+    if (nicknameFromQuery) {
+      window.localStorage.setItem(
+        PlayerNetwork.playerTokenKey,
+        nicknameFromQuery,
+      );
+      return nicknameFromQuery;
+    }
+
+    const frontendUsername = window.localStorage
+      .getItem(PlayerNetwork.frontendUsernameKey)
+      ?.trim();
+    if (frontendUsername) {
+      window.localStorage.setItem(
+        PlayerNetwork.playerTokenKey,
+        frontendUsername,
+      );
+      return frontendUsername;
+    }
+
     const storedToken = window.localStorage.getItem(
       PlayerNetwork.playerTokenKey,
     );

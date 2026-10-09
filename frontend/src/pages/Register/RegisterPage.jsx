@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 
 import { translations } from "../../lib/translations";
-import { apiUrl } from "../../lib/serviceOrigins";
+import { apiUrl, SITE_USERNAME_STORAGE_KEY } from "../../lib/serviceOrigins";
 
 import RegisterPageBackground from "../../components/imgs/RegisterPage/Register.jsx";
 
@@ -136,6 +136,7 @@ function RegistrationForm({ currentTranslations }) {
 				);
 			}
 
+			window.localStorage.setItem(SITE_USERNAME_STORAGE_KEY, data.username);
 			setSubmitStatus("success");
 
 			// Redirect to login after successful registration

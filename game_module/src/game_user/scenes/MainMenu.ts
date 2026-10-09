@@ -33,7 +33,6 @@ import {
 } from "@/game_common/network/Interfaces";
 import { IDialogue, IDialogueEnglish, IDictionaries } from "../ui/Dictionary";
 import * as Parsers from "@/game_common/utility/Parsers";
-import { DF_USERNAME } from "@/game_common/utility/SharedConfig";
 import { requestProfileFromParent } from "../player/ProfileBridge";
 
 const MM_MAX_MSGS = 7;
@@ -75,6 +74,7 @@ export class MainMenu extends Scene {
   options:      IMenuOptions;
   dialogue:     IDialogue;
   language:     string;
+  playerName:   string;
   window: {w: number, h: number, halfW: number, halfH: number};
   connectionAttempts: number;
 
@@ -87,8 +87,8 @@ export class MainMenu extends Scene {
       halfH: DF_GAME_HEIGHT / 2,
     };
     this.connectionAttempts = 1;
-    // get language setting
-    this.language = "es";
+    this.language = this.resolveLanguage();
+    this.playerName = this.resolvePlayerName();
     this.dialogue = IDictionaries.get(this.language)!;
     this.network = new PlayerNetwork();
     this.options = {
@@ -110,6 +110,7 @@ export class MainMenu extends Scene {
   create() {
     this.parseConfig();
     this.registry.set("g_config", this.config);
+    this.registry.set("g_language", this.language);
     const background = this.add
       .image(0, 0, this.config.maps[0].background.label)
       .setOrigin(0, 0);
@@ -131,7 +132,7 @@ export class MainMenu extends Scene {
     requestProfileFromParent().then((profile) => {
       this.network.setProfile(profile);
       this.log(
-        `${this.dialogue.MSG_WELCOME}, ${profile?.username ?? DF_USERNAME}!`,
+        `${this.dialogue.MSG_WELCOME}, ${profile?.username ?? this.playerName}!`,
       );
       this.connectToServer();
     });
@@ -201,6 +202,28 @@ export class MainMenu extends Scene {
         this.buttonFind.setVisible(true);
         this.buttonLeave.setVisible(true);
     }
+  }
+
+  private resolveLanguage(): string {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = params.get("lang")?.trim().toLowerCase();
+    const fallback =
+      window.localStorage.getItem("site-language")?.trim().toLowerCase() ||
+      "en";
+    const validLanguages = ["en", "es", "pt"];
+    const selected = validLanguages.includes(fromQuery ?? "")
+      ? fromQuery
+      : fallback;
+    return validLanguages.includes(selected) ? selected : "en";
+  }
+
+  private resolvePlayerName(): string {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = params.get("nickname")?.trim();
+    if (fromQuery) return fromQuery;
+
+    const cachedName = window.localStorage.getItem("site-username")?.trim();
+    return cachedName || "Player";
   }
 
   private createMenus()

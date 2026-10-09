@@ -14,7 +14,9 @@ export enum UI
   font = "font_thaleahFat",
   board = "hud_board",
   color_main = 0xfad526,
-  color_aux = 0x060845
+  color_aux = 0x060845,
+  color_team_red = 0x850101,
+  color_team_blue = 0x002db3
 }
 
 export class Preloader extends Scene {
@@ -52,7 +54,7 @@ export class Preloader extends Scene {
     this.load.image(UI.message_board, "assets/ui/message_board.png");
     this.load.image(UI.portrait, "assets/ui/portrait_frame.png");
     this.load.atlas("icons_atlas", "assets/ui/icons.png",  "assets/ui/icons_atlas.json");
-    this.load.bitmapFont(UI.font, "assets/ui/ThaleahFat.png", "assets/ui/ThaleahFat_atlas.xml");
+    this.load.bitmapFont(UI.font, "assets/ui/Eight_bit_dragon.png", "assets/ui/Eight_bit_dragon.xml");
   }
 
   create() {

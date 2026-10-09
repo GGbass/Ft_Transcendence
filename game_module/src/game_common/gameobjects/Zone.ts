@@ -84,7 +84,7 @@ export class Zone extends GameObject
 
   private unregisterContact(body: Body)
   {
-    if (!body.parent.plugin.gameObject || body.parent.label === 'ground')
+    if (!body.parent.plugin.gameObject || body.parent.label === 'ground' || body.label === 'feet')
       return ;
     const gameObject = body.parent.plugin.gameObject;
     this.contacts.delete(gameObject);

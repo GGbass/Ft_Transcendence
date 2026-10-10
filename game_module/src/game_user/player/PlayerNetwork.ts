@@ -1,6 +1,7 @@
 import { PlayerSocket } from "../../game_common/network/Interfaces";
 import { io } from "socket.io-client";
 import { sendMatchResultToParent } from "./MatchResultBridge";
+import type { ParentProfile } from "./ProfileBridge";
 
 interface TransportEvents {
   open: () => void;
@@ -24,6 +25,7 @@ export class PlayerNetwork {
   private static readonly playerTokenKey = "game-player-token";
   private readonly playerToken: string;
   private callbacks: Array<CallbackItem>;
+  private profile: ParentProfile | null = null;
   sock: PlayerSocket;
 
   constructor() {
@@ -31,10 +33,20 @@ export class PlayerNetwork {
     this.callbacks = new Array<CallbackItem>();
   }
 
+  setProfile(profile: ParentProfile | null) {
+    this.profile = profile;
+  }
+
   connect(address: string) {
     this.disconnect();
     this.sock = io(address, {
-      auth: { playerToken: this.playerToken },
+      auth: {
+        playerToken: this.playerToken,
+        ...(this.profile && {
+          userId: this.profile.id,
+          username: this.profile.username,
+        }),
+      },
       reconnectionAttempts: 3,
     });
     this.sock.on("matchResult", sendMatchResultToParent);

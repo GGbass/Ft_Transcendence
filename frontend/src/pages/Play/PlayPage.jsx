@@ -1,11 +1,14 @@
 import "./PlayPage.css";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { translations } from "../../lib/translations";
 import {
 	GAME_FRONTEND_ORIGIN,
 	gameFrontendUrl,
 } from "../../lib/serviceOrigins";
+import { AuthContext } from "../../context/AuthProvider.jsx";
 import { listenForLastMatch } from "../../api/Match/LastMatch.js";
+import { listenForGameProfileRequest } from "../../api/Match/GameProfile.js";
+import { sendMatchResult } from "../../api/Match/SendMatch.js";
 
 import PageBackground from "../../components/imgs/PageBackground/HomeBackground.jsx";
 import FriendPanel from "../../components/Friends/FriendPanel.jsx";
@@ -70,11 +73,23 @@ export default function PlayPage({ selectedLanguage }) {
 	const currentTranslations = translations[selectedLanguage.code];
 	const [gameSrc, setGameSrc] = useState("");
 	const [gameError, setGameError] = useState("");
+	const { user } = useContext(AuthContext);
 
 	useEffect(() => {
-		return listenForLastMatch((result) =>
-			console.log("Last match result:", result),
-		);
+		return listenForGameProfileRequest(() => user);
+	}, [user]);
+
+	useEffect(() => {
+		return listenForLastMatch(async (result) => {
+			console.log("Last match result received from game:", result);
+
+			try {
+				const response = await sendMatchResult(result);
+				console.log("Match result sent to backend:", response);
+			} catch (error) {
+				console.error("Could not send match result to backend:", error);
+			}
+		});
 	}, []);
 
 	async function launchGame(mode) {

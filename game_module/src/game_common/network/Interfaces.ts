@@ -60,8 +60,15 @@ export type AnnounceEvent =
   | AnnounceReconnected;
 
 // PlayerResult.id is the player's login token, so clients get an isSelf flag instead.
+export interface PlayerProfile {
+  userId: string | null;
+  username: string;
+}
+
 export interface PlayerMatchResult extends Omit<GameResult, "players"> {
-  players: Array<Omit<PlayerResult, "id"> & { isSelf: boolean }>;
+  players: Array<
+    Omit<PlayerResult, "id"> & PlayerProfile & { isSelf: boolean }
+  >;
 }
 
 export interface GameServerEvents {

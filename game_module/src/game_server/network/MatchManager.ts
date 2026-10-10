@@ -9,6 +9,7 @@ import {
   IPlayerGameParams,
   ManagerEvents,
   PlayerMatchResult,
+  PlayerProfile,
   ServerSocket,
 } from "../../game_common/network/Interfaces";
 import { ObjectConstructData } from "@/game_common/utility/Constructors";
@@ -18,6 +19,7 @@ import {
   GameMap,
 } from "../../game_common/utility/SharedConfig";
 import { GameResult, PUBLIC_FOLDER } from "../gameplay/ServerSimulation";
+import { parsePlayerProfile } from "./PlayerProfile";
 import * as Parsers from "@/game_common/utility/Parsers";
 
 export class MatchManager {
@@ -26,6 +28,7 @@ export class MatchManager {
   private matchesPending: Map<string, Match>;
   private playerMatch: Map<string, string>;
   private playerSocket: Map<string, string>;
+  private playerProfiles: Map<string, PlayerProfile>;
   private disconnectTimers: Map<string, ReturnType<typeof setTimeout>>;
   private config: GameConstructData;
   private queueJoin: Map<string, Map<string, string>>;
@@ -46,6 +49,7 @@ export class MatchManager {
     this.matchesPending = new Map<string, Match>();
     this.playerMatch = new Map<string, string>();
     this.playerSocket = new Map<string, string>();
+    this.playerProfiles = new Map<string, PlayerProfile>();
     this.disconnectTimers = new Map<string, ReturnType<typeof setTimeout>>();
     this.events = new EventEmitter<ManagerEvents>();
     this.queueJoin = new Map<string, Map<string, string>>();
@@ -133,6 +137,7 @@ export class MatchManager {
     const socketId = this.playerSocket.get(playerId);
     if (socketId) this.network.getSock(socketId)?.removeAllListeners();
     this.playerSocket.delete(playerId);
+    this.playerProfiles.delete(playerId);
   }
 
   abandonMatch(playerId: string) {
@@ -182,7 +187,12 @@ export class MatchManager {
     console.log(
       `${playerId} joining match ${(match.mapConfig.label, match.id)}`,
     );
-    match.addPlayer(playerId, socketId, heroLabel);
+    match.addPlayer(
+      playerId,
+      socketId,
+      heroLabel,
+      this.playerProfiles.get(playerId) ?? parsePlayerProfile(undefined),
+    );
     this.playerMatch.set(playerId, match.id);
     this.playerSocket.set(playerId, socketId);
     this.network.joinRoom(socketId, match.id);
@@ -220,6 +230,7 @@ export class MatchManager {
       if (typeof playerToken !== "string" || playerToken.length === 0)
         return socket.disconnect(true);
       socket.data.playerToken = playerToken;
+      this.playerProfiles.set(playerToken, parsePlayerProfile(socket.handshake.auth));
       socket.on("requestMatches", () =>
         socket.emit("matchList", this.mapLabelList),
       );
@@ -257,6 +268,7 @@ export class MatchManager {
         ...result,
         players: result.players.map(({ id, ...stats }) => ({
           ...stats,
+          ...match.getProfile(id),
           isSelf: id === playerId,
         })),
       };

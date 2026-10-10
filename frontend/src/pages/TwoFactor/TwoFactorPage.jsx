@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useContext } from "react";
+import { AuthContext } from "../../context/AuthProvider";
 import { useNavigate } from "react-router-dom";
 import { apiUrl } from "../../lib/serviceOrigins";
 import "./TwoFactorPage.css";
@@ -25,6 +26,7 @@ export default function TwoFactorPage() {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 
 	const navigate = useNavigate();
+	const { refreshUser } = useContext(AuthContext);
 
 	async function handleSubmit(event) {
 		event.preventDefault();
@@ -62,7 +64,10 @@ export default function TwoFactorPage() {
 				);
 			}
 
-			navigate("/");
+			console.log("2FA SUCCESS:", data);
+
+			await refreshUser();
+			navigate("/profile");
 
 		} catch (error) {
 			setError(error.message);

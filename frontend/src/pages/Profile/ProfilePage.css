@@ -141,3 +141,42 @@
 		bg-transparent text-white font-semibold cursor-pointer
 		duration-300 hover:bg-indigo-900/60;
 }
+
+.ProfileNameRow {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.OnlineStatus {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	font-size: 0.85rem;
+	font-weight: 600;
+}
+
+.OnlineStatus::before {
+	content: "";
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	display: inline-block;
+}
+
+.OnlineStatus.Online {
+	color: #4ade80;
+}
+
+.OnlineStatus.Online::before {
+	background: #22c55e;
+	box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
+}
+
+.OnlineStatus.Offline {
+	color: #94a3b8;
+}
+
+.OnlineStatus.Offline::before {
+	background: #64748b;
+}

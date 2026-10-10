@@ -63,6 +63,33 @@ export function AuthProvider({ children }) {
 		}
 	}
 
+	async function refreshUser()
+	{
+		try {
+			const profile = await getProfileApi();
+
+			setUser(profile);
+			setStatus("authenticated");
+
+			return {
+				ok: true,
+				user: profile,
+			};
+		} catch (error) {
+			console.error(
+				"REFRESH USER ERROR:",
+				error
+			);
+
+			setUser(null);
+			setStatus("unauthenticated");
+
+			return {
+				ok: false,
+			};
+		}
+	}
+
 	async function logout() {
 		try {
 			await logoutApi();
@@ -72,8 +99,16 @@ export function AuthProvider({ children }) {
 		}
 	}
 
-	return (
-		<AuthContext.Provider value={{ user, status, login, logout }}>
+		return (
+		<AuthContext.Provider
+			value={{
+				user,
+				status,
+				login,
+				logout,
+				refreshUser,
+			}}
+		>
 			{children}
 		</AuthContext.Provider>
 	);

@@ -1,9 +1,14 @@
 import { apiUrl } from "../../lib/serviceOrigins";
 import { getCsrfToken } from "../auth";
+import { refreshMatchHistory } from "./MatchHistory";
+import { saveStoredLastMatch } from "./matchStorage";
+import { normalizeMatchResult } from "./normalizeMatchResult";
 
-/** POST a finished match (the game server's GameResult JSON) to Laravel. */
+/** POST a finished match (raw game result + normalized summary fields) to Laravel. */
 export async function sendMatchResult(matchResult) {
 	const xsrfToken = await getCsrfToken();
+	const payloadToSend = normalizeMatchResult(matchResult);
+	saveStoredLastMatch(payloadToSend);
 
 	const response = await fetch(apiUrl("/api/match-history"), {
 		method: "POST",
@@ -13,7 +18,7 @@ export async function sendMatchResult(matchResult) {
 			"Content-Type": "application/json",
 			"X-XSRF-TOKEN": xsrfToken,
 		},
-		body: JSON.stringify(matchResult),
+		body: JSON.stringify(payloadToSend),
 	});
 
 	const payload = await response.json().catch(() => null);
@@ -25,5 +30,14 @@ export async function sendMatchResult(matchResult) {
 		);
 	}
 
-	return payload;
+	const matches = await refreshMatchHistory().catch((error) => {
+		console.warn("Could not refresh match history after saving match:", error);
+		return null;
+	});
+
+	return {
+		payload,
+		savedMatch: payloadToSend,
+		matches,
+	};
 }

@@ -103,6 +103,20 @@ export default {
 			description:
 				"A tanky fighter designed to absorb punishment and counterattack.",
 		},
+		{
+			name: "Leaf",
+			imageUrl:
+				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
+			description:
+				"A nimble fighter who uses the power of nature to outmaneuver opponents.",
+		},
+		{
+			name: "Metal",
+			imageUrl:
+				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
+			description:
+				"A lightly  fighter with high movility and resilience.",
+		},
 	],
 	featuresTitle: "Technologies",
 	ctaTitle: "Ready to begin?",

@@ -102,6 +102,20 @@ export default {
 			description:
 				"Un peleador resistente diseñado para aguantar y contraatacar.",
 		},
+		{
+			name: "Leaf",
+			imageUrl:
+				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
+			description:
+				"Un luchador ágil que utiliza el poder de la naturaleza para superar a sus oponentes.",
+		},
+		{
+			name: "Metal",
+			imageUrl:
+				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
+			description:
+				"Un luchador ligero con alta movilidad y resistencia.",
+		}
 	],
 	featuresTitle: "Hecho en",
 	ctaTitle: "¿Listo para empezar?",

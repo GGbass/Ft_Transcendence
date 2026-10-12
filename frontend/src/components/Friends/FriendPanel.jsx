@@ -107,23 +107,17 @@ function renderToggle(
 	);
 }
 
-export default function FriendPanel({
-	selectedLanguage,
-}) {
-	const currentTranslations =
-		translations[selectedLanguage.code];
+export default function FriendPanel({ selectedLanguage,})
+{
+	const currentTranslations = translations[selectedLanguage.code];
 
-	const [isOpen, setIsOpen] =
-		useState(false);
+	const [isOpen, setIsOpen] = useState(false);
 
-	const [friends, setFriends] =
-		useState([]);
+	const [friends, setFriends] = useState([]);
 
-	const [isLoading, setIsLoading] =
-		useState(true);
+	const [isLoading, setIsLoading] = useState(true);
 
-	const [loadError, setLoadError] =
-		useState(null);
+	const [loadError, setLoadError] = useState(null);
 
 	const panelClass = isOpen
 		? "FriendPanel FriendPanelOpen"
@@ -167,7 +161,9 @@ export default function FriendPanel({
 					setLoadError(null);
 				}
 
-			} catch (error) {
+			}
+			catch (error)
+			{
 				console.error(
 					"FRIENDS ERROR:",
 					error
@@ -178,7 +174,9 @@ export default function FriendPanel({
 						"Unable to load friends"
 					);
 				}
-			} finally {
+			}
+			finally
+			{
 				if (!cancelled) {
 					setIsLoading(false);
 				}

@@ -2,8 +2,19 @@
 
 import { useState, useEffect } from "react";
 import PageBackground from "../../components/imgs/PageBackground/HomeBackground.jsx";
+import MatchHistory from "../../components/History/MatchHistory.jsx";
 import { translations } from "../../lib/translations";
 import { apiUrl } from "../../lib/serviceOrigins";
+import {
+	fetchMatchHistorySnapshot,
+	getGameResults,
+} from "../../api/Match/MatchHistory.js";
+import { getLastMatchJson } from "../../api/Match/LastMatch.js";
+import {
+	getStoredMatchHistoryJson,
+	subscribeToLastMatch,
+	subscribeToMatchHistory,
+} from "../../api/Match/matchStorage";
 import "./ProfilePage.css";
 
 const DEFAULT_AVATARS = [
@@ -74,15 +85,18 @@ async function fetchProfileData({
 	setIsLoading,
 }) {
 	try {
-		const profileRes = await fetch(
-			apiUrl("/api/profile"),
-			{
-				credentials: "include",
-				headers: {
-					Accept: "application/json",
-				},
-			}
-		);
+		const [profileRes, matchHistory] = await Promise.all([
+			fetch(
+				apiUrl("/api/profile"),
+				{
+					credentials: "include",
+					headers: {
+						Accept: "application/json",
+					},
+				}
+			),
+			getGameResults(),
+		]);
 
 		if (!profileRes.ok) {
 			throw new Error(
@@ -96,9 +110,7 @@ async function fetchProfileData({
 
 		if (!ignore()) {
 			setProfile(profileData);
-
-			// Temporary until match-history API exists
-			setMatchHistory([]);
+			setMatchHistory(matchHistory);
 
 			setLoadError(null);
 			setIsLoading(false);
@@ -474,43 +486,64 @@ function renderProfileHeader({ profile, currentTranslations, onEditClick }) {
 	);
 }
 
-function renderMatchCard(match, currentTranslations) {
-	const isWin = match.result === "win";
-
+function renderMatchHistory(matchHistory, currentTranslations) {
 	return (
-		<li key={match.id} className="MatchCard">
-			<span
-				className={
-					isWin ? "MatchResult MatchWin" : "MatchResult MatchLoss"
-				}
-			>
-				{isWin ? currentTranslations.win : currentTranslations.loss}
-			</span>
-			<span className="MatchOpponent">
-				{currentTranslations.vs} {match.opponent}
-			</span>
-			<span className="MatchDate">{match.date}</span>
-		</li>
+		<MatchHistory
+			matches={matchHistory}
+			currentTranslations={currentTranslations}
+			initialOpen={true}
+			showToggle={false}
+		/>
 	);
 }
 
-function renderMatchHistory(matchHistory, currentTranslations) {
+function renderMatchDebugPanel({
+	lastMatchJson,
+	cachedMatchHistoryJson,
+	backendMatchHistoryJson,
+	debugError,
+	onRefresh,
+}) {
 	return (
-		<div className="MatchHistorySection">
-			<h2 className="SectionTitle">
-				{currentTranslations.matchHistoryTitle}
-			</h2>
+		<section className="DebugPanel">
+			<div className="DebugPanelHeader">
+				<h2 className="SectionTitle">Match debug</h2>
+				<button
+					type="button"
+					className="MatchHistoryToggle"
+					onClick={onRefresh}
+				>
+					Refresh debug
+				</button>
+			</div>
 
-			{matchHistory.length === 0 ? (
-				<p className="StatusMessage">{currentTranslations.noMatches}</p>
-			) : (
-				<ul className="MatchList">
-					{matchHistory.map((match) =>
-						renderMatchCard(match, currentTranslations),
-					)}
-				</ul>
+			<p className="DebugPanelHint">
+				Runtime match data is stored in localStorage. The static
+				LastMatch.json file is only a seed file and will not be rewritten by
+				the browser at runtime.
+			</p>
+
+			{debugError && (
+				<p className="StatusMessage ErrorMessage">{debugError}</p>
 			)}
-		</div>
+
+			<div className="DebugPanelGrid">
+				<div className="DebugCard">
+					<h3 className="DebugCardTitle">Last match (runtime)</h3>
+					<pre className="DebugCode">{lastMatchJson}</pre>
+				</div>
+
+				<div className="DebugCard">
+					<h3 className="DebugCardTitle">Cached history (runtime)</h3>
+					<pre className="DebugCode">{cachedMatchHistoryJson}</pre>
+				</div>
+
+				<div className="DebugCard">
+					<h3 className="DebugCardTitle">Backend history payload</h3>
+					<pre className="DebugCode">{backendMatchHistoryJson}</pre>
+				</div>
+			</div>
+		</section>
 	);
 }
 
@@ -545,6 +578,11 @@ function renderProfileContent({
 	avatarError,
 	setAvatarError,
 	setProfile,
+	lastMatchJson,
+	cachedMatchHistoryJson,
+	backendMatchHistoryJson,
+	debugError,
+	onRefreshDebug,
 }) {
 	if (isLoading) {
 		return (
@@ -580,6 +618,13 @@ function renderProfileContent({
 			matchHistory,
 			currentTranslations
 		)}
+		{renderMatchDebugPanel({
+			lastMatchJson,
+			cachedMatchHistoryJson,
+			backendMatchHistoryJson,
+			debugError,
+			onRefresh: onRefreshDebug,
+		})}
 
 			{isEditing &&
 				renderEditModal({
@@ -617,6 +662,30 @@ export default function ProfilePage({ selectedLanguage }) {
 	const [draftAvatar, setDraftAvatar] = useState(null);
 	const [draftBio, setDraftBio] = useState("");
 	const [avatarError, setAvatarError] = useState(null);
+	const [lastMatchJson, setLastMatchJson] = useState("{}");
+	const [cachedMatchHistoryJson, setCachedMatchHistoryJson] = useState("[]");
+	const [backendMatchHistoryJson, setBackendMatchHistoryJson] = useState("[]");
+	const [debugError, setDebugError] = useState("");
+
+	async function refreshDebugData() {
+		setLastMatchJson(getLastMatchJson() ?? "{}");
+		setCachedMatchHistoryJson(getStoredMatchHistoryJson());
+
+		try {
+			const snapshot = await fetchMatchHistorySnapshot();
+			setBackendMatchHistoryJson(
+				JSON.stringify(snapshot.payload, null, 2),
+			);
+			setDebugError("");
+		} catch (error) {
+			setBackendMatchHistoryJson("[]");
+			setDebugError(
+				error instanceof Error
+					? error.message
+					: "Unable to load backend match history",
+			);
+		}
+	}
 	
 
 	useEffect(() => {
@@ -644,6 +713,24 @@ export default function ProfilePage({ selectedLanguage }) {
 		}
 	}, [profile]);
 
+	useEffect(() => {
+		return subscribeToMatchHistory((matches) => {
+			setMatchHistory(Array.isArray(matches) ? matches : []);
+			setCachedMatchHistoryJson(getStoredMatchHistoryJson());
+			void refreshDebugData();
+		});
+	}, []);
+
+	useEffect(() => {
+		return subscribeToLastMatch(() => {
+			setLastMatchJson(getLastMatchJson() ?? "{}");
+		});
+	}, []);
+
+	useEffect(() => {
+		void refreshDebugData();
+	}, []);
+
 	return (
 		<PageBackground>
 			{renderProfileContent({
@@ -665,9 +752,12 @@ export default function ProfilePage({ selectedLanguage }) {
 			avatarError,
 			setAvatarError,
 			setProfile,
+			lastMatchJson,
+			cachedMatchHistoryJson,
+			backendMatchHistoryJson,
+			debugError,
+			onRefreshDebug: refreshDebugData,
 			})}
 		</PageBackground>
 	);
 }
-
-

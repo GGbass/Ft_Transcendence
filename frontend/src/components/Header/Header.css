@@ -5,20 +5,21 @@
 	color: var(--header-text-color, #faf1f1);
 	--header-text-color: #ece2e2;
 	--nav-hover-color: rgb(181, 38, 38);
+	@apply backdrop-blur-md;
 }
 
 .header__inner {
-	@apply flex flex-col gap-3 max-w-7xl mx-auto p-6 sm:p-4;
+	@apply flex flex-col items-center gap-4 max-w-7xl mx-auto p-4 sm:p-6;
 }
 
 @media (min-width: 640px) {
 	.header__inner {
-		@apply flex-row justify-between;
+		@apply flex-row flex-wrap justify-between;
 	}
 }
 
 .header__nav {
-	@apply flex items-center gap-12 text-sm leading-5 px-[22rem];
+	@apply flex flex-wrap items-center justify-center gap-4 text-sm leading-5 sm:gap-8;
 }
 
 .navLink {

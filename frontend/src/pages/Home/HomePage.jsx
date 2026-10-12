@@ -8,6 +8,8 @@ import MoulerGif from "../../../images/crystal_mauler.gif";
 import FireKnightGif from "../../../images/fire_knight.gif";
 import WaterPriestessGif from "../../../images/water_priestess.gif";
 import WizardGif from "../../../images/wizard.gif";
+import LeafGif from "../../../images/leaf.gif";
+import MetalGif from "../../../images/metal.gif";
 
 function renderHeroSection(currentTranslations) {
 	return (
@@ -50,6 +52,12 @@ function renderFighterCard(fighter) {
 			break;
 		case "Monk":
 			fighterGif = WizardGif;
+			break;
+		case "Leaf":
+			fighterGif = LeafGif;
+			break;
+		case "Metal":
+			fighterGif = MetalGif;
 			break;
 		default:
 			fighterGif = fighter.imageUrl;

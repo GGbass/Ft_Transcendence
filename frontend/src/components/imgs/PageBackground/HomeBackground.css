@@ -2,8 +2,24 @@
 
 .page-background
 {
-	@apply	min-h-screen
+	min-height: 100vh;
+	min-height: 100dvh;
+	width: 100vw;
+	margin-left: calc(50% - 50vw);
+	margin-right: calc(50% - 50vw);
+	@apply	
 			bg-cover
 			bg-center
-			bg-no-repeat;
+			bg-no-repeat
+			overflow-x-hidden;
+}
+
+@media (max-width: 640px)
+{
+	.page-background 
+	{width: 100vw;
+        margin-left: calc(50% - 50vw);
+        margin-right: calc(50% - 50vw);
+		/*background-position: center top;*/
+	}
 }

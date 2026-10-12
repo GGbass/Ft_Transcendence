@@ -198,10 +198,6 @@ export default function Header({ selectedLanguage, onSelectLanguage }) {
 	const { status, logout } = useContext(AuthContext);
 
 	const isLogIn = status === "authenticated";
-	/* debug only */
-	/* const isLogIn = true; */
-	/* const isLogIn = true */
-	/* end of debug */
 
 	const navLinks = isLogIn ? navLinksOn : navLinksOff;
 	return (

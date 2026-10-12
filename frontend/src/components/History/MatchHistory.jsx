@@ -39,8 +39,13 @@ function renderMatchRow(match, index, labels) {
 	);
 }
 
-export default function MatchHistory({ matches = [], currentTranslations }) {
-	const [isOpen, setIsOpen] = useState(false);
+export default function MatchHistory({
+	matches = [],
+	currentTranslations,
+	initialOpen = false,
+	showToggle = true,
+}) {
+	const [isOpen, setIsOpen] = useState(initialOpen);
 
 	return (
 		<section className="MatchHistoryBoard">
@@ -48,16 +53,18 @@ export default function MatchHistory({ matches = [], currentTranslations }) {
 				<h2 className="SectionTitle">
 					{currentTranslations.matchHistoryTitle}
 				</h2>
-				<button
-					type="button"
-					className="MatchHistoryToggle"
-					onClick={() => setIsOpen((previous) => !previous)}
-					aria-expanded={isOpen}
-				>
-					{isOpen
-						? currentTranslations.hideMatchHistory
-						: currentTranslations.checkMatchHistory}
-				</button>
+				{showToggle && (
+					<button
+						type="button"
+						className="MatchHistoryToggle"
+						onClick={() => setIsOpen((previous) => !previous)}
+						aria-expanded={isOpen}
+					>
+						{isOpen
+							? currentTranslations.hideMatchHistory
+							: currentTranslations.checkMatchHistory}
+					</button>
+				)}
 			</div>
 
 			{isOpen &&

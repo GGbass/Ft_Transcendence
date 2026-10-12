@@ -104,6 +104,20 @@ export default {
 			description:
 				"Um lutador resistente, projetado para aguentar e contra-atacar.",
 		},
+		{
+			name: "Leaf",
+			imageUrl:
+				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
+			description:
+				"Um lutador ágil que usa o poder da natureza para superar os oponentes.",
+		},
+		{
+			name: "Metal",
+			imageUrl:
+				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
+			description:
+				"Um lutador leve com alta mobilidade e resistência.",
+		},
 	],
 	featuresTitle: "Ferramentas que usamos",
 	ctaTitle: "Pronto para começar?",

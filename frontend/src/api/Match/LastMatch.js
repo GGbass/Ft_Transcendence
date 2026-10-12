@@ -1,28 +1,24 @@
 import { GAME_FRONTEND_ORIGIN } from "../../lib/serviceOrigins";
-
-const LAST_MATCH_KEY = "last-match-result";
+import { normalizeMatchResult } from "./normalizeMatchResult";
+import {
+	getStoredLastMatch,
+	getStoredLastMatchJson,
+	saveStoredLastMatch,
+	subscribeToLastMatch,
+} from "./matchStorage";
 
 export function getLastMatch() {
-	try
-	{
-		const savedMatch = window.localStorage.getItem(LAST_MATCH_KEY);
-		return savedMatch ? JSON.parse(savedMatch) : null;
-	}
-	catch
-	{
-		return null;
-	}
+	return getStoredLastMatch();
+}
+
+export function getLastMatchJson() {
+	return getStoredLastMatchJson();
 }
 
 function saveLastMatch(result) {
-	try 
-	{
-		window.localStorage.setItem(LAST_MATCH_KEY, JSON.stringify(result));
-	}
-	catch
-	{
-		// storage unavailable: the result is still passed to onResult
-	}
+	const normalizedResult = normalizeMatchResult(result);
+	saveStoredLastMatch(normalizedResult);
+	return normalizedResult;
 }
 
 /** Listen for the result the game iframe posts when a match ends; returns a cleanup function. */
@@ -31,10 +27,14 @@ export function listenForLastMatch(onResult) {
 		if (event.origin !== GAME_FRONTEND_ORIGIN) return;
 		if (event.data?.type !== "match-result") return;
 
-		saveLastMatch(event.data.result);
-		onResult(event.data.result);
+		const normalizedResult = saveLastMatch(event.data.result);
+		onResult(normalizedResult);
 	}
 
 	window.addEventListener("message", handleMessage);
 	return () => window.removeEventListener("message", handleMessage);
+}
+
+export function listenForStoredLastMatch(onResult) {
+	return subscribeToLastMatch(onResult);
 }

@@ -45,6 +45,39 @@
 	@apply flex flex-col items-center gap-3 w-full;
 }
 
+.DebugPanel {
+	@apply flex flex-col gap-3 w-full;
+}
+
+.DebugPanelHeader {
+	@apply flex flex-wrap items-center justify-between gap-3 w-full;
+}
+
+.DebugPanelHint {
+	@apply text-sm text-indigo-100;
+}
+
+.DebugPanelGrid {
+	@apply grid w-full gap-4;
+	grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+}
+
+.DebugCard {
+	@apply flex flex-col gap-2 rounded-lg border border-indigo-400/40
+		bg-indigo-950/70 p-4;
+}
+
+.DebugCardTitle {
+	@apply text-base font-semibold text-yellow-400;
+}
+
+.DebugCode {
+	@apply overflow-auto rounded-md bg-slate-950/80 p-3 text-xs text-indigo-100;
+	max-height: 22rem;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
 .SectionTitle {
 	@apply text-xl font-semibold text-white [text-shadow:0_1px_3px_rgb(0_0_0_/_60%)];
 }

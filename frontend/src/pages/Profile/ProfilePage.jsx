@@ -52,10 +52,14 @@ function getCookie(name) {
 }
 
 function storeAvatar(profileId, avatarUrl) {
-	if (!profileId) return;
-	try {
+	if (!profileId)
+		return;
+	try 
+	{
 		window.localStorage.setItem(`profile-avatar:${profileId}`, avatarUrl);
-	} catch {
+	} 
+	catch 
+	{
 		// localStorage unavailable (e.g. private browsing): selection just won't persist
 	}
 }
@@ -73,9 +77,6 @@ function applyAvatarPreset(profileData) {
 		avatarUrl: profileData.avatarUrl ?? DEFAULT_AVATARS[0],
 	};
 }
-
-// used to simulate a logged-in profile while there is no backend connection
-
 
 async function fetchProfileData({
 	ignore,

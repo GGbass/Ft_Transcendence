@@ -12,6 +12,7 @@ import PlayPage from "./pages/Play/PlayPage.jsx";
 import LoginPage from "./pages/Login/LoginPage.jsx";
 import ProfilePage from "./pages/Profile/ProfilePage.jsx";
 import TwoFactorPage from "./pages/TwoFactor/TwoFactorPage.jsx";
+import Leaderboard from "./pages/LeaderBoard/LeaderBoard.jsx";
 
 const LANGUAGE_STORAGE_KEY = "site-language";
 
@@ -156,6 +157,15 @@ export default function App() {
 						/>
 					}
 				/>
+				<Route
+					path="/leaderboard"
+					element={
+						<Leaderboard
+							selectedLanguage={selectedLanguage}
+						/>
+					}
+				/>
+
 
 				<Route
 					path="*"

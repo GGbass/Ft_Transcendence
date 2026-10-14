@@ -231,6 +231,112 @@ function handleAvatarUpload(event, setDraftAvatar, setAvatarError) {
 	reader.readAsDataURL(file);
 }
 
+async function enableTwoFactor() {
+	const xsrfToken =
+		getCookie("XSRF-TOKEN");
+
+	const response = await fetch(
+		apiUrl(
+			"/user/two-factor-authentication"
+		),
+		{
+			method: "POST",
+			credentials: "include",
+
+			headers: {
+				Accept: "application/json",
+				"X-XSRF-TOKEN": xsrfToken,
+			},
+		}
+	);
+
+	const data = await response
+		.json()
+		.catch(() => null);
+
+	console.log(
+		"ENABLE 2FA STATUS:",
+		response.status
+	);
+
+	console.log(
+		"ENABLE 2FA RESPONSE:",
+		data
+	);
+
+	if (!response.ok) {
+		throw new Error(
+			data?.message ||
+			"Unable to enable 2FA"
+		);
+	}
+}
+
+async function loadTwoFactorQr() {
+	const response = await fetch(
+		apiUrl(
+			"/user/two-factor-qr-code"
+		),
+		{
+			credentials: "include",
+
+			headers: {
+				Accept: "application/json",
+			},
+		}
+	);
+
+	if (!response.ok) {
+		throw new Error(
+			"Unable to load QR code"
+		);
+	}
+
+	return response.json();
+}
+
+
+async function disableTwoFactor() {
+    const xsrfToken =
+        getCookie("XSRF-TOKEN");
+
+    const response = await fetch(
+        apiUrl(
+            "/user/two-factor-authentication"
+        ),
+        {
+            method: "DELETE",
+            credentials: "include",
+
+            headers: {
+                Accept: "application/json",
+                "X-XSRF-TOKEN": xsrfToken,
+            },
+        }
+    );
+
+    const data = await response
+        .json()
+        .catch(() => null);
+
+    console.log(
+        "DISABLE 2FA STATUS:",
+        response.status
+    );
+
+    console.log(
+        "DISABLE 2FA RESPONSE:",
+        data
+    );
+
+    if (!response.ok) {
+        throw new Error(
+            data?.message ||
+            `Unable to disable 2FA (${response.status})`
+        );
+    }
+}
+
 async function uploadAvatar(file) {
 	const formData = new FormData();
 
@@ -338,6 +444,15 @@ function renderEditModal({
 	setAvatarError,
 	setProfile,
 	setIsEditing,
+	twoFactorEnabled,
+	twoFactorQr,
+	twoFactorCode,
+	setTwoFactorCode,
+	twoFactorError,
+	twoFactorPassword,
+	setTwoFactorPassword,
+	handleTwoFactorToggle,
+	handleConfirmTwoFactor,
 }) {
 	return (
 		<div className="EditModalOverlay">
@@ -369,7 +484,7 @@ function renderEditModal({
 					>
 						Bio
 					</label>
-
+					
 					<textarea
 						id="bio-input"
 						className="EditTextInput"
@@ -381,11 +496,123 @@ function renderEditModal({
 						rows={4}
 						placeholder="Tell other players something about you..."
 					/>
-				<p className="EditFieldLabel">
-					{currentTranslations.chooseAvatarLabel}
-				</p>
-				{renderAvatarGrid({ draftAvatar, setDraftAvatar })}
+					{/* 2FA */}
+					<div className="mt-5 mb-6">
+						<div className="flex items-center justify-between">
+							<div>
+								<p className="font-semibold text-white">
+									Two-factor authentication
+								</p>
 
+								<p className="text-sm text-gray-400">
+									Protect your account with an authenticator app
+								</p>
+							</div>
+
+							
+							<div className="mt-3">
+								<label className="mb-1 block text-sm text-gray-300">
+									Current password
+								</label>
+								<input
+									type="password"
+									value={twoFactorPassword}
+									onChange={(event) =>
+										setTwoFactorPassword(
+											event.target.value
+										)
+									}
+									placeholder="Enter your password"
+									className="
+										w-full
+										rounded-lg
+										border
+										border-violet-500
+										bg-indigo-950
+										p-3
+										text-white
+									"
+								 />
+							</div>
+							<button
+								type="button"
+								onClick={handleTwoFactorToggle}
+								className={`
+									relative inline-flex h-6 w-11
+									items-center rounded-full transition
+									${twoFactorEnabled
+										? "bg-green-500"
+										: "bg-gray-600"}
+								`}
+							>
+								<span
+									className={`
+										inline-block h-4 w-4
+										transform rounded-full
+										bg-white transition
+										${twoFactorEnabled
+											? "translate-x-6"
+											: "translate-x-1"}
+									`}
+								/>
+							</button>
+						</div>
+						{twoFactorQr && (
+							<div className="mt-4 rounded-lg border border-violet-500 p-4">
+								<p className="mb-3 text-sm text-white">
+									Scan this QR code with your authenticator app
+								</p>
+
+								<div
+									className="mb-4 inline-block bg-white p-3"
+									dangerouslySetInnerHTML={{
+										__html: twoFactorQr.svg,
+									}}
+								/>
+								<input
+									type="text"
+									inputMode="numeric"
+									maxLength={6}
+									value={twoFactorCode}
+									onChange={(event) =>
+										setTwoFactorCode(
+											event.target.value.replace(/\D/g, "")
+										)
+									}
+									placeholder="123456"
+									className="
+										w-full rounded-lg border
+										border-violet-500 bg-indigo-900
+										p-3 text-white
+									"
+								/>
+								<button
+									type="button"
+									onClick={handleConfirmTwoFactor}
+									className="
+										mt-3 rounded-lg bg-violet-600
+										px-4 py-2 font-semibold text-white
+										hover:bg-violet-500
+									"
+								>
+									Confirm 2FA
+								</button>
+							</div>
+						)}
+						{twoFactorError && (
+							<p className="mt-2 text-sm text-red-400">
+								{twoFactorError}
+							</p>
+						)}
+					</div>
+					<p className="EditFieldLabel">
+						{currentTranslations.chooseAvatarLabel}
+					</p>
+
+					{renderAvatarGrid({
+						draftAvatar,
+						setDraftAvatar,
+					})}
 				<label className="UploadAvatarButton" htmlFor="avatar-upload">
 					{currentTranslations.uploadAvatarLabel}
 					<input
@@ -408,7 +635,6 @@ function renderEditModal({
 						{currentTranslations[avatarError]}
 					</p>
 				)}
-
 				<div className="EditModalActions">
 				<button
 					type="button"
@@ -568,6 +794,7 @@ function renderProfileContent({
 	currentTranslations,
 	isEditing,
 	setIsEditing,
+
 	draftName,
 	setDraftName,
 	draftUsername,
@@ -576,6 +803,7 @@ function renderProfileContent({
 	setDraftBio,
 	draftAvatar,
 	setDraftAvatar,
+
 	avatarError,
 	setAvatarError,
 	setProfile,
@@ -584,6 +812,18 @@ function renderProfileContent({
 	backendMatchHistoryJson,
 	debugError,
 	onRefreshDebug,
+
+	twoFactorEnabled,
+	twoFactorQr,
+	twoFactorCode,
+	setTwoFactorCode,
+	twoFactorError,
+
+	twoFactorPassword,
+	setTwoFactorPassword,
+
+	handleTwoFactorToggle,
+	handleConfirmTwoFactor,
 }) {
 	if (isLoading) {
 		return (
@@ -643,6 +883,15 @@ function renderProfileContent({
 				setAvatarError,
 				setProfile,
 				setIsEditing,
+				twoFactorEnabled,
+				twoFactorQr,
+				twoFactorCode,
+				setTwoFactorCode,
+				twoFactorError,
+				handleTwoFactorToggle,
+				handleConfirmTwoFactor,
+				twoFactorPassword,
+				setTwoFactorPassword,
 				})}
 		</section>
 	);
@@ -688,6 +937,156 @@ export default function ProfilePage({ selectedLanguage }) {
 		}
 	}
 	
+	const [twoFactorPassword, setTwoFactorPassword] = useState("");
+
+	const [twoFactorEnabled, setTwoFactorEnabled] =
+		useState(false);
+
+	const [twoFactorQr, setTwoFactorQr] =
+		useState(null);
+
+	const [twoFactorCode, setTwoFactorCode] =
+		useState("");
+
+	const [twoFactorError, setTwoFactorError] =
+		useState(null);
+
+
+	async function confirmCurrentPassword() {
+		const xsrfToken =
+			getCookie("XSRF-TOKEN");
+
+		const response = await fetch(
+			apiUrl("/user/confirm-password"),
+			{
+				method: "POST",
+				credentials: "include",
+
+				headers: {
+					"Content-Type": "application/json",
+					Accept: "application/json",
+					"X-XSRF-TOKEN": xsrfToken,
+				},
+
+				body: JSON.stringify({
+					password: twoFactorPassword,
+				}),
+			}
+		);
+
+		const data = await response
+			.json()
+			.catch(() => null);
+
+		if (!response.ok) {
+			throw new Error(
+				data?.message ||
+				"Password confirmation failed"
+			);
+		}
+
+		return true;
+	}
+
+	async function handleTwoFactorToggle() {
+		try {
+			setTwoFactorError(null);
+
+			if (!twoFactorPassword) {
+				throw new Error("Please enter your current password");
+			}
+
+			// Confirm password for both enable and disable
+			await confirmCurrentPassword();
+
+			if (twoFactorEnabled) {
+				await disableTwoFactor();
+
+				setTwoFactorEnabled(false);
+				setTwoFactorQr(null);
+				setTwoFactorCode("");
+				setTwoFactorPassword("");
+
+				return;
+			}
+
+			await enableTwoFactor();
+
+			const qrData = await loadTwoFactorQr();
+
+			setTwoFactorQr(qrData);
+
+		} catch (error) {
+			console.error("2FA ERROR:", error);
+
+			setTwoFactorError(
+				error.message
+			);
+		}
+	}
+
+
+	async function handleConfirmTwoFactor() {
+		try {
+			setTwoFactorError(null);
+
+			const xsrfToken =
+				getCookie("XSRF-TOKEN");
+
+			const response = await fetch(
+				apiUrl(
+					"/user/confirmed-two-factor-authentication"
+				),
+				{
+					method: "POST",
+					credentials: "include",
+
+					headers: {
+						"Content-Type":
+							"application/json",
+
+						Accept:
+							"application/json",
+
+						"X-XSRF-TOKEN":
+							xsrfToken,
+					},
+
+					body: JSON.stringify({
+						code: twoFactorCode,
+					}),
+				}
+			);
+
+			const data =
+				await response
+					.json()
+					.catch(() => null);
+
+			if (!response.ok) {
+				throw new Error(
+					data?.message ||
+					"Invalid authentication code"
+				);
+			}
+
+			setTwoFactorEnabled(true);
+			setTwoFactorQr(null);
+			setTwoFactorCode("");
+
+		} catch (error) {
+			console.error(
+				"2FA CONFIRM ERROR:",
+				error
+			);
+
+			setTwoFactorError(
+				error.message
+			);
+		}
+	}
+
+	// your useEffects...
 
 	useEffect(() => {
 		let ignoreFlag = false;
@@ -705,14 +1104,27 @@ export default function ProfilePage({ selectedLanguage }) {
 		};
 	}, [currentTranslations.profileLoadFailed]);
 
-	useEffect(() => {
-		if (profile) {
-			setDraftName(profile.name ?? "");
-			setDraftUsername(profile.username ?? "");
-			setDraftBio(profile.bio ?? "");
-			setDraftAvatar(profile.avatar ?? null);
-		}
-	}, [profile]);
+
+
+useEffect(() => {
+	if (profile) {
+		setDraftName(
+			profile.name ?? ""
+		);
+		setDraftUsername(
+			profile.username ?? ""
+		);
+		setDraftBio(
+			profile.bio ?? ""
+		);
+		setDraftAvatar(
+			profile.avatar ?? null
+		);
+		setTwoFactorEnabled(
+			profile.two_factor_enabled ?? false
+		);
+	}
+}, [profile]);
 
 	useEffect(() => {
 		return subscribeToMatchHistory((matches) => {
@@ -742,6 +1154,7 @@ export default function ProfilePage({ selectedLanguage }) {
 			currentTranslations,
 			isEditing,
 			setIsEditing,
+
 			draftName,
 			setDraftName,
 			draftUsername,
@@ -750,6 +1163,7 @@ export default function ProfilePage({ selectedLanguage }) {
 			setDraftBio,
 			draftAvatar,
 			setDraftAvatar,
+
 			avatarError,
 			setAvatarError,
 			setProfile,
@@ -758,6 +1172,18 @@ export default function ProfilePage({ selectedLanguage }) {
 			backendMatchHistoryJson,
 			debugError,
 			onRefreshDebug: refreshDebugData,
+
+			twoFactorEnabled,
+			twoFactorQr,
+			twoFactorCode,
+			setTwoFactorCode,
+			twoFactorError,
+
+			twoFactorPassword,
+			setTwoFactorPassword,
+
+			handleTwoFactorToggle,
+			handleConfirmTwoFactor,
 			})}
 		</PageBackground>
 	);

@@ -72,14 +72,20 @@ export default function App() {
 
 			<Routes>
 
-				<Route
-					path="/"
-					element={
+			<Route
+				path="/"
+				element={
+					<ProtectedRoute
+						isAllowed={isAuthenticated}
+						isLoading={isLoadingAuth}
+						redirectTo="/login"
+					>
 						<HomePage
 							selectedLanguage={selectedLanguage}
 						/>
-					}
-				/>
+					</ProtectedRoute>
+				}
+			/>
 
 				<Route
 					path="/register"

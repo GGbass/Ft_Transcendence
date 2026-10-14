@@ -20,7 +20,7 @@ export default {
 	/* Home end */
 
 	/* register */
-	registerTitle: "Create your account",
+	registerTitle: "Come to the dark side",
 	registerDescription:
 		"This is your register page route. Add your signup form here.",
 	registerUsernameLabel: "Enter your username",

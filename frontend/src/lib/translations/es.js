@@ -20,7 +20,7 @@ export default {
 	/* home end */
 
 	/* register */
-	registerTitle: "Crea tu cuenta",
+	registerTitle: "Se uno de los nuestros",
 	registerDescription:
 		"Esta es tu ruta de registro. Agrega aqui tu formulario de registro.",
 	registerUsernameLabel: "Ingresa tu nombre de usuario",

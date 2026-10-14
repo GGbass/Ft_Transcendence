@@ -296,15 +296,13 @@ function RegistrationForm({ currentTranslations }) {
 	);
 }
 
-export default function RegisterPage({
-	selectedLanguage,
-}) {
-	const currentTranslations =
-		translations[selectedLanguage.code];
+export default function RegisterPage({ selectedLanguage, })
+{
+	const currentTranslations = translations[selectedLanguage.code];
 
 	return (
 		<RegisterPageBackground>
-			<section className="flex items-center justify-center p-8 px-6 text-red-300 hover:text-red-800">
+			<section className="flex items-center justify-center p-8 px-6 text-yellow-500 uppercase">
 				<h2 className="flex text-3xl font-bold tracking-tight">
 					{currentTranslations.registerTitle}
 				</h2>

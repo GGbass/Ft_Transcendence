@@ -108,7 +108,6 @@ export default function PlayPage({ selectedLanguage }) {
 
 	return (
 		<PageBackground>
-			<FriendPanel selectedLanguage={selectedLanguage}></FriendPanel>
 			<div className="PlayPage">
 				<h1>{currentTranslations.navPlay}</h1>
 				<p> </p>

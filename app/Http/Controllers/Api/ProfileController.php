@@ -32,6 +32,10 @@ class ProfileController extends Controller
 
             'wins' => 0,
             'losses' => 0,
+
+            'two_factor_enabled' =>
+                $user->two_factor_secret !== null &&
+                $user->two_factor_confirmed_at !== null,
         ]);
     }
 

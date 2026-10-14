@@ -1,0 +1,25 @@
+{
+	"avatarOptions": [
+		"crystal_mouler.png",
+		"fire_knight.png",
+		"monk.png",
+		"water_princess.png"
+	],
+	"profile": {
+		"username": "Gongarci",
+		"email": "example@gmail.com",
+		"id": "123123",
+		"name": "Gonzalo",
+		"title": "Flawless Fighter",
+		"lastname": "García",
+		"date": "1995-05-15",
+		"avatarUrl": null,
+		"matchHistory": [
+			{
+				"date": "2024-06-01",
+				"opponent": "Player1",
+				"result": "win"
+			}
+		]
+	}
+}

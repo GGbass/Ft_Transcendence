@@ -28,17 +28,65 @@ export function AuthProvider({ children }) {
 	}, []);
 
 	async function login(credentials) {
-		setStatus("loading");
+		console.log("3. AUTH PROVIDER LOGIN:", credentials.email);
+
 		try {
-			await loginApi(credentials); // server sets cookie or returns token
-			const profile = await getProfileApi();
-			setUser(profile);
+			const data = await loginApi(credentials);
+
+			console.log("4. LOGIN API RESPONSE:", data);
+
+			if (data.two_factor_required) {
+				return {
+					ok: true,
+					data,
+				};
+			}
+
+			setUser(data.user);
 			setStatus("authenticated");
-			return { ok: true };
-		} catch (err) {
+
+			return {
+				ok: true,
+				data,
+			};
+
+		} catch (error) {
+			console.error("LOGIN API ERROR:", error);
+
 			setUser(null);
 			setStatus("unauthenticated");
-			return { ok: false, error: err.message || err };
+
+			return {
+				ok: false,
+				error: error.message,
+			};
+		}
+	}
+
+	async function refreshUser()
+	{
+		try {
+			const profile = await getProfileApi();
+
+			setUser(profile);
+			setStatus("authenticated");
+
+			return {
+				ok: true,
+				user: profile,
+			};
+		} catch (error) {
+			console.error(
+				"REFRESH USER ERROR:",
+				error
+			);
+
+			setUser(null);
+			setStatus("unauthenticated");
+
+			return {
+				ok: false,
+			};
 		}
 	}
 
@@ -51,8 +99,16 @@ export function AuthProvider({ children }) {
 		}
 	}
 
-	return (
-		<AuthContext.Provider value={{ user, status, login, logout }}>
+		return (
+		<AuthContext.Provider
+			value={{
+				user,
+				status,
+				login,
+				logout,
+				refreshUser,
+			}}
+		>
 			{children}
 		</AuthContext.Provider>
 	);

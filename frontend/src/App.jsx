@@ -1,36 +1,65 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
+
 import Header from "./components/Header/Header.jsx";
+import { AuthContext } from "./context/AuthProvider.jsx";
 import { languages } from "./lib/translations";
 
 import HomePage from "./pages/Home/HomePage.jsx";
 import RegisterPage from "./pages/Register/RegisterPage.jsx";
-import Testing from "./pages/Testing/Testing.jsx";
 import PlayPage from "./pages/Play/PlayPage.jsx";
 import LoginPage from "./pages/Login/LoginPage.jsx";
 import ProfilePage from "./pages/Profile/ProfilePage.jsx";
+import TwoFactorPage from "./pages/TwoFactor/TwoFactorPage.jsx";
+import Leaderboard from "./pages/LeaderBoard/LeaderBoard.jsx";
 
 const LANGUAGE_STORAGE_KEY = "site-language";
 
-function resolveInitialLanguage()
-{
+function ProtectedRoute({ isAllowed, isLoading, redirectTo, children }) {
+	if (isLoading) {
+		return null;
+	}
+
+	if (!isAllowed) {
+		return <Navigate to={redirectTo} replace />;
+	}
+
+	return children;
+}
+
+function resolveInitialLanguage() {
 	if (typeof window === "undefined") {
 		return languages[0];
 	}
 
 	const savedCode = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
-	const savedLanguage = languages.find((language) => language.code === savedCode);
+
+	const savedLanguage = languages.find(
+		(language) => language.code === savedCode
+	);
 
 	return savedLanguage ?? languages[0];
 }
 
-export default function App()
-{
-	const [selectedLanguage, setSelectedLanguage] = useState(resolveInitialLanguage);
+export default function App() {
+	const [selectedLanguage, setSelectedLanguage] = useState(
+		resolveInitialLanguage
+	);
+
+	const { status } = useContext(AuthContext);
+
+	const isAuthenticated = status === "authenticated";
+
+	const isLoadingAuth =
+		status === "loading" ||
+		status === "idle";
 
 	useEffect(() => {
 		if (typeof window !== "undefined") {
-			window.localStorage.setItem(LANGUAGE_STORAGE_KEY, selectedLanguage.code);
+			window.localStorage.setItem(
+				LANGUAGE_STORAGE_KEY,
+				selectedLanguage.code
+			);
 		}
 	}, [selectedLanguage]);
 
@@ -40,33 +69,101 @@ export default function App()
 				selectedLanguage={selectedLanguage}
 				onSelectLanguage={setSelectedLanguage}
 			/>
+
 			<Routes>
+
 				<Route
 					path="/"
-					element={<HomePage selectedLanguage={selectedLanguage} />}
+					element={
+						<HomePage
+							selectedLanguage={selectedLanguage}
+						/>
+					}
 				/>
+
 				<Route
 					path="/register"
-					element={<RegisterPage selectedLanguage={selectedLanguage} />}
+					element={
+						<ProtectedRoute
+							isAllowed={!isAuthenticated}
+							isLoading={isLoadingAuth}
+							redirectTo="/"
+						>
+							<RegisterPage
+								selectedLanguage={selectedLanguage}
+							/>
+						</ProtectedRoute>
+					}
 				/>
-				<Route path="*" element={<Navigate to="/" replace />} />
-				<Route
-					path="/testing"
-					element={<Testing selectedLanguage={selectedLanguage} />}
-				/>
-				<Route
-					path="/play"
-					element={<PlayPage selectedLanguage={selectedLanguage} />}
-				/>
+
 				<Route
 					path="/login"
-					element={<LoginPage selectedLanguage={selectedLanguage} />}
+					element={
+						<ProtectedRoute
+							isAllowed={!isAuthenticated}
+							isLoading={isLoadingAuth}
+							redirectTo="/"
+						>
+							<LoginPage
+								selectedLanguage={selectedLanguage}
+							/>
+						</ProtectedRoute>
+					}
 				/>
-				{/* if user is logged in, show profile route */}
+
+				<Route
+					path="/two-factor"
+					element={
+						<TwoFactorPage />
+					}
+				/>
+
+				<Route
+					path="/play"
+					element={
+						<ProtectedRoute
+							isAllowed={isAuthenticated}
+							isLoading={isLoadingAuth}
+							redirectTo="/login"
+						>
+							<PlayPage
+								selectedLanguage={selectedLanguage}
+							/>
+						</ProtectedRoute>
+					}
+				/>
+
 				<Route
 					path="/profile"
-					element={<ProfilePage selectedLanguage={selectedLanguage} />}
+					element={
+						<ProtectedRoute
+							isAllowed={isAuthenticated}
+							isLoading={isLoadingAuth}
+							redirectTo="/login"
+						>
+							<ProfilePage
+								selectedLanguage={selectedLanguage}
+							/>
+						</ProtectedRoute>
+					}
 				/>
+
+				<Route
+					path="/leaderboard"
+					element={
+						<Leaderboard
+							selectedLanguage={selectedLanguage}
+						/>
+					}
+				/>
+
+				<Route
+					path="*"
+					element={
+						<Navigate to="/" replace />
+					}
+				/>
+
 			</Routes>
 		</>
 	);

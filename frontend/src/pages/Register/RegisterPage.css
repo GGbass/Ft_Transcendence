@@ -1,9 +1,7 @@
-/* @apply needs a reference to the file that actually imports "tailwindcss" */
-@reference "../../index.css";
+@import "tailwindcss";
 
-.RegistrationForm
-{
-	@apply	mx-auto
+.RegistrationForm {
+	@apply mx-auto
 			mt-50
 			flex
 			w-full
@@ -12,74 +10,69 @@
 			gap-1
 			rounded-4xl
 			border
-			border-white/15
-			bg-white/5
+			border-indigo-400/50
+			bg-indigo-950/70
 			p-6
 			shadow-2xl
 			backdrop-blur-md;
 }
 
-.FormField
-{
-	@apply	flex
+.FormField {
+	@apply flex
 			flex-col
-			gap-4
+			gap-6
 			text-sm
 			font-medium
 			tracking-wide
-			text-slate-100
+			text-indigo-100
+			backdrop-blur-md
 			uppercase;
 }
 
-.FormInput
-{
-	@apply	w-full
+.FormInput {
+	@apply flex
+			w-full
+			border
+			border-indigo-700
 			rounded-lg
-		/* 	border
-			border-white/30 */
-			bg-white/90
+			bg-indigo-900/70
 			px-4
 			py-2.5
 			text-sm
-			text-slate-900
+			text-white
 			outline-none
-			transition
-			placeholder:text-slate-400
-			focus:border-white
+			placeholder:text-indigo-300/70
+			focus:border-orange-400
 			focus:ring-2
-			focus:ring-white/70;
+			focus:ring-orange-500/60;
 }
 
-.FormSubmit
-{
-	@apply	mt-2
+.FormSubmit {
+	@apply mt-2
 			rounded-lg
-			bg-white
+			bg-orange-600
 			px-4
 			py-2.5
 			text-sm
 			font-semibold
-			text-slate-900
+			text-white
 			shadow
-			transition
-			hover:bg-slate-200
+			hover:bg-orange-500
 			active:scale-[0.99]
 			disabled:cursor-not-allowed
 			disabled:opacity-60;
 }
 
-.FormError
-{
-	@apply	text-xs
+.FormError {
+	@apply text-xs
 			font-normal
 			tracking-normal
 			text-red-300
 			normal-case;
 }
 
-.FormSuccess
-{
-	@apply	text-sm
+.FormSuccess {
+	@apply text-sm
 			font-normal
 			tracking-normal
 			text-emerald-300

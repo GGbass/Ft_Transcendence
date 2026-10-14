@@ -1,137 +1,121 @@
-import "./HomePage.css";
-import { useEffect, useState } from "react";
+import React from "react";
+import { Link } from "react-router-dom";
 import { translations } from "../../lib/translations";
-import { apiUrl } from "../../lib/serviceOrigins";
 import PageBackground from "../../components/imgs/PageBackground/HomeBackground.jsx";
+import "./HomePage.css";
 
-function ToolsToggleButton({ showFeatures, onToggle, label, openLabel }) {
+import MoulerGif from "../../../images/crystal_mauler.gif";
+import FireKnightGif from "../../../images/fire_knight.gif";
+import WaterPriestessGif from "../../../images/water_priestess.gif";
+import WizardGif from "../../../images/wizard.gif";
+import LeafGif from "../../../images/leaf.gif";
+import MetalGif from "../../../images/metal.gif";
+
+function renderHeroSection(currentTranslations) {
 	return (
-		<div className="ToolsToggleButton">
-			<button
-				className="ToolsUsed"
-				type="button"
-				onClick={onToggle}
-				aria-expanded={showFeatures}
-				aria-controls="features-list"
-			>
-				{showFeatures ? openLabel : label}
-			</button>
-		</div>
+		<section className="HeroSection">
+			<h2 className="HeroTitle">{currentTranslations.heroTitle}</h2>
+			<p className="HeroSubtitle">{currentTranslations.heroSubtitle}</p>
+			<Link to="/play" className="HeroButton">
+				{currentTranslations.heroButton}
+			</Link>
+		</section>
 	);
 }
 
-/* function checkBackendConnection( currentTranslations, isBackendConnected, backendStatus,)
-{
+function renderRosterSection(currentTranslations) {
 	return (
-	<div className="ConnectionTest">
-		<p className="TextInsideConnectionTest">
-			{currentTranslations.backendTitle}
-		</p>
-	</div>
-		<p
-		className={`BackendStatusText ${
-			isBackendConnected === true
-			? "BackendStatusConnected"
-			: isBackendConnected === false
-			? "BackendStatusFailed"
-			: ""
-		}`} >
-		{backendStatus}
-		</p>
-	);
-} */
-
-function checkBackendConnection(
-	currentTranslations,
-	isBackendConnected,
-	backendStatus,
-) {
-	return (
-		<>
-			<div className="flex justify-center mt-102 border border-transparent bg-transparent p-1">
-				<p className="text-4xl font-semibold tracking-tight text-white transition-colors duration-150">
-					{currentTranslations.backendTitle}
-				</p>
+		<section className="RosterSection" >
+			<h2 className="SectionTitle">{currentTranslations.rosterTitle}</h2>
+			<div className="RosterGrid">
+				{currentTranslations.fighters.map((fighter) =>
+					renderFighterCard(fighter),
+				)}
 			</div>
-			<p
-				className={`mt-2 text-medium ${
-					isBackendConnected === true
-						? "text-[#1ece2f] flex justify-center"
-						: isBackendConnected === false
-							? "text-[#c9dd32] flex justify-center"
-							: "text-slate-600 box-decoration-slice border-x-black"
-				}`}
-			>
-				{backendStatus}
-			</p>
-		</>
+		</section>
+	);
+}
+
+function renderFighterCard(fighter) {
+	let fighterGif;
+
+	switch (fighter.name) {
+		case "Crystal Mauler":
+			fighterGif = MoulerGif;
+			break;
+		case "Fire Knight":
+			fighterGif = FireKnightGif;
+			break;
+		case "Water Priestess":
+			fighterGif = WaterPriestessGif;
+			break;
+		case "Monk":
+			fighterGif = WizardGif;
+			break;
+		case "Leaf":
+			fighterGif = LeafGif;
+			break;
+		case "Metal":
+			fighterGif = MetalGif;
+			break;
+		default:
+			fighterGif = fighter.imageUrl;
+	}
+
+	return (
+		<article key={fighter.name} className="FighterCard">
+			<img src={fighterGif} alt={fighter.name} className="FighterImage" />
+			<h3 className="FighterName">{fighter.name}</h3>
+			<p className="FighterDescription">{fighter.description}</p>
+		</article>
+	);
+}
+
+function renderFeaturesSection(currentTranslations) {
+	return (
+		<section className="FeaturesSection">
+			<h2 className="SectionTitle">
+				{currentTranslations.featuresTitle}
+			</h2>
+			<div className="FeaturesGrid">
+				{currentTranslations.features.map((feature) =>
+					renderFeatureCard(feature),
+				)}
+			</div>
+		</section>
+	);
+}
+
+function renderFeatureCard(feature) {
+	return (
+		<article key={feature.title} className="FeatureCard">
+			<h3 className="FeatureTitle">{feature.title}</h3>
+			<p className="FeatureText">{feature.text}</p>
+		</article>
+	);
+}
+
+function renderCtaSection(currentTranslations) {
+
+	return (
+		<section className="CtaSection">
+			<h2 className="CtaTitle">{currentTranslations.ctaTitle}</h2>
+			<Link to="/register" className="CtaButton">
+				{currentTranslations.ctaButton}
+			</Link>
+		</section>
 	);
 }
 
 export default function HomePage({ selectedLanguage }) {
 	const currentTranslations = translations[selectedLanguage.code];
-	const [backendStatus, setBackendStatus] = useState(
-		currentTranslations.backendChecking,
-	);
-	const [isBackendConnected, setIsBackendConnected] = useState(null);
-	const [showFeatures, setShowFeatures] = useState(false);
-
-	useEffect(() => {
-		let ignore = false;
-
-		async function loadBackendStatus() {
-			try {
-				const response = await fetch(apiUrl("/api/status"));
-				if (!response.ok) {
-					throw new Error("Backend status request failed");
-				}
-				const data = await response.json();
-				if (!ignore) {
-					setBackendStatus(
-						`${data.message} on port ${data.port} at ${data.time}`,
-					);
-					setIsBackendConnected(true);
-				}
-			} catch (error) {
-				if (!ignore) {
-					setBackendStatus(currentTranslations.backendFailed);
-					setIsBackendConnected(false);
-				}
-			}
-		}
-		loadBackendStatus();
-		return () => {
-			ignore = true;
-		};
-	}, [currentTranslations.backendChecking, currentTranslations.backendFailed]);
 
 	return (
 		<PageBackground>
-			<ToolsToggleButton
-				showFeatures={showFeatures}
-				onToggle={() => setShowFeatures((prev) => !prev)}
-				label={currentTranslations.toolsButton}
-				openLabel={currentTranslations.toolsButtonOpen}
-			/>
-
-			<section className="FeaturesSection">
-				{showFeatures && (
-					<div id="features-list" className="FeaturesGrid">
-						{currentTranslations.features.map((feature) => (
-							<article key={feature.title} className="FeatureCard">
-								<h2 className="FeatureTitle">{feature.title}</h2>
-								<p className="FeatureText">{feature.text}</p>
-							</article>
-						))}
-					</div>
-				)}
-
-				{checkBackendConnection(
-					currentTranslations,
-					isBackendConnected,
-					backendStatus,
-				)}
-			</section>
+			{renderHeroSection(currentTranslations)}
+			{renderRosterSection(currentTranslations)}
+			{renderFeaturesSection(currentTranslations)}
+			{renderCtaSection(currentTranslations)}
 		</PageBackground>
 	);
 }

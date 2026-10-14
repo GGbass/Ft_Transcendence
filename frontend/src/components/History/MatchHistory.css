@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+.MatchHistoryBoard {
+	@apply flex
+		w-full
+		flex-col
+		gap-3;
+}
+
+.MatchHistoryHeader {
+	@apply flex
+		flex-wrap
+		items-center
+		justify-between
+		gap-3;
+}
+
+.MatchHistoryToggle {
+	@apply rounded-lg
+		border
+		border-indigo-400/60
+		bg-indigo-950/70
+		px-4
+		py-2
+		text-sm
+		font-semibold
+		text-white
+		transition-colors
+		hover:border-orange-400
+		hover:bg-orange-600;
+}
+
+.MatchHistoryEmpty {
+	@apply rounded-lg
+		border
+		border-indigo-400/40
+		bg-indigo-950/60
+		px-4
+		py-5
+		text-center
+		text-sm
+		text-indigo-200;
+}
+
+.MatchHistoryTableWrapper {
+	@apply w-full
+		overflow-x-auto
+		rounded-lg
+		border
+		border-indigo-400/40;
+	max-height: min(28rem, 60vh);
+	overflow-y: auto;
+}
+
+.MatchHistoryTable {
+	@apply w-full
+		min-w-[34rem]
+		border-collapse
+		bg-indigo-950/70
+		text-left
+		text-sm
+		text-indigo-100;
+}
+
+.MatchHistoryTable th {
+	@apply border-b
+		border-indigo-700
+		bg-indigo-900/80
+		px-3
+		py-2
+		font-semibold
+		text-indigo-200;
+		position: sticky;
+		top: 0;
+		z-index: 1;
+}
+
+.MatchHistoryTable td {
+	@apply border-b
+		border-indigo-800/70
+		px-3
+		py-2;
+}
+
+.MatchHistoryTable tbody tr:last-child td {
+	@apply border-b-0;
+}
+
+.MatchHistoryResult {
+	@apply font-semibold;
+}
+
+.MatchHistoryWin {
+	@apply text-emerald-400;
+}
+
+.MatchHistoryLoss {
+	@apply text-red-400;
+}
+
+.MatchHistoryDraw {
+	@apply text-yellow-400;
+}

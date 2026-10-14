@@ -60,7 +60,7 @@ ss -ltnp | grep -E ':(5173|8080|8081|3000)\b'
 
 ```bash
 cd frontend
-npm ci
+npm c
 npm run dev
 ```
 

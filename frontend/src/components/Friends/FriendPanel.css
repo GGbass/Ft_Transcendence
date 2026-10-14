@@ -1,0 +1,170 @@
+@import "tailwindcss";
+@reference "../../index.css";
+
+.FriendPanel {
+	@apply fixed
+		right-0
+		top-24 /* match header height */
+		flex
+		items-start
+		duration-500;
+}
+
+.FriendPanelOpen {
+	@apply translate-x-0;
+}
+
+.FriendPanelClosed {
+	@apply translate-x-72; /* = card width (w-72): only the toggle tab stays visible */
+}
+
+.FriendCard {
+	@apply w-72
+		max-h-[70vh]
+		flex
+		flex-col
+		bg-indigo-950
+		border-2
+		border-r-0
+		border-indigo-800
+		rounded-l-2xl
+		shadow-xl
+		overflow-hidden;
+}
+
+.FriendToggle {
+	@apply flex
+		flex-col
+		items-center
+		gap-2
+		px-2
+		py-4
+		bg-orange-600
+		text-white
+		rounded-l-xl
+		duration-300
+		cursor-pointer
+		hover:bg-orange-500;
+}
+
+.FriendToggleArrow {
+	@apply text-xs;
+}
+
+.FriendToggleLabel {
+	@apply font-[Anton]
+		tracking-wider
+		[writing-mode:vertical-rl];
+}
+
+.FriendTitle {
+	@apply font-[Anton]
+		text-lg
+		text-white
+		tracking-wide
+		px-4
+		pt-4
+		pb-2
+		border-b
+		border-indigo-800;
+}
+
+.FriendBody {
+	@apply flex
+		flex-col
+		gap-3
+		p-3
+		overflow-y-auto;
+}
+
+.FriendList {
+	@apply flex
+		flex-col
+		gap-2
+		p-2
+		border
+		border-indigo-800
+		rounded-xl
+		bg-indigo-900/30;
+}
+
+.FriendItem {
+	@apply flex
+		items-center
+		gap-3
+		px-3
+		py-2
+		border
+		border-indigo-800/60
+		rounded-lg
+		bg-indigo-950/60
+		hover:bg-indigo-900/60
+		duration-200;
+}
+
+.FriendAvatar {
+	@apply flex
+		items-center
+		justify-center
+		w-8
+		h-8
+		shrink-0
+		rounded-full
+		bg-indigo-900
+		border
+		border-indigo-700
+		text-indigo-200
+		text-sm
+		font-semibold;
+}
+
+.FriendInfo {
+	@apply flex
+		flex-col
+		flex-1
+		min-w-0;
+}
+
+.FriendName {
+	@apply text-sm
+		font-medium
+		text-indigo-100
+		truncate;
+}
+
+.FriendStatus {
+	@apply text-xs
+		text-indigo-400;
+}
+
+.FriendDot {
+	@apply w-2.5
+		h-2.5
+		rounded-full
+		shrink-0;
+}
+
+.FriendDotOnline {
+	@apply bg-emerald-500;
+}
+
+.FriendDotInGame {
+	@apply bg-orange-500;
+}
+
+.FriendDotOffline {
+	@apply bg-slate-500;
+}
+
+.FriendEmpty {
+	@apply text-sm
+		text-indigo-300
+		text-center
+		py-4;
+}
+
+.NotificationWrapper {
+	@apply flex
+		flex-col
+		gap-4;
+}

@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+.BG
+{
+	@apply	fixed
+			inset-0
+			bg-cover
+			bg-center
+			z-[-1];
+}

@@ -1,175 +1,318 @@
 import "./RegisterPage.css";
+
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
+
 import { translations } from "../../lib/translations";
 import { apiUrl } from "../../lib/serviceOrigins";
+
 import RegisterPageBackground from "../../components/imgs/RegisterPage/Register.jsx";
 
 const REGISTER_ENDPOINT = apiUrl("/api/register");
 
-function printRegisterData(data) {
-	console.log(data);
-	console.log(data.REGISTER_ENDPOINT);
-	console.log("User:" + data.username);
-	console.log("Email:" + data.email);
-	console.log("Password:" + data.password);
-	return (
-		<div>
-			<p>{JSON.stringify(data)}</p>
-			<p>{REGISTER_ENDPOINT}</p>
-		</div>
+function getCookie(name) {
+	const cookies = document.cookie.split("; ");
+
+	const cookie = cookies.find((row) =>
+		row.startsWith(`${name}=`)
+	);
+
+	if (!cookie) {
+		return null;
+	}
+
+	return decodeURIComponent(
+		cookie.substring(name.length + 1)
 	);
 }
 
-async function OnSubmit(data) {
-	printRegisterData(data);
-	setSubmitStatus(null); // reseting status
-	try {
-		const response = await fetch(REGISTER_ENDPOINT, {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({
-				username: data.username,
-				email: data.email,
-				password: data.password,
-			}),
-		});
-		if (!response.ok) {
-			throw new Error("Registration request failed");
-		}
-		setSubmitStatus("success");
-		printRegisterData(data);
-		return { ok: true };
-	} catch (error) {
-		setSubmitStatus("error");
-		printRegisterData(data);
-		return { ok: false };
-	}
-}
-
 function RegistrationForm({ currentTranslations }) {
-	const [submitStatus, setSubmitStatus] = useState(null); // "success" | "error" | null
+	const [submitStatus, setSubmitStatus] = useState(null);
+	const [backendError, setBackendError] = useState(null);
+
+	const navigate = useNavigate();
 
 	const {
 		register,
 		handleSubmit,
 		watch,
-		formState: { errors, isSubmitting },
+		formState: {
+			errors,
+			isSubmitting,
+		},
 	} = useForm({
 		defaultValues: {
 			username: "",
 			email: "",
 			password: "",
-			repeatPassword: "",
+			password_confirmation: "",
 		},
 	});
 
-	// 1) Runs only after every field passes its own validation rule below.
-	// 2) `data` already holds the checked, trimmed values react-hook-form collected.
+	async function onSubmit(data) {
+		setSubmitStatus(null);
+		setBackendError(null);
 
-	const handleFormSubmit = (data) => OnSubmit(data);
+		console.log("REGISTER FORM DATA:", data);
+
+		try {
+			// 1. Get Laravel CSRF cookie
+			const csrfResponse = await fetch(
+				apiUrl("/sanctum/csrf-cookie"),
+				{
+					method: "GET",
+					credentials: "include",
+					headers: {
+						Accept: "application/json",
+					},
+				}
+			);
+
+			if (!csrfResponse.ok) {
+				throw new Error(
+					"Could not obtain CSRF cookie"
+				);
+			}
+
+			// 2. Read XSRF token
+			const xsrfToken = getCookie(
+				"XSRF-TOKEN"
+			);
+
+			if (!xsrfToken) {
+				throw new Error(
+					"XSRF-TOKEN was not created"
+				);
+			}
+
+			// 3. Send registration
+			const response = await fetch(
+				REGISTER_ENDPOINT,
+				{
+					method: "POST",
+					credentials: "include",
+
+					headers: {
+						"Content-Type": "application/json",
+						Accept: "application/json",
+						"X-XSRF-TOKEN": xsrfToken,
+					},
+
+					body: JSON.stringify({
+						username: data.username,
+						email: data.email,
+						password: data.password,
+						password_confirmation:
+							data.password_confirmation,
+					}),
+				}
+			);
+
+			const payload = await response
+				.json()
+				.catch(() => null);
+
+			console.log(
+				"REGISTER STATUS:",
+				response.status
+			);
+
+			console.log(
+				"REGISTER RESPONSE:",
+				payload
+			);
+
+			if (!response.ok) {
+				throw Object.assign(
+					new Error(
+						payload?.message ||
+							"Registration failed"
+					),
+					{
+						payload,
+						status: response.status,
+					}
+				);
+			}
+
+			setSubmitStatus("success");
+
+			// Redirect to login after successful registration
+			setTimeout(() => {
+				navigate("/login");
+			}, 1000);
+
+		} catch (error) {
+			console.error(
+				"REGISTER ERROR:",
+				error
+			);
+
+			setSubmitStatus("error");
+
+			setBackendError(
+				error.payload?.message ||
+					error.message
+			);
+		}
+	}
 
 	return (
 		<form
 			className="RegistrationForm"
-			onSubmit={handleSubmit(handleFormSubmit)}
+			onSubmit={handleSubmit(onSubmit)}
 			noValidate
 		>
 			<label className="FormField">
 				{currentTranslations.registerUsernameLabel}
+
 				<input
 					className="FormInput"
 					type="text"
 					{...register("username", {
-						required: currentTranslations.errorRequired,
+						required:
+							currentTranslations.errorRequired,
 					})}
 				/>
+
 				{errors.username && (
-					<p className="FormError">{errors.username.message}</p>
+					<p className="FormError">
+						{errors.username.message}
+					</p>
 				)}
 			</label>
 
 			<label className="FormField">
 				{currentTranslations.registerEmailLabel}
+
 				<input
 					className="FormInput"
 					type="email"
 					{...register("email", {
-						required: currentTranslations.errorRequired,
+						required:
+							currentTranslations.errorRequired,
+
 						pattern: {
-							value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-							message: currentTranslations.errorEmailInvalid,
+							value:
+								/^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+
+							message:
+								currentTranslations.errorEmailInvalid,
 						},
 					})}
 				/>
 
-				{errors.email && <p className="FormError">{errors.email.message}</p>}
+				{errors.email && (
+					<p className="FormError">
+						{errors.email.message}
+					</p>
+				)}
 			</label>
+
 			<label className="FormField">
 				{currentTranslations.registerPasswordLabel}
+
 				<input
 					className="FormInput"
 					type="password"
 					{...register("password", {
-						required: currentTranslations.errorRequired,
+						required:
+							currentTranslations.errorRequired,
+
 						minLength: {
 							value: 8,
-							message: currentTranslations.errorPasswordMinLength,
+							message:
+								currentTranslations.errorPasswordMinLength,
 						},
 					})}
 				/>
+
 				{errors.password && (
-					<p className="FormError">{errors.password.message}</p>
+					<p className="FormError">
+						{errors.password.message}
+					</p>
 				)}
 			</label>
 
 			<label className="FormField">
 				{currentTranslations.registerRepeatPasswordLabel}
+
 				<input
 					className="FormInput"
 					type="password"
-					{...register("repeatPassword", {
-						required: currentTranslations.errorRequired,
-						validate: (value) =>
-							value === watch("password") ||
-							currentTranslations.errorPasswordMismatch,
-					})}
+					{...register(
+						"password_confirmation",
+						{
+							required:
+								currentTranslations.errorRequired,
+
+							validate: (value) =>
+								value === watch("password") ||
+								currentTranslations.errorPasswordMismatch,
+						}
+					)}
 				/>
-				{errors.repeatPassword && (
-					<p className="FormError">{errors.repeatPassword.message}</p>
+
+				{errors.password_confirmation && (
+					<p className="FormError">
+						{
+							errors
+								.password_confirmation
+								.message
+						}
+					</p>
 				)}
 			</label>
 
-			<button className="FormSubmit" type="submit" disabled={isSubmitting}>
+			<button
+				className="FormSubmit"
+				type="submit"
+				disabled={isSubmitting}
+			>
 				{isSubmitting
 					? currentTranslations.registerButtonLoading
 					: currentTranslations.registerButtonLabel}
 			</button>
 
 			{submitStatus === "success" && (
-				<p className="FormSuccess">{currentTranslations.registerSuccess}</p>
+				<p className="FormSuccess">
+					{currentTranslations.registerSuccess}
+				</p>
 			)}
+
 			{submitStatus === "error" && (
-				<p className="FormError">{currentTranslations.registerFailed}</p>
+				<p className="FormError">
+					{currentTranslations.registerFailed}
+				</p>
+			)}
+
+			{backendError && (
+				<p className="FormError">
+					{backendError}
+				</p>
 			)}
 		</form>
 	);
 }
 
-export default function RegisterPage({ selectedLanguage }) {
+export default function RegisterPage({ selectedLanguage, })
+{
 	const currentTranslations = translations[selectedLanguage.code];
 
 	return (
 		<RegisterPageBackground>
-			<section className="mx-auto max-w-3xl px-6 py-16 text-left text-white">
-				<h1 className="text-4xl font-bold tracking-tight">
+			<section className="flex items-center justify-center p-8 px-6 text-yellow-500 uppercase">
+				<h2 className="flex text-3xl font-bold tracking-tight">
 					{currentTranslations.registerTitle}
-				</h1>
-				<p className="mt-3 text-slate-200">
-					{currentTranslations.registerDescription}
-				</p>
+				</h2>
 			</section>
-			<RegistrationForm currentTranslations={currentTranslations} />
+
+			<RegistrationForm
+				currentTranslations={
+					currentTranslations
+				}
+			/>
 		</RegisterPageBackground>
 	);
 }

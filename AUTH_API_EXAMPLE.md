@@ -435,3 +435,193 @@ So for live app data:
 
 use backend and localStorage
 not files in src
+
+
+
+12. If you want the exact “API map”
+Game module → Frontend
+message bridge via browser postMessage
+game sender: MatchResultBridge.ts
+frontend receiver: LastMatch.js
+Frontend → Backend
+profile fetch: ProfilePage.jsx
+history fetch: MatchHistory.js
+match save: SendMatch.js
+Frontend local runtime storage
+storage helpers: matchStorage.js
+
+
+
+
+
+***TO DO !***
+
+Correct architecture
+The browser is the bridge.
+
+So the real architecture is:
+
+game module creates match result
+frontend receives it
+frontend stores it temporarily in localStorage
+frontend sends it to backend API
+backend stores it permanently in DB
+So localStorage is only a temporary client-side cache, not the real source of truth.
+
+How backend should work
+1. Expose a POST endpoint
+Example idea:
+
+POST /api/match-history
+The frontend sends the last match JSON there.
+
+The request body would contain fields like:
+
+matchId
+start
+endedAt
+mode
+map
+duration
+result
+players
+self
+gameResult
+2. Backend validates the payload
+Backend should check things like:
+
+user is authenticated
+payload is JSON
+required fields exist
+players is an array
+result is one of win/loss/draw
+match belongs to the authenticated user
+types are correct
+This is where the backend protects itself from bad or fake data.
+
+3. Backend stores the match in database
+Usually you would save it into tables like:
+
+matches
+match_players
+For example:
+
+matches
+id
+match_id
+user_id or owner_id
+mode
+map
+started_at
+ended_at
+duration_ms
+result
+raw_payload_json
+match_players
+id
+match_id
+user_id
+username
+hero
+kills
+deaths
+team
+won
+is_self
+The backend can either:
+
+store just the normalized fields
+or also store the full raw JSON payload for debugging/history
+Best practice is often:
+
+structured columns for querying
+raw JSON column for audit/debug
+4. Backend returns success
+After saving, backend responds with something like:
+
+
+Then the frontend knows the save worked.
+
+5. Backend exposes a GET endpoint
+Example:
+
+GET /api/match-history
+This endpoint should:
+
+identify the logged-in user
+query their matches from DB
+return them in a frontend-friendly format
+Example response:
+
+
+What role localStorage should have
+localStorage should be only:
+
+a temporary cache
+a fallback if backend save fails
+a debugging aid
+maybe a quick offline history
+But the permanent history should live in the backend database.
+
+So the hierarchy should be:
+
+database = real source of truth
+backend API = access to source of truth
+frontend state/localStorage = temporary cache
+If you want backend to “use localStorage data”
+The only valid way is:
+
+frontend reads:
+
+frontend parses it
+frontend sends it in fetch(...)
+backend receives it
+So the backend does not pull from localStorage.
+The frontend pushes localStorage data to the backend.
+
+In your current app flow
+It should conceptually be:
+
+game ends
+frontend receives match result
+frontend saves it in localStorage
+frontend immediately sends same JSON to backend
+backend saves it in DB
+frontend fetches /api/match-history
+backend returns all saved matches
+frontend renders them
+If save to backend fails
+Then frontend can still keep the match in localStorage.
+
+Later you could implement:
+
+retry pending match uploads
+queue unsent matches
+sync when user revisits profile/play page
+That is a good use of localStorage.
+
+For example:
+
+last-match-result = latest match
+pending-match-results = unsent matches queue
+match-history = cached history from backend
+Important design decision
+If you trust the game server more than the browser, the strongest design is:
+
+game server sends match result directly to backend/database
+frontend only reads history from backend
+That is cleaner and safer because:
+
+backend doesn’t rely on browser to report results
+users can’t easily tamper with match payload before saving
+history exists even if frontend closes
+But with your current setup, the simpler approach is:
+
+frontend relays the match result to backend
+Short answer
+So, step by step:
+
+backend cannot directly read localStorage
+frontend must send the stored match JSON to backend through an API
+backend validates and stores it in DB
+frontend later reads match history back from backend

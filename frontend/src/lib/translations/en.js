@@ -5,6 +5,7 @@ export default {
 	navAbout: "About",
 	navTesting: "Testing",
 	navPlay: "Play",
+	navLeaderboard: "Leaderboard",
 	/* login start */
 	navLogin: "Login",
 	navProfile: "Profile",
@@ -70,12 +71,26 @@ export default {
 	backendChecking: "checking backend connection...",
 	backendFailed: "backend connection failed",
 
+	/* Leaderboard */
+	leaderboard: {
+		title: "Leaderboard",
+		sortBy: "Sort by",
+		rank: "Rank",
+		player: "Player",
+		wins: "Wins",
+		losses: "Losses",
+		matches: "Matches",
+		kills: "Kills",
+	},
+	/* Leaderboard end */
+
 	/* testing page */
 	heroTitle: "Rise to the Arena",
 	heroSubtitle:
 		"Face rivals, sharpen your reflexes, and dominate the leaderboard.",
 	heroButton: "Play now",
 	rosterTitle: "Featured fighters",
+
 	fighters: [
 		{
 			name: "Crystal Mauler",

@@ -112,15 +112,14 @@
 .DropDownWrapper {
 	@apply	flex
 			relative
-			inline-block
-			left-180;
+			inline-block;
 }
 
 .ProfileTrigger {
 	@apply flex
 		items-center
-		w-12
-		h-12
+		w-10
+		h-10
 		rounded-full
 		bg-indigo-950/60
 		border
@@ -133,8 +132,8 @@
 	@apply	flex
 			items-center
 			justify-center
-			w-34
-			h-34
+			w-10
+			h-10
 			text-indigo-200;
 }
 
@@ -145,6 +144,7 @@
 			left-0 sm:left-auto sm:right-0 /* Left-aligned on mobile, right-aligned on desktop */
 			mt-2
 			w-48
+			max-w-[calc(100vw-2rem)]
 			bg-indigo-950/90
 			border
 			border-indigo-800
@@ -160,27 +160,9 @@
 			duration-200;
 }
 
-/* .DropDown {
-	@apply	flex
-			absolute
-			items-center
-			right-0
-			mt-2
-			w-48
-			bg-indigo-950/90
-			border
-			border-indigo-800
-			rounded-xl
-			shadow-lg
-			shadow-black/40
-			opacity-0
-			invisible
-			translate-y-1
-			group-hover:opacity-100
-			group-hover:visible
-			group-hover:translate-y-0
-			duration-200;
-} */
+.DropDown--open {
+	@apply opacity-100 visible translate-y-0;
+}
 
 .DropDownList {
 	@apply flex
@@ -191,7 +173,7 @@
 .DropDownItem {
 	@apply flex
 		items-center
-		gap-3
+		gap-12
 		px-4
 		py-2
 		text-indigo-200
@@ -203,7 +185,7 @@
 
 .DropDownIcon {
 	@apply w-5
-		h-5
+		h-4
 		px-4
 		shrink-0;
 }

@@ -5,6 +5,7 @@ export default {
 	navAbout: "Sobre",
 	navTesting: "Testes",
 	navPlay: "Jogar",
+	navLeaderboard: "Classificação",
 	/* login start */
 	navLogin: "Entrar",
 	navProfile: "Perfil",
@@ -71,6 +72,20 @@ export default {
 	/* profile end */
 	backendChecking: "verificando a conexão com o backend...",
 	backendFailed: "a conexão com o backend falhou",
+
+	/* Leaderboard */
+	leaderboard: {
+		title: "Classificação",
+		sortBy: "Ordenar por",
+		rank: "Posição",
+		player: "Jogador",
+		wins: "Vitórias",
+		losses: "Derrotas",
+		matches: "Partidas",
+		kills: "Abates",
+	},
+	/* Leaderboard end */
+
 	/* testing page */
 	heroTitle: "Entre na arena",
 	heroSubtitle:

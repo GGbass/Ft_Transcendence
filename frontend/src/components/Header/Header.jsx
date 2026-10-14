@@ -9,13 +9,13 @@ const navLinksOn = [
 	{ href: "/", key: "navHome" },
 	{ href: "/profile", key: "navProfile" },
 	{ href: "/play", key: "navPlay" },
+	{ href: "/leaderboard", key: "navLeaderboard" },
 ];
 
 const navLinksOff = [
 	{ href: "/", key: "navHome" },
 	{ href: "/login", key: "navLogin" },
 	{ href: "/register", key: "navRegister" },
-	{ href: "/testing", key: "navTesting" },
 	{ href: "/leaderboard", key: "navLeaderboard" },
 ];
 
@@ -45,11 +45,6 @@ function renderDropDownItem(link, currentTranslations, onSelect)
 		</li>
 	);
 }
-
-/* function logginSwitcher()
-{
-
-} */
 
 function renderDropDownList(
 	dropDownLinks,

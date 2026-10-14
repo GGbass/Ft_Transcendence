@@ -7,7 +7,6 @@ import { languages } from "./lib/translations";
 
 import HomePage from "./pages/Home/HomePage.jsx";
 import RegisterPage from "./pages/Register/RegisterPage.jsx";
-import Testing from "./pages/Testing/Testing.jsx";
 import PlayPage from "./pages/Play/PlayPage.jsx";
 import LoginPage from "./pages/Login/LoginPage.jsx";
 import ProfilePage from "./pages/Profile/ProfilePage.jsx";
@@ -149,14 +148,6 @@ export default function App() {
 					}
 				/>
 
-				<Route
-					path="/testing"
-					element={
-						<Testing
-							selectedLanguage={selectedLanguage}
-						/>
-					}
-				/>
 				<Route
 					path="/leaderboard"
 					element={

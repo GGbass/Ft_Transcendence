@@ -134,12 +134,12 @@ export default {
 				"Um lutador leve com alta mobilidade e resistência.",
 		},
 	],
-	featuresTitle: "Ferramentas que usamos",
 	ctaTitle: "Pronto para começar?",
 	ctaButton: "Criar conta",
 	/* testing page end */
-
+	
 	/* home features */
+	featuresTitle: "Ferramentas que usamos",
 	features: [
 		{
 			title: "Rota do Laravel",
@@ -156,6 +156,14 @@ export default {
 		{
 			title: "Banco de dados MySQL",
 			text: "Os dados são armazenados e gerenciados com eficiência usando um banco de dados MySQL.",
+		},
+		{
+			title: "Suporte a TypeScript",
+			text: "O projeto se beneficia do TypeScript para segurança de tipos e melhor experiência de desenvolvimento.",
+		},
+		{
+			title: "Phaser",
+			text: "O motor de jogo usado para criar experiências de jogo interativas e dinâmicas.",
 		},
 	],
 	/* home features end */

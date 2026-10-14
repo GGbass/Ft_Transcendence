@@ -133,12 +133,12 @@ export default {
 				"A lightly  fighter with high movility and resilience.",
 		},
 	],
-	featuresTitle: "Technologies",
 	ctaTitle: "Ready to begin?",
 	ctaButton: "Create account",
 	/* testing page end */
-
+	
 	/* home features */
+	featuresTitle: "Technologies",
 	features: [
 		{
 			title: "Laravel route",
@@ -156,6 +156,14 @@ export default {
 			title: "MySQL database",
 			text: "Data is stored and managed efficiently using a MySQL database.",
 		},
+		{
+			title: "TypeScript support",
+			text: "The project benefits from TypeScript for type safety and better developer experience.",
+		},
+		{
+			title: "Phaser",
+			text: "The game engine used for creating interactive and dynamic gameplay experiences.",
+		}
 	],
 	/* home features end */
 

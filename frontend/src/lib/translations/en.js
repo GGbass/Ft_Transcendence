@@ -5,6 +5,7 @@ export default {
 	navAbout: "About",
 	navTesting: "Testing",
 	navPlay: "Play",
+	navLeaderboard: "Leaderboard",
 	/* login start */
 	navLogin: "Login",
 	navProfile: "Profile",
@@ -19,7 +20,7 @@ export default {
 	/* Home end */
 
 	/* register */
-	registerTitle: "Create your account",
+	registerTitle: "Come to the dark side",
 	registerDescription:
 		"This is your register page route. Add your signup form here.",
 	registerUsernameLabel: "Enter your username",
@@ -70,12 +71,26 @@ export default {
 	backendChecking: "checking backend connection...",
 	backendFailed: "backend connection failed",
 
+	/* Leaderboard */
+	leaderboard: {
+		title: "Leaderboard",
+		sortBy: "Sort by",
+		rank: "Rank",
+		player: "Player",
+		wins: "Wins",
+		losses: "Losses",
+		matches: "Matches",
+		kills: "Kills",
+	},
+	/* Leaderboard end */
+
 	/* testing page */
 	heroTitle: "Rise to the Arena",
 	heroSubtitle:
 		"Face rivals, sharpen your reflexes, and dominate the leaderboard.",
 	heroButton: "Play now",
 	rosterTitle: "Featured fighters",
+
 	fighters: [
 		{
 			name: "Crystal Mauler",
@@ -103,13 +118,27 @@ export default {
 			description:
 				"A tanky fighter designed to absorb punishment and counterattack.",
 		},
+		{
+			name: "Leaf",
+			imageUrl:
+				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
+			description:
+				"A nimble fighter who uses the power of nature to outmaneuver opponents.",
+		},
+		{
+			name: "Metal",
+			imageUrl:
+				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
+			description:
+				"A lightly  fighter with high movility and resilience.",
+		},
 	],
-	featuresTitle: "Technologies",
 	ctaTitle: "Ready to begin?",
 	ctaButton: "Create account",
 	/* testing page end */
-
+	
 	/* home features */
+	featuresTitle: "Technologies",
 	features: [
 		{
 			title: "Laravel route",
@@ -127,6 +156,14 @@ export default {
 			title: "MySQL database",
 			text: "Data is stored and managed efficiently using a MySQL database.",
 		},
+		{
+			title: "TypeScript support",
+			text: "The project benefits from TypeScript for type safety and better developer experience.",
+		},
+		{
+			title: "Phaser",
+			text: "The game engine used for creating interactive and dynamic gameplay experiences.",
+		}
 	],
 	/* home features end */
 

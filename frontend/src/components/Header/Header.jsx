@@ -9,13 +9,14 @@ const navLinksOn = [
 	{ href: "/", key: "navHome" },
 	{ href: "/profile", key: "navProfile" },
 	{ href: "/play", key: "navPlay" },
+	{ href: "/leaderboard", key: "navLeaderboard" },
 ];
 
 const navLinksOff = [
 	{ href: "/", key: "navHome" },
 	{ href: "/login", key: "navLogin" },
 	{ href: "/register", key: "navRegister" },
-	{ href: "/testing", key: "navTesting" },
+	{ href: "/leaderboard", key: "navLeaderboard" },
 ];
 
 const dropDownLinksOn = [
@@ -45,15 +46,15 @@ function renderDropDownItem(link, currentTranslations, onSelect)
 	);
 }
 
-/* function logginSwitcher()
-{
-
-} */
-
-function renderDropDownList(dropDownLinks, currentTranslations, onSelect)
+function renderDropDownList(
+	dropDownLinks,
+	currentTranslations,
+	onSelect,
+	isOpen,
+)
 {
 	return (
-		<div className="DropDown">
+		<div className={`DropDown ${isOpen ? "DropDown--open" : ""}`}>
 			<ul className="DropDownList">
 				{dropDownLinks.map((link) =>
 					renderDropDownItem(link, currentTranslations, onSelect),
@@ -63,10 +64,16 @@ function renderDropDownList(dropDownLinks, currentTranslations, onSelect)
 	);
 }
 
-function renderTriggerButton()
+function renderTriggerButton(isOpen, onToggle)
 {
 	return (
-		<button type="button" className="ProfileTrigger">
+		<button
+			type="button"
+			className="ProfileTrigger"
+			onClick={onToggle}
+			aria-expanded={isOpen}
+			aria-haspopup="menu"
+		>
 			<svg
 				className="ProfileIcon"
 				viewBox="0 0 24 24"
@@ -86,11 +93,30 @@ function renderTriggerButton()
 
 function DropDown({ selectedLanguage, isLogIn, onLogout })
 {
+	const [showDropDown, setShowDropDown] = useState(false);
+	const wrapperRef = useRef(null);
 	const currentTranslations = translations[selectedLanguage.code];
 	const dropDownLinks = isLogIn ? dropDownLinksOn : dropDownLinksOff;
 	const navigate = useNavigate();
 
+	useEffect(() => {
+		function handleOutsideClick(event) {
+			if (
+				wrapperRef.current &&
+				!wrapperRef.current.contains(event.target)
+			) {
+				setShowDropDown(false);
+			}
+		}
+
+		document.addEventListener("mousedown", handleOutsideClick);
+		return () =>
+			document.removeEventListener("mousedown", handleOutsideClick);
+	}, []);
+
 	async function handleSelect(href) {
+		setShowDropDown(false);
+
 		if (href === "/logout") {
 			await onLogout();
 			navigate("/login");
@@ -101,12 +127,15 @@ function DropDown({ selectedLanguage, isLogIn, onLogout })
 	}
 
 	return (
-		<div className="DropDownWrapper group">
-			{renderTriggerButton()}
+		<div className="DropDownWrapper group" ref={wrapperRef}>
+			{renderTriggerButton(showDropDown, () =>
+				setShowDropDown((prev) => !prev),
+			)}
 			{renderDropDownList(
 				dropDownLinks,
 				currentTranslations,
 				handleSelect,
+				showDropDown,
 			)}
 		</div>
 	);
@@ -197,11 +226,7 @@ export default function Header({ selectedLanguage, onSelectLanguage }) {
 	const currentTranslations = translations[selectedLanguage.code];
 	const { status, logout } = useContext(AuthContext);
 
-/* 	const isLogIn = status === "authenticated";
- */	/* debug only */
-	const isLogIn = true;
-	/* const isLogIn = true */
-	/* end of debug */
+	const isLogIn = status === "authenticated";
 
 	const navLinks = isLogIn ? navLinksOn : navLinksOff;
 	return (

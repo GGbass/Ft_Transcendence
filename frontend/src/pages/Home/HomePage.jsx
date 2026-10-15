@@ -8,13 +8,14 @@ import MoulerGif from "../../../images/crystal_mauler.gif";
 import FireKnightGif from "../../../images/fire_knight.gif";
 import WaterPriestessGif from "../../../images/water_priestess.gif";
 import WizardGif from "../../../images/wizard.gif";
+import LeafGif from "../../../images/leaf.gif";
+import MetalGif from "../../../images/metal.gif";
 
 function renderHeroSection(currentTranslations) {
 	return (
 		<section className="HeroSection">
-			<h1 className="HeroTitle">{currentTranslations.heroTitle}</h1>
+			<h2 className="HeroTitle">{currentTranslations.heroTitle}</h2>
 			<p className="HeroSubtitle">{currentTranslations.heroSubtitle}</p>
-			{/* check for if logged send to play , it's not send to log in  */}
 			<Link to="/play" className="HeroButton">
 				{currentTranslations.heroButton}
 			</Link>
@@ -24,7 +25,7 @@ function renderHeroSection(currentTranslations) {
 
 function renderRosterSection(currentTranslations) {
 	return (
-		<section className="RosterSection">
+		<section className="RosterSection" >
 			<h2 className="SectionTitle">{currentTranslations.rosterTitle}</h2>
 			<div className="RosterGrid">
 				{currentTranslations.fighters.map((fighter) =>
@@ -50,6 +51,12 @@ function renderFighterCard(fighter) {
 			break;
 		case "Monk":
 			fighterGif = WizardGif;
+			break;
+		case "Leaf":
+			fighterGif = LeafGif;
+			break;
+		case "Metal":
+			fighterGif = MetalGif;
 			break;
 		default:
 			fighterGif = fighter.imageUrl;
@@ -89,16 +96,10 @@ function renderFeatureCard(feature) {
 }
 
 function renderCtaSection(currentTranslations) {
-/* 	const isLogged = false;
- */	return (
+
+	return (
 		<section className="CtaSection">
 			<h2 className="CtaTitle">{currentTranslations.ctaTitle}</h2>
-			{/* in case of logged it should  redirect to play */}
-		{/* 	{if (isLogged)
-				{
-					
-				}
-			} */}
 			<Link to="/register" className="CtaButton">
 				{currentTranslations.ctaButton}
 			</Link>

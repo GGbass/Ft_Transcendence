@@ -5,6 +5,7 @@ export default {
 	navAbout: "Sobre",
 	navTesting: "Testes",
 	navPlay: "Jogar",
+	navLeaderboard: "Classificação",
 	/* login start */
 	navLogin: "Entrar",
 	navProfile: "Perfil",
@@ -71,6 +72,20 @@ export default {
 	/* profile end */
 	backendChecking: "verificando a conexão com o backend...",
 	backendFailed: "a conexão com o backend falhou",
+
+	/* Leaderboard */
+	leaderboard: {
+		title: "Classificação",
+		sortBy: "Ordenar por",
+		rank: "Posição",
+		player: "Jogador",
+		wins: "Vitórias",
+		losses: "Derrotas",
+		matches: "Partidas",
+		kills: "Abates",
+	},
+	/* Leaderboard end */
+
 	/* testing page */
 	heroTitle: "Entre na arena",
 	heroSubtitle:
@@ -104,13 +119,27 @@ export default {
 			description:
 				"Um lutador resistente, projetado para aguentar e contra-atacar.",
 		},
+		{
+			name: "Leaf",
+			imageUrl:
+				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
+			description:
+				"Um lutador ágil que usa o poder da natureza para superar os oponentes.",
+		},
+		{
+			name: "Metal",
+			imageUrl:
+				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
+			description:
+				"Um lutador leve com alta mobilidade e resistência.",
+		},
 	],
-	featuresTitle: "Ferramentas que usamos",
 	ctaTitle: "Pronto para começar?",
 	ctaButton: "Criar conta",
 	/* testing page end */
-
+	
 	/* home features */
+	featuresTitle: "Ferramentas que usamos",
 	features: [
 		{
 			title: "Rota do Laravel",
@@ -127,6 +156,14 @@ export default {
 		{
 			title: "Banco de dados MySQL",
 			text: "Os dados são armazenados e gerenciados com eficiência usando um banco de dados MySQL.",
+		},
+		{
+			title: "Suporte a TypeScript",
+			text: "O projeto se beneficia do TypeScript para segurança de tipos e melhor experiência de desenvolvimento.",
+		},
+		{
+			title: "Phaser",
+			text: "O motor de jogo usado para criar experiências de jogo interativas e dinâmicas.",
 		},
 	],
 	/* home features end */

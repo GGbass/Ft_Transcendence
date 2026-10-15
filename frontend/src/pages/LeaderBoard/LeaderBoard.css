@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+.LeaderBoardSection
+{
+	@apply flex flex-col items-center gap-8 p-12;
+}
+
+.LeaderBoardTitle
+{
+	@apply font-[Anton] text-6xl uppercase tracking-wider text-yellow-400;
+}
+
+.SortBar
+{
+	@apply flex flex-wrap items-center justify-center gap-3;
+}
+
+.SortLabel
+{
+	@apply font-[Anton] text-xl uppercase tracking-wide text-yellow-400;
+}
+
+.SortButton
+{
+	@apply cursor-pointer rounded-xl border-2 border-indigo-800 bg-indigo-900 px-5 py-2 text-lg font-bold text-white duration-300 hover:bg-orange-500;
+}
+
+.SortButtonActive
+{
+	@apply border-orange-500 bg-orange-600;
+}
+
+.TableWrapper
+{
+	@apply w-full max-w-4xl overflow-x-auto rounded-2xl border-4 border-indigo-800 bg-indigo-950 shadow-2xl;
+}
+
+.Table
+{
+	@apply w-full border-collapse text-left;
+}
+
+.TableHead
+{
+	@apply bg-indigo-900;
+}
+
+.TableHeadCell
+{
+	@apply px-6 py-4 font-[Anton] text-xl uppercase tracking-wide text-yellow-400;
+}
+
+.SortableHeadCell
+{
+	@apply cursor-pointer select-none duration-300 hover:text-orange-500;
+}
+
+.TableRow
+{
+	@apply border-t border-indigo-800 duration-300 hover:bg-indigo-900;
+}
+
+.TableCell
+{
+	@apply px-6 py-4 text-lg text-white;
+}
+
+.PlayerName
+{
+	@apply font-bold;
+}
+
+.ActiveCell
+{
+	@apply font-bold text-orange-500;
+}
+
+.RankGold
+{
+	@apply font-[Anton] text-2xl text-yellow-400;
+}
+
+.RankSilver
+{
+	@apply font-[Anton] text-2xl text-gray-300;
+}
+
+.RankBronze
+{
+	@apply font-[Anton] text-2xl text-orange-600;
+}
+
+.RankDefault
+{
+	@apply font-[Anton] text-2xl text-indigo-300;
+}

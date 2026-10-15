@@ -1,4 +1,4 @@
-@import "tailwindcss";
+/* @import "tailwindcss";
 
 .HeroSection {
 	@apply	flex
@@ -7,22 +7,31 @@
 			justify-center
 			text-center
 			gap-6
-			/* min-h-[80vh] for zooming */
-			px-6;
+			min-h-[60vh]
+			px-4
+			py-12
+			sm:min-h-[70vh]
+			sm:px-6
+			sm:py-20;
 }
 
 .HeroTitle {
 	@apply font-[Anton]
-		text-6xl
+		text-4xl
 		text-yellow-400
 		tracking-wide
-		p-8;
+		p-4
+		sm:text-5xl
+		sm:p-8
+		lg:text-6xl;
 }
 
 .HeroSubtitle {
-	@apply text-lg
+	@apply text-base
 		text-indigo-200
-		max-w-xl;
+		max-w-xl
+		px-2
+		sm:text-lg;
 }
 
 .HeroButton {
@@ -33,8 +42,11 @@
 		rounded-lg
 		px-6
 		py-3
+		w-full
+		max-w-xs
 		duration-300
-		cursor-pointer;
+		cursor-pointer
+		sm:w-auto;
 }
 
 .RosterSection {
@@ -43,25 +55,30 @@
 		items-center
 		gap-8
 		px-4
-		py-16
+		py-12
 		max-w-6xl
-		mx-auto;
+		mx-auto
+		sm:px-6
+		sm:py-16;
 }
 
 .SectionTitle {
 	@apply font-[Anton]
-		text-3xl
+		text-2xl
 		text-yellow-400
 		text-center
-		tracking-wide;
+		tracking-wide
+		sm:text-3xl;
 }
 
 .RosterGrid {
 	@apply grid
-		grid-cols-1
+
+		grid-cols-4
 		sm:grid-cols-2
-		lg:grid-cols-4
+		lg:grid-cols-3
 		gap-6
+		md:gap-6
 		w-full;
 }
 
@@ -81,9 +98,10 @@
 
 .FighterImage {
 	@apply w-full
-		h-40
+		h-32
 		object-cover
-		rounded-lg;
+		rounded-lg
+		sm:h-40;
 }
 
 .FighterName {
@@ -104,9 +122,11 @@
 		items-center
 		gap-8
 		px-4
-		py-16
+		py-12
 		max-w-6xl
-		mx-auto;
+		mx-auto
+		sm:px-6
+		sm:py-16;
 }
 
 .FeaturesGrid {
@@ -146,15 +166,17 @@
 		items-center
 		gap-6
 		px-4
-		py-20
-		text-center;
+		py-16
+		text-center
+		sm:py-20;
 }
 
 .CtaTitle {
 	@apply font-[Anton]
-		text-4xl
+		text-3xl
 		text-yellow-400
-		tracking-wide;
+		tracking-wide
+		sm:text-4xl;
 }
 
 .CtaButton {
@@ -165,6 +187,207 @@
 		rounded-lg
 		px-8
 		py-3
+		w-full
+		max-w-xs
 		duration-300
-		cursor-pointer;
+		cursor-pointer
+		sm:w-auto;
+} */
+
+@import "tailwindcss";
+@reference "tailwindcss";
+
+.HeroSection {
+	@apply	flex
+			flex-col
+			items-center
+			text-center
+			gap-4
+			px-4
+			pt-8
+			pb-4
+			sm:px-6
+			sm:pt-12
+			sm:pb-6;
+}
+
+.HeroTitle {
+	@apply font-[Anton]
+		text-4xl
+		text-yellow-400
+		tracking-wide
+		sm:text-5xl
+		lg:text-6xl;
+}
+
+.HeroSubtitle {
+	@apply text-base
+		text-indigo-200
+		max-w-xl
+		px-2
+		sm:text-lg;
+}
+
+.HeroButton {
+	@apply bg-orange-600
+		hover:bg-orange-500
+		text-white
+		font-semibold
+		rounded-lg
+		px-6
+		py-3
+		w-full
+		max-w-xs
+		duration-300
+		cursor-pointer
+		sm:w-auto;
+}
+
+.RosterSection {
+	@apply flex
+		flex-col
+		items-center
+		gap-6
+		px-4
+		pt-4
+		pb-12
+		max-w-6xl
+		mx-auto
+		sm:px-6
+		sm:pb-16;
+}
+
+.SectionTitle {
+	@apply font-[Anton]
+		text-2xl
+		text-yellow-400
+		text-center
+		tracking-wide
+		sm:text-3xl;
+}
+
+.RosterGrid {
+	@apply grid
+		grid-cols-2
+		sm:grid-cols-3
+		lg:grid-cols-6
+		gap-4
+		w-full;
+}
+
+.FighterCard {
+	@apply bg-indigo-950/60
+		border
+		border-indigo-800
+		rounded-2xl
+		p-3
+		flex
+		flex-col
+		items-center
+		gap-2
+		duration-300
+		hover:border-orange-500
+		hover:-translate-y-1;
+}
+
+.FighterImage {
+	@apply w-full
+		aspect-square
+		object-contain
+		rounded-lg
+		bg-indigo-900/40
+		p-2
+		[image-rendering:pixelated];
+}
+
+.FighterName {
+	@apply text-white
+		font-semibold
+		text-base
+		sm:text-lg;
+}
+
+.FighterDescription {
+	@apply text-indigo-300
+		text-xs
+		text-center
+		sm:text-sm;
+}
+
+.FeaturesSection {
+	@apply flex
+		flex-col
+		items-center
+		gap-8
+		px-4
+		py-12
+		max-w-6xl
+		mx-auto
+		sm:px-6
+		sm:py-16;
+}
+
+.FeaturesGrid {
+	@apply grid
+		grid-cols-1
+		sm:grid-cols-2
+		lg:grid-cols-3
+		gap-6
+		w-full;
+}
+
+.FeatureCard {
+	@apply bg-indigo-950/60
+		border
+		border-indigo-800
+		rounded-2xl
+		p-6
+		flex
+		flex-col
+		gap-2;
+}
+
+.FeatureTitle {
+	@apply text-yellow-400
+		font-semibold
+		text-xl;
+}
+
+.FeatureText {
+	@apply text-indigo-200
+		text-sm;
+}
+
+.CtaSection {
+	@apply flex
+		flex-col
+		items-center
+		gap-6
+		px-4
+		py-16
+		text-center
+		sm:py-20;
+}
+
+.CtaTitle {
+	@apply font-[Anton]
+		text-3xl
+		text-yellow-400
+		tracking-wide
+		sm:text-4xl;
+}
+
+.CtaButton {
+	@apply bg-orange-600
+		hover:bg-orange-500
+		text-white
+		font-semibold
+		rounded-lg
+		px-8
+		py-3
+		w-full
+		max-w-xs
+		duration-300
+		cursor-pointer
+		sm:w-auto;
 }

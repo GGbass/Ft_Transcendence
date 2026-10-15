@@ -1,5 +1,3 @@
-/* @apply needs a reference to the file that actually imports "tailwindcss" */
-/* @reference "../../index.css"; */
 @import "tailwindcss";
 
 .RegistrationForm {

@@ -5,6 +5,7 @@ export default {
 	navAbout: "Acerca de",
 	navTesting: "Pruebas",
 	navPlay: "Jugar",
+	navLeaderboard: "Tabla de clasificación",
 	/* login start */
 	navLogin: "Iniciar sesión",
 	navProfile: "Perfil",
@@ -19,7 +20,7 @@ export default {
 	/* home end */
 
 	/* register */
-	registerTitle: "Crea tu cuenta",
+	registerTitle: "Se uno de los nuestros",
 	registerDescription:
 		"Esta es tu ruta de registro. Agrega aqui tu formulario de registro.",
 	registerUsernameLabel: "Ingresa tu nombre de usuario",
@@ -69,6 +70,20 @@ export default {
 	/* profile end */
 	backendChecking: "comprobando la conexión con el backend...",
 	backendFailed: "la conexión con el backend falló",
+
+	/* Leaderboard */
+	leaderboard: {
+		title: "Tabla de clasificación",
+		sortBy: "Ordenar por",
+		rank: "Rango",
+		player: "Jugador",
+		wins: "Victorias",
+		losses: "Derrotas",
+		matches: "Partidas",
+		kills: "Bajas",
+	},
+	/* Leaderboard end */
+
 	/* testing page */
 	heroTitle: "Llega a la arena",
 	heroSubtitle:
@@ -102,13 +117,27 @@ export default {
 			description:
 				"Un peleador resistente diseñado para aguantar y contraatacar.",
 		},
+		{
+			name: "Leaf",
+			imageUrl:
+				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
+			description:
+				"Un luchador ágil que utiliza el poder de la naturaleza para superar a sus oponentes.",
+		},
+		{
+			name: "Metal",
+			imageUrl:
+				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
+			description:
+				"Un luchador ligero con alta movilidad y resistencia.",
+		}
 	],
-	featuresTitle: "Hecho en",
 	ctaTitle: "¿Listo para empezar?",
 	ctaButton: "Crear cuenta",
 	/* testing page end */
-
+	
 	/* features */
+	featuresTitle: "Hecho en",
 	features: [
 		{
 			title: "Ruta de Laravel",
@@ -126,6 +155,14 @@ export default {
 			title: "Base de datos MySQL",
 			text: "Los datos se almacenan y gestionan de manera eficiente con una base de datos MySQL.",
 		},
+		{
+			title: "Soporte de TypeScript",
+			text: "El proyecto se beneficia de TypeScript para la seguridad de tipos y una mejor experiencia de desarrollo.",
+		},
+		{
+			title: "Phaser",
+			text: "El motor de juego utilizado para crear experiencias de juego interactivas y dinámicas.",
+		}
 	],
 	/* features end */
 

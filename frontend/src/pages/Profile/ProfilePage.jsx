@@ -1,23 +1,28 @@
+// profilePage.jsx
+
 import { useState, useEffect } from "react";
 import PageBackground from "../../components/imgs/PageBackground/HomeBackground.jsx";
+import MatchHistory from "../../components/History/MatchHistory.jsx";
 import { translations } from "../../lib/translations";
 import { apiUrl } from "../../lib/serviceOrigins";
-import ProfileData from "./Profile.json";
-import EditProfile from "./EditProfile.jsx";
-import MatchHistory from "../../components/History/MatchHistory.jsx";
-import { getGameResults } from "../../api/Match/MatchHistory.js";
-import { FAKE_MATCHES } from "../../api/Match/FakeMatches.js";
+import {
+	fetchMatchHistorySnapshot,
+	getGameResults,
+} from "../../api/Match/MatchHistory.js";
+import { getLastMatchJson } from "../../api/Match/LastMatch.js";
+import {
+	getStoredMatchHistoryJson,
+	subscribeToLastMatch,
+	subscribeToMatchHistory,
+} from "../../api/Match/matchStorage";
 import "./ProfilePage.css";
 
-// picks up any picture or gif dropped into ./avatars, keyed by filename
-const avatarModules = import.meta.glob("./avatars/*", {
-	eager: true,
-	import: "default",
-});
-
-const DEFAULT_AVATARS = ProfileData.avatarOptions.map(
-	(filename) => avatarModules[`./avatars/${filename}`],
-);
+const DEFAULT_AVATARS = [
+	"crystal_mouler.png",
+	"fire_knight.png",
+	"monk.png",
+	"water_princess.png",
+];
 
 const MAX_AVATAR_UPLOAD_BYTES = 3 * 1024 * 1024;
 
@@ -30,11 +35,31 @@ function getStoredAvatar(profileId) {
 	}
 }
 
+function getCookie(name) {
+	const cookies = document.cookie.split("; ");
+
+	const cookie = cookies.find((row) =>
+		row.startsWith(`${name}=`)
+	);
+
+	if (!cookie) {
+		return null;
+	}
+
+	return decodeURIComponent(
+		cookie.substring(name.length + 1)
+	);
+}
+
 function storeAvatar(profileId, avatarUrl) {
-	if (!profileId) return;
-	try {
+	if (!profileId)
+		return;
+	try 
+	{
 		window.localStorage.setItem(`profile-avatar:${profileId}`, avatarUrl);
-	} catch {
+	} 
+	catch 
+	{
 		// localStorage unavailable (e.g. private browsing): selection just won't persist
 	}
 }
@@ -53,12 +78,6 @@ function applyAvatarPreset(profileData) {
 	};
 }
 
-// used to simulate a logged-in profile while there is no backend connection
-function buildFakeProfile() {
-	const { id, username, email } = ProfileData.profile;
-	return { id, username, email, wins: 0, losses: 0, avatarUrl: null };
-}
-
 async function fetchProfileData({
 	ignore,
 	setProfile,
@@ -68,57 +87,126 @@ async function fetchProfileData({
 }) {
 	try {
 		const [profileRes, matchHistory] = await Promise.all([
-			fetch(apiUrl("/api/profile"), { credentials: "include" }),
+			fetch(
+				apiUrl("/api/profile"),
+				{
+					credentials: "include",
+					headers: {
+						Accept: "application/json",
+					},
+				}
+			),
 			getGameResults(),
 		]);
 
 		if (!profileRes.ok) {
-			throw new Error("Profile request failed");
+			throw new Error(
+				`Profile request failed: ${profileRes.status}`
+			);
 		}
 
 		const profileData = await profileRes.json();
 
+		console.log("PROFILE FROM LARAVEL:", profileData);
+
 		if (!ignore()) {
-			setProfile(applyAvatarPreset(profileData));
+			setProfile(profileData);
 			setMatchHistory(matchHistory);
+
+			setLoadError(null);
 			setIsLoading(false);
 		}
-	} catch {
-		if (!ignore()) {
-			setProfile(applyAvatarPreset(buildFakeProfile()));
-			setMatchHistory(FAKE_MATCHES);
-			setIsLoading(false);
+
+		} catch (error) {
+			console.error(
+				"PROFILE LOAD ERROR:",
+				error
+			);
+
+			if (!ignore()) {
+				setProfile(null);
+				setMatchHistory([]);
+				setLoadError("Unable to load profile");
+				setIsLoading(false);
+			}
 		}
-	}
 }
 
 async function saveProfile({
-	profileId,
+	name,
 	username,
-	avatarUrl,
+	bio,
+	avatar,
 	setProfile,
 	setIsEditing,
 }) {
-	storeAvatar(profileId, avatarUrl);
-
 	try {
-		const res = await fetch(apiUrl("/api/profile"), {
-			method: "PATCH",
-			credentials: "include",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ username, avatarUrl }),
-		});
-		if (!res.ok) throw new Error("Profile update failed");
-		const updated = await res.json();
-		setProfile(updated);
-	} catch {
-		// no backend endpoint yet: apply locally so the UI still reflects the edit
-		setProfile((prev) => ({ ...prev, username, avatarUrl }));
+		const xsrfToken = getCookie("XSRF-TOKEN");
+
+		// 1. Update profile information
+		const res = await fetch(
+			apiUrl("/api/profile"),
+			{
+				method: "PUT",
+				credentials: "include",
+
+				headers: {
+					"Content-Type": "application/json",
+					Accept: "application/json",
+					"X-XSRF-TOKEN": xsrfToken,
+				},
+
+				body: JSON.stringify({
+					name,
+					username,
+					bio,
+				}),
+			}
+		);
+
+		const data = await res
+			.json()
+			.catch(() => null);
+
+		console.log("PROFILE UPDATE STATUS:", res.status);
+		console.log("PROFILE UPDATE RESPONSE:", data);
+
+		if (!res.ok) {
+			throw new Error(
+				data?.message ||
+				"Profile update failed"
+			);
+		}
+
+		// 2. Save preset avatar
+		let avatarResult = null;
+
+		if (avatar) {
+			avatarResult =
+				await selectPresetAvatar(avatar);
+		}
+
+		// 3. Update React state
+		setProfile((prev) => ({
+			...prev,
+			...(data.profile ?? {}),
+			avatar:
+				avatarResult?.avatar ??
+				avatar ??
+				prev.avatar,
+		}));
+
+		setIsEditing(false);
+
+	} catch (error) {
+		console.error(
+			"PROFILE UPDATE ERROR:",
+			error
+		);
 	}
-	setIsEditing(false);
 }
 
-function handleAvatarUpload(event, setDraftAvatarUrl, setAvatarError) {
+function handleAvatarUpload(event, setDraftAvatar, setAvatarError) {
 	const files = event.target.files;
 	setAvatarError(null);
 
@@ -139,27 +227,98 @@ function handleAvatarUpload(event, setDraftAvatarUrl, setAvatarError) {
 	}
 
 	const reader = new FileReader();
-	reader.onload = () => setDraftAvatarUrl(reader.result);
+	reader.onload = () => setDraftAvatar(reader.result);
 	reader.readAsDataURL(file);
 }
 
-function renderAvatarGrid({ draftAvatarUrl, setDraftAvatarUrl }) {
+async function uploadAvatar(file) {
+	const formData = new FormData();
+
+	formData.append("avatar", file);
+
+	const xsrfToken = getCookie("XSRF-TOKEN");
+
+	const response = await fetch(
+		apiUrl("/api/profile/avatar"),
+		{
+			method: "POST",
+			credentials: "include",
+
+			headers: {
+				Accept: "application/json",
+				"X-XSRF-TOKEN": xsrfToken,
+			},
+
+			body: formData,
+		}
+	);
+
+	if (!response.ok) {
+		throw new Error("Avatar upload failed");
+	}
+
+	return response.json();
+}
+
+async function selectPresetAvatar(avatar) {
+	const xsrfToken = getCookie("XSRF-TOKEN");
+
+	const response = await fetch(
+		apiUrl("/api/profile/avatar/preset"),
+		{
+			method: "PATCH",
+			credentials: "include",
+
+			headers: {
+				"Content-Type": "application/json",
+				Accept: "application/json",
+				"X-XSRF-TOKEN": xsrfToken,
+			},
+
+			body: JSON.stringify({
+				avatar,
+			}),
+		}
+	);
+
+	if (!response.ok) {
+		throw new Error("Unable to update avatar");
+	}
+
+	return response.json();
+}
+
+function renderAvatarGrid({
+	draftAvatar,
+	setDraftAvatar,
+}) {
 	return (
 		<div className="AvatarGrid">
-			{DEFAULT_AVATARS.map((url) => (
-				<button
-					key={url}
-					type="button"
-					className={
-						draftAvatarUrl === url
-							? "AvatarOption AvatarOptionSelected"
-							: "AvatarOption"
-					}
-					onClick={() => setDraftAvatarUrl(url)}
-				>
-					<img src={url} alt="" className="AvatarOptionImage" />
-				</button>
-			))}
+			{DEFAULT_AVATARS.map((avatar) => {
+				const url =
+					`http://localhost:8000/images/avatars/${avatar}`;
+
+				return (
+					<button
+						key={avatar}
+						type="button"
+						className={
+							draftAvatar === avatar
+								? "AvatarOption AvatarOptionSelected"
+								: "AvatarOption"
+						}
+						onClick={() =>
+							setDraftAvatar(avatar)
+						}
+					>
+						<img
+							src={url}
+							alt={avatar}
+							className="AvatarOptionImage"
+						/>
+					</button>
+				);
+			})}
 		</div>
 	);
 }
@@ -167,10 +326,14 @@ function renderAvatarGrid({ draftAvatarUrl, setDraftAvatarUrl }) {
 function renderEditModal({
 	currentTranslations,
 	profile,
+	draftName,
+	setDraftName,
 	draftUsername,
 	setDraftUsername,
-	draftAvatarUrl,
-	setDraftAvatarUrl,
+	draftBio,
+	setDraftBio,
+	draftAvatar,
+	setDraftAvatar,
 	avatarError,
 	setAvatarError,
 	setProfile,
@@ -183,20 +346,45 @@ function renderEditModal({
 					{currentTranslations.editProfileTitle}
 				</h2>
 
-				<label className="EditFieldLabel" htmlFor="username-input">
-					{currentTranslations.usernameLabel}
+				<label
+					className="EditFieldLabel"
+					htmlFor="name-input"
+				>
+					Name
 				</label>
+
 				<input
-					id="username-input"
+					id="name-input"
 					type="text"
 					className="EditTextInput"
-					value={draftUsername}
-					onChange={(event) => setDraftUsername(event.target.value)}
+					value={draftName}
+					onChange={(event) =>
+						setDraftName(event.target.value)
+					}
 				/>
+
+				<label
+						className="EditFieldLabel"
+						htmlFor="bio-input"
+					>
+						Bio
+					</label>
+
+					<textarea
+						id="bio-input"
+						className="EditTextInput"
+						value={draftBio}
+						onChange={(event) =>
+							setDraftBio(event.target.value)
+						}
+						maxLength={500}
+						rows={4}
+						placeholder="Tell other players something about you..."
+					/>
 				<p className="EditFieldLabel">
 					{currentTranslations.chooseAvatarLabel}
 				</p>
-				{renderAvatarGrid({ draftAvatarUrl, setDraftAvatarUrl })}
+				{renderAvatarGrid({ draftAvatar, setDraftAvatar })}
 
 				<label className="UploadAvatarButton" htmlFor="avatar-upload">
 					{currentTranslations.uploadAvatarLabel}
@@ -208,7 +396,7 @@ function renderEditModal({
 						onChange={(event) =>
 							handleAvatarUpload(
 								event,
-								setDraftAvatarUrl,
+								setDraftAvatar,
 								setAvatarError,
 							)
 						}
@@ -222,30 +410,30 @@ function renderEditModal({
 				)}
 
 				<div className="EditModalActions">
-					<button
-						type="button"
-						className="PlayLaunchButton"
-						onClick={() =>
-							saveProfile({
-								profileId: profile.id,
-								username: draftUsername,
-								avatarUrl: draftAvatarUrl,
-								setProfile,
-								setIsEditing,
-							})
-						}
-					>
-						Save
-						{currentTranslations.saveLabel}
-					</button>
-					<button
-						type="button"
-						className="CancelButton"
-						onClick={() => setIsEditing(false)}
-					>
-						Cancel
-						{currentTranslations.cancelLabel}
-					</button>
+				<button
+					type="button"
+					className="PlayLaunchButton"
+					onClick={() =>
+						saveProfile({
+							name: draftName,
+							username: draftUsername,
+							bio: draftBio,
+							avatar: draftAvatar,
+							setProfile,
+							setIsEditing,
+						})
+					}
+				>
+					{currentTranslations.saveLabel ?? "Save"}
+				</button>
+
+				<button
+					type="button"
+					className="CancelButton"
+					onClick={() => setIsEditing(false)}
+				>
+					{currentTranslations.cancelLabel ?? "Cancel"}
+				</button>
 				</div>
 			</div>
 		</div>
@@ -255,37 +443,121 @@ function renderEditModal({
 function renderProfileHeader({ profile, currentTranslations, onEditClick }) {
 	return (
 		<div className="ProfileHeader">
-			<div className="AvatarBox">
-				{profile.avatarUrl ? (
-					<img
-						src={profile.avatarUrl}
-						alt={profile.username}
-						className="AvatarImage"
-					/>
-				) : (
-					<span className="AvatarImage AvatarFallback">
-						{/* {profile.username?.charAt(0)?.toUpperCase()} */}
-					</span>
-				)}
-			</div>
+		<div className="AvatarBox">
+			<img
+				src={getAvatarUrl(profile.avatar)}
+				alt={profile.username}
+				className="AvatarImage"
+			/>
+		</div>
 
 			<div className="ProfileInfo">
-				<h1 className="ProfileUsername">{profile.username}</h1>
+				<div className="ProfileNameRow">
+					<h1 className="ProfileUsername">
+						{profile.username}
+					</h1>
+
+					<span
+						className={
+							profile.is_online
+								? "OnlineStatus Online"
+								: "OnlineStatus Offline"
+						}
+					>
+						{profile.is_online
+							? "Online"
+							: "Offline"}
+					</span>
+				</div>
+
 				<p className="ProfileStats">
 					{currentTranslations.wins}: {profile.wins} •{" "}
 					{currentTranslations.losses}: {profile.losses}
 				</p>
+
 				<button
 					type="button"
 					className="EditProfileButton"
 					onClick={onEditClick}
-				>
-					Edit Avatar
+				> Update Profile
 					{currentTranslations.editProfileButton}
 				</button>
 			</div>
 		</div>
 	);
+}
+
+function renderMatchHistory(matchHistory, currentTranslations) {
+	return (
+		<MatchHistory
+			matches={matchHistory}
+			currentTranslations={currentTranslations}
+			initialOpen={true}
+			showToggle={false}
+		/>
+	);
+}
+
+function renderMatchDebugPanel({
+	lastMatchJson,
+	cachedMatchHistoryJson,
+	backendMatchHistoryJson,
+	debugError,
+	onRefresh,
+}) {
+	return (
+		<section className="DebugPanel">
+			<div className="DebugPanelHeader">
+				<h2 className="SectionTitle">Match debug</h2>
+				<button
+					type="button"
+					className="MatchHistoryToggle"
+					onClick={onRefresh}
+				>
+					Refresh debug
+				</button>
+			</div>
+
+			<p className="DebugPanelHint">
+				Runtime match data is stored in localStorage. The static
+				LastMatch.json file is only a seed file and will not be rewritten by
+				the browser at runtime.
+			</p>
+
+			{debugError && (
+				<p className="StatusMessage ErrorMessage">{debugError}</p>
+			)}
+
+			<div className="DebugPanelGrid">
+				<div className="DebugCard">
+					<h3 className="DebugCardTitle">Last match (runtime)</h3>
+					<pre className="DebugCode">{lastMatchJson}</pre>
+				</div>
+
+				<div className="DebugCard">
+					<h3 className="DebugCardTitle">Cached history (runtime)</h3>
+					<pre className="DebugCode">{cachedMatchHistoryJson}</pre>
+				</div>
+
+				<div className="DebugCard">
+					<h3 className="DebugCardTitle">Backend history payload</h3>
+					<pre className="DebugCode">{backendMatchHistoryJson}</pre>
+				</div>
+			</div>
+		</section>
+	);
+}
+
+function getAvatarUrl(avatar) {
+	if (!avatar) {
+		return "http://localhost:8000/images/avatars/crystal_mouler.png";
+	}
+
+	if (avatar.startsWith("avatars/")) {
+		return `http://localhost:8000/storage/${avatar}`;
+	}
+
+	return `http://localhost:8000/images/avatars/${avatar}`;
 }
 
 function renderProfileContent({
@@ -296,13 +568,22 @@ function renderProfileContent({
 	currentTranslations,
 	isEditing,
 	setIsEditing,
+	draftName,
+	setDraftName,
 	draftUsername,
 	setDraftUsername,
-	draftAvatarUrl,
-	setDraftAvatarUrl,
+	draftBio,
+	setDraftBio,
+	draftAvatar,
+	setDraftAvatar,
 	avatarError,
 	setAvatarError,
 	setProfile,
+	lastMatchJson,
+	cachedMatchHistoryJson,
+	backendMatchHistoryJson,
+	debugError,
+	onRefreshDebug,
 }) {
 	if (isLoading) {
 		return (
@@ -316,6 +597,14 @@ function renderProfileContent({
 		return <p className="StatusMessage ErrorMessage">{loadError}</p>;
 	}
 
+	if (!profile) {
+	return (
+		<p className="StatusMessage">
+			Profile not available
+		</p>
+	);
+}
+
 	return (
 		<section className="ProfileContainer">
 			{renderProfileHeader({
@@ -326,43 +615,83 @@ function renderProfileContent({
 					setIsEditing(true);
 				},
 			})}
-			<MatchHistory
-				matches={matchHistory}
-				currentTranslations={currentTranslations}
-			/>
+		{renderMatchHistory(
+			matchHistory,
+			currentTranslations
+		)}
+		{renderMatchDebugPanel({
+			lastMatchJson,
+			cachedMatchHistoryJson,
+			backendMatchHistoryJson,
+			debugError,
+			onRefresh: onRefreshDebug,
+		})}
 
 			{isEditing &&
 				renderEditModal({
-					currentTranslations,
-					profile,
-					draftUsername,
-					setDraftUsername,
-					draftAvatarUrl,
-					setDraftAvatarUrl,
-					avatarError,
-					setAvatarError,
-					setProfile,
-					setIsEditing,
+				currentTranslations,
+				profile,
+				draftName,
+				setDraftName,
+				draftUsername,
+				setDraftUsername,
+				draftBio,
+				setDraftBio,
+				draftAvatar,
+				setDraftAvatar,
+				avatarError,
+				setAvatarError,
+				setProfile,
+				setIsEditing,
 				})}
 		</section>
 	);
 }
 
 export default function ProfilePage({ selectedLanguage }) {
-	const currentTranslations = translations[selectedLanguage.code];
+	const currentTranslations =
+		translations[selectedLanguage.code];
 
 	const [profile, setProfile] = useState(null);
 	const [matchHistory, setMatchHistory] = useState([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [loadError, setLoadError] = useState(null);
 
+	const [draftName, setDraftName] = useState("");
 	const [isEditing, setIsEditing] = useState(false);
 	const [draftUsername, setDraftUsername] = useState("");
-	const [draftAvatarUrl, setDraftAvatarUrl] = useState(null);
+	const [draftAvatar, setDraftAvatar] = useState(null);
+	const [draftBio, setDraftBio] = useState("");
 	const [avatarError, setAvatarError] = useState(null);
+	const [lastMatchJson, setLastMatchJson] = useState("{}");
+	const [cachedMatchHistoryJson, setCachedMatchHistoryJson] = useState("[]");
+	const [backendMatchHistoryJson, setBackendMatchHistoryJson] = useState("[]");
+	const [debugError, setDebugError] = useState("");
+
+	async function refreshDebugData() {
+		setLastMatchJson(getLastMatchJson() ?? "{}");
+		setCachedMatchHistoryJson(getStoredMatchHistoryJson());
+
+		try {
+			const snapshot = await fetchMatchHistorySnapshot();
+			setBackendMatchHistoryJson(
+				JSON.stringify(snapshot.payload, null, 2),
+			);
+			setDebugError("");
+		} catch (error) {
+			setBackendMatchHistoryJson("[]");
+			setDebugError(
+				error instanceof Error
+					? error.message
+					: "Unable to load backend match history",
+			);
+		}
+	}
+	
 
 	useEffect(() => {
 		let ignoreFlag = false;
+
 		fetchProfileData({
 			ignore: () => ignoreFlag,
 			setProfile,
@@ -370,6 +699,7 @@ export default function ProfilePage({ selectedLanguage }) {
 			setLoadError,
 			setIsLoading,
 		});
+
 		return () => {
 			ignoreFlag = true;
 		};
@@ -377,29 +707,57 @@ export default function ProfilePage({ selectedLanguage }) {
 
 	useEffect(() => {
 		if (profile) {
+			setDraftName(profile.name ?? "");
 			setDraftUsername(profile.username ?? "");
-			setDraftAvatarUrl(profile.avatarUrl ?? null);
+			setDraftBio(profile.bio ?? "");
+			setDraftAvatar(profile.avatar ?? null);
 		}
 	}, [profile]);
+
+	useEffect(() => {
+		return subscribeToMatchHistory((matches) => {
+			setMatchHistory(Array.isArray(matches) ? matches : []);
+			setCachedMatchHistoryJson(getStoredMatchHistoryJson());
+			void refreshDebugData();
+		});
+	}, []);
+
+	useEffect(() => {
+		return subscribeToLastMatch(() => {
+			setLastMatchJson(getLastMatchJson() ?? "{}");
+		});
+	}, []);
+
+	useEffect(() => {
+		void refreshDebugData();
+	}, []);
 
 	return (
 		<PageBackground>
 			{renderProfileContent({
-				isLoading,
-				loadError,
-				profile,
-				matchHistory,
-				currentTranslations,
-				isEditing,
-				setIsEditing,
-				draftUsername,
-				setDraftUsername,
-				draftAvatarUrl,
-				setDraftAvatarUrl,
-				avatarError,
-				setAvatarError,
-				setProfile,
-				EditProfile,
+			isLoading,
+			loadError,
+			profile,
+			matchHistory,
+			currentTranslations,
+			isEditing,
+			setIsEditing,
+			draftName,
+			setDraftName,
+			draftUsername,
+			setDraftUsername,
+			draftBio,
+			setDraftBio,
+			draftAvatar,
+			setDraftAvatar,
+			avatarError,
+			setAvatarError,
+			setProfile,
+			lastMatchJson,
+			cachedMatchHistoryJson,
+			backendMatchHistoryJson,
+			debugError,
+			onRefreshDebug: refreshDebugData,
 			})}
 		</PageBackground>
 	);

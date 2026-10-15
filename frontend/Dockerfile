@@ -1,12 +1,22 @@
-FROM node:20-alpine
 
-WORKDIR /app
+FROM node:20-alpine AS build
 
-COPY package*.json ./
-RUN npm install
+WORKDIR /app/frontend
 
-COPY . .
+COPY frontend/package*.json ./
+RUN npm ci || npm install
 
-EXPOSE 5173
+COPY frontend /app/frontend
+COPY game_module /app/game_module
 
-CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+RUN npm run build
+
+FROM nginx:alpine
+
+COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf
+
+COPY --from=build /app/frontend/dist /usr/share/nginx/html
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]

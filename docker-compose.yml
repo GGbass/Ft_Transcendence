@@ -78,16 +78,32 @@ services:
     build: ./game-service
     container_name: game-service
     ports:
-      - "8080:8080"
       - "3000:3000"
     networks:
       - transcendence-net
     healthcheck:
-      test: ["CMD-SHELL", "node -e \"require('http').get('http://127.0.0.1:8080', (r) => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1));\""]
+      test: ["CMD-SHELL", "curl --fail --silent http://127.0.0.1:3000/socket.io/?EIO=4\\&transport=polling > /dev/null"]
       interval: 10s
       timeout: 5s
       retries: 3
       start_period: 10s
+    restart: unless-stopped
+
+  game-client:
+    build:
+      context: .
+      dockerfile: infrastructure/game-client/Dockerfile
+    container_name: game-client
+    ports:
+      - "8080:80"
+    networks:
+      - transcendence-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
     restart: unless-stopped
 
   nginx:
@@ -102,6 +118,8 @@ services:
       auth-service:
         condition: service_healthy
       game-service:
+        condition: service_healthy
+      game-client:
         condition: service_healthy
     networks:
       - transcendence-net

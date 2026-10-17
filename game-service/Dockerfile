@@ -1,5 +1,7 @@
 FROM node:20-alpine
 
+RUN apk add --no-cache curl
+
 WORKDIR /app
 
 COPY package*.json ./
@@ -7,6 +9,6 @@ RUN npm ci
 
 COPY . .
 
-EXPOSE 8080 3000
+EXPOSE 3000
 
-CMD ["sh", "-c", "npm run server & npm run dev -- --host 0.0.0.0"]
+CMD ["npm", "run", "server"]

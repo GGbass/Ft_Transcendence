@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
+use Illuminate\Support\Facades\Storage;
+
 
 class ProfileController extends Controller
 {
@@ -30,17 +32,18 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
-        }
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', Rule::unique('users')->ignore($user->id)],
+            'bio' => ['nullable', 'string', 'max:500'],
+        ]);
 
-        $request->user()->save();
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile updated.')]);
-
-        return to_route('profile.edit');
+        $user->fill($validated);
+        $user->save();
+        return back();
+        
     }
 
     /**
@@ -58,5 +61,46 @@ class ProfileController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/');
+    }
+
+    public function avatar(Request $request)
+    {
+        $request->validate([
+            'avatar' => ['required', 'image', 'max:2048', 'mimes:jpeg,png,jpg,gif'], // max 2MB
+        ]);
+
+        $user = $request->user();
+
+        if ($user->avatar) {
+            // Delete the old avatar file if it exists
+            Storage::disk('public')->delete($user->avatar);
+        }
+
+        $path = $request->file('avatar')->store('avatars', 'public');
+        $user->avatar = $path;
+        $user->save();
+
+        return back();
+    }
+
+    public function presetAvatar(Request $request)
+    {
+        $validated = $request->validate([
+            'avatar' => [
+                'required',
+                'string',
+                'in:crystal_mouler.png,fire_knight.png,monk.png,water_princess.png',
+            ],
+        ]);
+
+        $user = $request->user();
+
+        $user->avatar = $validated['avatar'];
+        $user->save();
+
+        return response()->json([
+            'message' => 'Avatar updated successfully',
+            'avatar' => $user->avatar,
+        ]);
     }
 }

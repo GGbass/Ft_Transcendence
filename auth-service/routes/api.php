@@ -13,7 +13,7 @@ Route::post(
     '/2fa/challenge',
     [TwoFactorController::class, 'challenge']
 );
-Route::middleware(['last.seen', 'auth:sanctum'
+Route::middleware(['auth:sanctum', 'last.seen'
 ])->group(function () {
 
     Route::get('/user', function (Request $request) {

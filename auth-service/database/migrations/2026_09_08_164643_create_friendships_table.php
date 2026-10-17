@@ -9,7 +9,7 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
- public static function create()
+    public function up(): void
     {
         Schema::create('friendships', function (Blueprint $table) {
             $table->id();
@@ -24,7 +24,7 @@ return new class extends Migration
     /**
      * Drop the table.
      */
-    public static function drop()
+    public function down(): void
     {
         Schema::dropIfExists('friendships');
     }

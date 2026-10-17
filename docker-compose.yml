@@ -24,8 +24,8 @@ services:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
       interval: 5s
       timeout: 5s
-      retries: 5
-      start_period: 5s
+      retries: 10
+      start_period: 20s
     restart: unless-stopped
 
   auth-service:
@@ -52,7 +52,7 @@ services:
     networks:
       - transcendence-net
     healthcheck:
-      test: ["CMD-SHELL", "curl --fail --silent http://127.0.0.1:8000/api/status > /dev/null"]
+      test: ["CMD-SHELL", "curl --fail --silent --show-error http://127.0.0.1:8000/up > /dev/null"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -80,9 +80,6 @@ services:
     ports:
       - "8080:8080"
       - "3000:3000"
-    volumes:
-      - ./game-service:/app
-      - /app/node_modules
     networks:
       - transcendence-net
     healthcheck:

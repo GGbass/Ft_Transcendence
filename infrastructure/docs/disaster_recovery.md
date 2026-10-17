@@ -5,7 +5,7 @@
 - RTO (Recovery Time Objective): < 5 minutes to restore database service.
 
 ## 2. Backup Strategy
-- Format: Gzip-compressed PostgreSQL SQL dumps (.sql.gz).
+- Format: Gzip-compressed MySQL SQL dumps (.sql.gz) created with `mysqldump`.
 - Location: ./backups/
 - Retention: 7-day rolling window handled by infrastructure/scripts/backup.sh.
 
@@ -17,7 +17,7 @@
 2. Execute the restore script:
    ./infrastructure/scripts/restore.sh backups/<backup_file>.sql.gz
 3. Verify database health:
-   curl -i http://localhost/api/status
+   curl -k -i https://localhost/up
 
 ### Scenario B: Complete Container/Host Failure
 1. Re-deploy containers:

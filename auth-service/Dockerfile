@@ -14,7 +14,7 @@ WORKDIR /var/www/html
 COPY . .
 
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer \
-    && composer install --no-interaction --prefer-dist --optimize-autoloader || true
+    && composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 
 EXPOSE 8000
 

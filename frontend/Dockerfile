@@ -4,7 +4,7 @@ FROM node:20-alpine AS build
 WORKDIR /app/frontend
 
 COPY frontend/package*.json ./
-RUN npm ci || npm install
+RUN npm ci
 
 COPY frontend /app/frontend
 COPY game_module /app/game_module

@@ -20,10 +20,10 @@ if [[ "${CONFIRM}" != "y" && "${CONFIRM}" != "Y" ]]; then
     exit 0
 fi
 
-docker compose exec -T postgres psql -U postgres -d postgres -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'transcendence' AND pid <> pg_backend_pid();" > /dev/null
-docker compose exec -T postgres psql -U postgres -d postgres -c "DROP DATABASE IF EXISTS transcendence;"
-docker compose exec -T postgres psql -U postgres -d postgres -c "CREATE DATABASE transcendence;"
+docker compose exec -T mysql sh -c \
+    'mysql -u root -p"$MYSQL_ROOT_PASSWORD" -e "DROP DATABASE IF EXISTS \`$MYSQL_DATABASE\`; CREATE DATABASE \`$MYSQL_DATABASE\`;"'
 
-gunzip -c "${BACKUP_FILE}" | docker compose exec -T postgres psql -U postgres -d transcendence > /dev/null
+gunzip -c "${BACKUP_FILE}" | docker compose exec -T mysql sh -c \
+    'mysql -u root -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' > /dev/null
 
 echo "Database restored from ${BACKUP_FILE}"

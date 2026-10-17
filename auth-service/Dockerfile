@@ -1,13 +1,13 @@
 FROM php:8.3-fpm-alpine
 
 RUN apk add --no-cache \
-    postgresql-dev \
+    mariadb-connector-c-dev \
     bash \
     curl \
     libpng-dev \
     oniguruma-dev \
     libxml2-dev \
-    && docker-php-ext-install pdo pdo_pgsql mbstring gd
+    && docker-php-ext-install pdo pdo_mysql mbstring gd
 
 WORKDIR /var/www/html
 

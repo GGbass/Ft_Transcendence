@@ -1,5 +1,5 @@
 import { Scene } from 'phaser';
-import { GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
+import { DF_USERNAME, GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
 import { PlayerNetwork } from '../player/PlayerNetwork';
 import { PlayerConfig } from '@/game_common/gameobjects/Player';
 import { ObjectConstructData } from '@/game_common/utility/Constructors';
@@ -13,6 +13,7 @@ import { MenuButton } from '../ui/Button';
 import { EPlayerGameStatus, IPlayerGameParams } from '@/game_common/network/Interfaces';
 import { IDialogue, IDictionaries } from '../ui/Dictionary';
 import * as Parsers from '@/game_common/utility/Parsers';
+import { requestProfileFromParent } from '../player/ProfileBridge';
 
 const MM_MAX_MSGS = 7;
 const MM_MAX_MSG_LENGTH = 50;

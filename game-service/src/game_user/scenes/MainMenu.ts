@@ -25,7 +25,9 @@ const MM_HERO_WIDTH = 0.1;
 const MM_HERO_POS_X = 0.6;
 const MM_EDGE_GAP = 10;
 const MM_FINDG_SIZE = 0.3;
-const serverURL = "http://localhost:3000";
+const serverURL = import.meta.env.DEV
+	? "http://localhost:3000"
+	: window.location.origin;
 const username = "Master Kenobi"
 
 interface IMenuOptions

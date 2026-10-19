@@ -32,15 +32,16 @@ export const BACKEND_ORIGIN = resolveOrigin(
   8000,
 );
 
-export const GAME_FRONTEND_ORIGIN = resolveOrigin(
+const GAME_FRONTEND_BASE = resolveOrigin(
   import.meta.env.VITE_GAME_FRONTEND_ORIGIN,
   8080,
 );
+export const GAME_FRONTEND_ORIGIN = new URL(GAME_FRONTEND_BASE).origin;
 
 export function apiUrl(path) {
   return `${BACKEND_ORIGIN}${normalizePath(path)}`;
 }
 
 export function gameFrontendUrl(path = "/") {
-  return `${GAME_FRONTEND_ORIGIN}${normalizePath(path)}`;
+  return `${GAME_FRONTEND_BASE}${normalizePath(path)}`;
 }

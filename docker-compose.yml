@@ -77,8 +77,8 @@ services:
   game-service:
     build: ./game-service
     container_name: game-service
-    ports:
-      - "3000:3000"
+    expose:
+      - "3000"
     networks:
       - transcendence-net
     healthcheck:
@@ -94,8 +94,8 @@ services:
       context: .
       dockerfile: infrastructure/game-client/Dockerfile
     container_name: game-client
-    ports:
-      - "8080:80"
+    expose:
+      - "80"
     networks:
       - transcendence-net
     healthcheck:
@@ -162,8 +162,8 @@ services:
       - '--storage.tsdb.path=/prometheus'
       - '--web.console.libraries=/etc/prometheus/console_libraries'
       - '--web.enable-lifecycle'
-    ports:
-      - "9090:9090"
+    expose:
+      - "9090"
     networks:
       - transcendence-net
     restart: unless-stopped
@@ -179,8 +179,8 @@ services:
       - grafana_data:/var/lib/grafana
       - ./infrastructure/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./infrastructure/monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
-    ports:
-      - "3001:3000"
+    expose:
+      - "3000"
     depends_on:
       - prometheus
     networks:

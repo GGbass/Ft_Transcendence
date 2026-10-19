@@ -50,6 +50,7 @@ export default function App() {
 
 	const isAuthenticated = status === "authenticated";
 
+
 	const isLoadingAuth =
 		status === "loading" ||
 		status === "idle";

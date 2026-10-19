@@ -236,7 +236,9 @@ function RegistrationForm({ currentTranslations }) {
 			</label>
 
 			<label className="FormField">
-				{currentTranslations.registerRepeatPasswordLabel}
+				<span className="FormText mt-4">
+					{currentTranslations.registerRepeatPasswordLabel}
+				</span>
 
 				<input
 					className="FormInput"

@@ -69,7 +69,8 @@ function renderGameFrame({ gameSrc }) {
 	);
 }
 
-export default function PlayPage({ selectedLanguage }) {
+export default function PlayPage({ selectedLanguage })
+{
 	const currentTranslations = translations[selectedLanguage.code];
 	const [gameSrc, setGameSrc] = useState("");
 	const [gameError, setGameError] = useState("");
@@ -83,10 +84,13 @@ export default function PlayPage({ selectedLanguage }) {
 		return listenForLastMatch(async (result) => {
 			console.log("Last match result received from game:", result);
 
-			try {
+			try 
+			{
 				const response = await sendMatchResult(result);
 				console.log("Match result sent to backend:", response);
-			} catch (error) {
+			}
+			catch (error)
+			{
 				console.error("Could not send match result to backend:", error);
 			}
 		});

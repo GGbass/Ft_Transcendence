@@ -17,6 +17,8 @@ import {
 } from "../../api/Match/matchStorage";
 import "./ProfilePage.css";
 
+include "index.jsx";
+
 const DEFAULT_AVATARS = [
 	"crystal_mouler.png",
 	"fire_knight.png",

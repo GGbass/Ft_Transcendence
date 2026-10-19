@@ -51,7 +51,7 @@ export class MenuGrid
     if (this.titles)
       this.titles.forEach((text) => text.destroy());
     this.titles = Array.from({length: titles.length}, (_, index) =>
-      this.scene.add.bitmapText(-1000, -1000, UI.font, titles[index], size).setTint(UI.color_main));
+      this.scene.add.bitmapText(-1000, -1000, UI.font, titles[index], size, 1).setTint(UI.color_main));
     this.placeTitles();
   }
 

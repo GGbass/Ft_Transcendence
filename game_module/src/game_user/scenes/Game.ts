@@ -1,23 +1,16 @@
-import { PlayerClient } from "../player/PlayerClient";
-import { Scene } from "phaser";
-import { PlayerNetwork } from "../player/PlayerNetwork";
-import { PlayerSimulation } from "../gameplay/PlayerSimulation";
-import {
-  GameConstructData,
-  GameMap,
-} from "../../game_common/utility/SharedConfig";
-import { Snapshot } from "@/game_common/gameplay/Simulation";
-import { EPlayerActionTypes, Player } from "@/game_common/gameobjects/Player";
-import { GameObject } from "@/game_common/gameobjects/GameObject";
-import { SpriteFactory } from "../render/SpriteFactory";
-import { EntitySprite } from "../render/EntitySprite";
-import { EventBus } from "@/game_common/main/EventBus";
-import {
-  DF_GAME_HEIGHT,
-  DF_GAME_WIDTH,
-  EScenes,
-} from "@/game_common/main/main";
-import Matter from "matter-js";
+import { PlayerClient } from '../player/PlayerClient';
+import { Scene } from 'phaser';
+import { PlayerNetwork } from '../player/PlayerNetwork';
+import { PlayerSimulation } from '../gameplay/PlayerSimulation';
+import { GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
+import { GameModes, Snapshot } from '@/game_common/gameplay/Simulation';
+import { EPlayerActionTypes, Player } from '@/game_common/gameobjects/Player';
+import { GameObject } from '@/game_common/gameobjects/GameObject';
+import { SpriteFactory } from '../render/SpriteFactory';
+import { EntitySprite } from '../render/EntitySprite';
+import { EventBus } from '@/game_common/main/EventBus';
+import { DF_GAME_HEIGHT, DF_GAME_WIDTH, EScenes } from '@/game_common/main/main';
+import Matter from 'matter-js';
 
 export class GameScene extends Scene {
   player: PlayerClient;
@@ -138,6 +131,31 @@ export class GameScene extends Scene {
         sprite = this.spriteFactory.insert(obj);
       }
       sprite.update();
+    })
+    this.spriteFactory.getSpriteMap().forEach((entity: EntitySprite, key: number) => {
+      const parent = gameObjects.get(key);
+      if (!parent || parent.sprite !== entity)
+        this.spriteFactory.remove(key);
+    })
+  }
+
+/*   private expectUpdates()
+  {
+    this.network.sock.off("gameReady");
+    this.network.sock.once("gameReady", (snap: Snapshot, nickList: [string, number][]) => {
+      this.sim.importSnapshot(snap);
+      this.sim.setTick(snap.tick);
+      this.reconcileSprites();
+      this.sim.start();
+      this.setNicknames(nickList);
+      this.scene.sleep(EScenes.mainMenu);
+      this.network.sock.off("snapShot");
+      this.network.sock.on("snapShot", (snapshot: Snapshot) => this.sim.setLastSnap(snapshot));
+      this.network.sock.off("scores");
+      this.network.sock.on("scores", (scores) => this.updateScores(scores));
+      this.network.setCallback("close", this.returnToMenu, this);
+      this.events.off('resume');
+      this.events.on('resume', () => this.sim.refreshTimer());
     });
     this.spriteFactory
       .getSpriteMap()
@@ -145,7 +163,7 @@ export class GameScene extends Scene {
         const parent = gameObjects.get(key);
         if (!parent || parent.sprite !== entity) this.spriteFactory.remove(key);
       });
-  }
+  } */
 
   private expectUpdates() {
     this.network.sock.off("gameReady");
@@ -219,20 +237,13 @@ export class GameScene extends Scene {
     image.setScrollFactor(scrollFactor);
   }
 
-  private addControllListeners() {
-    this.events.on("move", (dir: number) =>
-      this.sim.addInput({ id: this.player.localId, x: dir }),
-    );
-    this.events.on("jump", () =>
-      this.sim.addInput({ id: this.player.localId, jump: true }),
-    );
-    this.events.on("action", (type: EPlayerActionTypes) =>
-      this.sim.addInput({ id: this.player.localId, action: type }),
-    );
-    // this.sim.eventsGame.on("despawn", (id: number) => this.spriteFactory.getSprite(id)?.setVisible(false));
-    this.sim.eventsGame.on("spawn", (id: number) =>
-      this.spriteFactory.getSprite(id)?.setVisible(true),
-    );
+  private addControllListeners()
+  {
+    this.events.on("move", (dir: number) => this.sim.addInput({id: this.player.localId, x: dir}));
+    this.events.on("jump", () => this.sim.addInput({id: this.player.localId, jump: true}));
+    this.events.on("action", (type: EPlayerActionTypes) => this.sim.addInput({id: this.player.localId, action: type}));
+    this.sim.eventsGame.on("despawn", (id: number) => this.spriteFactory.getSprite(id)?.setVisible(false));
+    this.sim.eventsGame.on("spawn", (id: number) => this.spriteFactory.getSprite(id)?.setVisible(true));
   }
 
   private addAudioEventListeners() {
@@ -275,23 +286,32 @@ export class GameScene extends Scene {
       const sprite = this.spriteFactory.getSprite(id);
       if (!sprite) return;
       sprite.nick?.setNick(nick);
-    });
-    const scores = Array.from(this.nickList.values(), (nick: string) => [
-      nick,
-      0,
-      0,
-    ]);
+    })
     this.events.emit("nickList", this.nickList);
-    this.events.emit("scores", scores);
+    const scores: [number, number, number][] = nickList.map((player: [string, number]) => [player[1], 0, 0]);
+    this.updateScores(scores);
   }
 
-  private updateScores(scores: [number, number, number][]) {
-    const table = scores.map((item: [number, number, number]) => [
-      this.nickList.get(item[0]),
-      item[1],
-      item[2],
-    ]);
-    this.events.emit("scores", table);
+  private updateScores(scores: [number, number, number][])
+  {
+    if (this.mapConfig.worldConfig.mode === GameModes.ffa)
+    {
+      const table = scores.map((item: [number, number, number]) => [this.nickList.get(item[0]), item[1], item[2]]);
+      this.events.emit("scores", table, 0);
+    }
+    else if (this.mapConfig.worldConfig.mode === GameModes.teams)
+    {
+      let tables: [number, number, number][][] = [];
+      tables.push(scores.filter((player: [number, number, number]) => this.sim.getObjectMap().get(player[0])?.team === 0));
+      tables.push(scores.filter((player: [number, number, number]) => this.sim.getObjectMap().get(player[0])?.team === 1));
+      let team = new Array<[number, number]>(2).fill([0,0]);
+      tables.forEach((table: [number, number, number][], index: number) => {
+        table.forEach((player) => {team[index][0] += player[1], team[index][1] += player[2]});
+        const tableWithNicks = table.map((item: [number, number, number]) => [this.nickList.get(item[0]), item[1], item[2]]);
+        tableWithNicks.unshift(["team", team[index][0], team[index][1]]);
+        this.events.emit("scores", tableWithNicks, index);
+      });
+    }
   }
 
   private returnToMenu(gameEnded: boolean) {

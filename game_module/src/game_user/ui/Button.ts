@@ -1,4 +1,4 @@
-const FONT_SIZE = 0.35;
+const FONT_SIZE = 0.20;
 
 
 export class MenuButton
@@ -32,7 +32,8 @@ export class MenuButton
 
   setText(text: string)
   {
-    this.text.setText(text);
+    const normalized = text.normalize('NFC');
+    this.text.setText(normalized);
     this.text.setPosition(this.center.x - this.text.width / 2, this.text.y);
   }
 

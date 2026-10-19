@@ -43,7 +43,7 @@ const MM_MSG_POS_Y = 0.27;
 const MM_MSGB_SIZE = 0.25;
 const MM_HERO_WIDTH = 0.1;
 const MM_HERO_POS_X = 0.6;
-const MM_EDGE_GAP = 10;
+const MM_EDGE_GAP = 20;
 const MM_FINDG_SIZE = 0.3;
 const serverURL = "http://localhost:3000";
 
@@ -72,9 +72,10 @@ export class MainMenu extends Scene {
   gridMap: MenuGrid;
   buttonFind: MenuButton;
   buttonLeave: MenuButton;
-  options: IMenuOptions;
-  dialogue: IDialogue;
-  window: { w: number; h: number; halfW: number; halfH: number };
+  options:      IMenuOptions;
+  dialogue:     IDialogue;
+  language:     string;
+  window: {w: number, h: number, halfW: number, halfH: number};
   connectionAttempts: number;
 
   constructor() {
@@ -87,8 +88,8 @@ export class MainMenu extends Scene {
     };
     this.connectionAttempts = 1;
     // get language setting
-    const language = "ENGLISH";
-    this.dialogue = IDictionaries[language];
+    this.language = "es";
+    this.dialogue = IDictionaries.get(this.language)!;
     this.network = new PlayerNetwork();
     this.options = {
       hero: -1,
@@ -202,32 +203,15 @@ export class MainMenu extends Scene {
     }
   }
 
-  private createMenus() {
-    this.gridMap = new MenuGrid(
-      this,
-      UI.compass,
-      this.window.w * MM_HERO_WIDTH,
-      { x: 3, y: 1 },
-      { x: this.window.halfW, y: this.window.h * MM_HERO_POS_X },
-    );
-    this.gridMap.setTitles(
-      Array.from(this.config.maps, (map) => map.title),
-      20,
-    );
-    this.gridHero = new MenuGrid(
-      this,
-      UI.portrait,
-      this.window.w * MM_HERO_WIDTH,
-      { x: 6, y: 1 },
-      { x: this.window.halfW, y: this.window.h * MM_HERO_POS_X },
-    );
-    this.gridHero.setTitles(
-      Array.from(this.config.characters, (hero) => hero.title),
-      20,
-    );
-    const anims = this.config.characters.map((hero) =>
-      this.anims.get(hero.animModes["idle"].label),
-    );
+  private createMenus()
+  {
+    this.gridMap = new MenuGrid(this, UI.compass, this.window.w * MM_HERO_WIDTH,
+      {x:3, y: 1}, {x: this.window.halfW, y: this.window.h * MM_HERO_POS_X});
+    this.gridMap.setTitles(Array.from(this.config.maps, (map) => map.title.find((title) => title.lang === this.language)!.title), 16);
+    this.gridHero = new MenuGrid(this, UI.portrait, this.window.w * MM_HERO_WIDTH,
+      {x:6, y: 1}, {x: this.window.halfW, y: this.window.h * MM_HERO_POS_X});
+    this.gridHero.setTitles(Array.from(this.config.characters, (hero) => hero.title.find((title) => title.lang === this.language)!.title), 16);
+    const anims = this.config.characters.map((hero) => this.anims.get(hero.animModes["idle"].label));
     const mapThumbs = this.config.maps.map((map) => map.thumb.label);
     const offsets: { x: number; y: number }[] = this.config.characters.map(
       (hero) => ({ x: hero.hitbox.xOffset, y: hero.hitbox.yOffset }),
@@ -358,15 +342,10 @@ export class MainMenu extends Scene {
     this.network.sock.emit("requestStatus");
   }
 
-  private findGame() {
-    const gameParams = {
-      map: this.config.maps[this.options.map].label,
-      hero: this.config.characters[this.options.hero].label,
-    };
-    const gameTitles = {
-      map: this.config.maps[this.options.map].title,
-      hero: this.config.characters[this.options.hero].title,
-    };
+  private findGame()
+  {
+    const gameParams = {map: this.config.maps[this.options.map].label,
+                        hero: this.config.characters[this.options.hero].label};
 
     const checkJoinStatus = (status: number) => {
       if (status === 0) {
@@ -374,18 +353,29 @@ export class MainMenu extends Scene {
         this.log(this.dialogue.MSG_AWAITING_PLAYERS);
         this.setStatus(EPlayerGameStatus.queue);
         this.startGame();
+      };
+    }
+    if (!this.updateStatus())
+      return ;
+    this.network.sock.once("playerStatus", (status) =>
+    {
+      if (status.state === EPlayerGameStatus.ready || status.state === EPlayerGameStatus.game)
+      {
+        this.log(this.dialogue.MSG_SEARCHING_FOR);
+        this.network.sock.emit("joinMatch", gameParams.map, gameParams.hero);
+        this.network.sock.once("joinStatus", (status: number) => checkJoinStatus(status));
       }
-    };
+    });
     if (!this.updateStatus()) return;
     this.network.sock.once("playerStatus", (status) => {
       if (
         status.state === EPlayerGameStatus.ready ||
         status.state === EPlayerGameStatus.game
       ) {
-        this.log(
+        /* this.log(
           this.dialogue.MSG_SEARCHING_FOR +
             `:\n${gameTitles.map} - ${gameTitles.hero}`,
-        );
+        ); */
         this.network.sock.emit("joinMatch", gameParams.map, gameParams.hero);
         this.network.sock.once("joinStatus", (status: number) =>
           checkJoinStatus(status),

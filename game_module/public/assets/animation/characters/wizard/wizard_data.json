@@ -1,7 +1,7 @@
 {
   "label": "wizard",
   "fileName": "./assets/animation/wizard_data.json",
-  "title": "WIZARD",
+  "title": [{"lang": "en", "title": "WIZARD"}, {"lang": "es", "title": "HECHICERO"}, {"lang": "pt", "title": "MAGO"}],
   "frames": [
     { "label": "wizard_attack1", "type": "attack1", "prefix": "wizard_attack1_", "numberFrames": 8, "duration": 24 },
     { "label": "wizard_fall"   , "type": "fall"   , "prefix": "wizard_fall_"   , "numberFrames": 2, "duration": 40 },

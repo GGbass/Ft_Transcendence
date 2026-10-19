@@ -60,14 +60,11 @@ export class ServerSimulation extends Simulation {
     this.eventsManager.emit("worldConstructed", this.id);
   }
 
-  override start(): void {
-    this.unpause();
+  override onStart(): void
+  {
     this.matter.tick = 0;
     this.startTime = Date.now();
-    this.eventQueue.add(this.params.duration, { type: "gameEnd" });
-    this.eventsGame.on("frag", (id: number, author: number) =>
-      this.updateScore(id, author),
-    );
+    this.eventsGame.on("frag", (id: number, author: number) => this.updateScore(id, author));
   }
 
   addPlayer(hero: string, id: string): number {
@@ -76,15 +73,13 @@ export class ServerSimulation extends Simulation {
     this.players.add(player as Player);
     this.playerIds.set(player.id, id);
     this.score.set(player.id, [0, 0]);
-    if (this.params.mode === GameModes.teams) this.addToTeams(player);
-    Body.setPosition(player.body, this.findSpawn(player));
     return player.id;
   }
 
   removePlayer(id: number) {
     const player = this.matter.dynamics.get(id) as Player;
-    if (!player) return;
-    this.removeFromTeams(player);
+    if (!player)
+      return ;
     this.playerIds.delete(player.id);
     this.score.delete(player.id);
     this.players.delete(player);
@@ -110,19 +105,8 @@ export class ServerSimulation extends Simulation {
     (player as Player).state.isReady = isReady;
   }
 
-  private addToTeams(player: Player) {
-    let team = 0;
-    if (this.params.teams![0].size >= this.params.numPlayerTeam!) team = 1;
-    player.team = team;
-    this.params.teams![team].add(player.id);
-  }
-
-  private removeFromTeams(player: Player) {
-    if (this.params.mode === GameModes.teams)
-      this.params.teams![player.team].delete(player.team);
-  }
-
-  protected override endGame(): void {
+  protected override endGame(): void
+  {
     this.matter.isActive = false;
     this.eventsManager.emit("matchEnded", this.id, this.exportResult());
     this.players.forEach((player: Player) => this.removePlayer(player.id));

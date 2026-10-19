@@ -12,15 +12,16 @@ export interface IFile {
   fileName: string;
 }
 
-export interface GameMap {
-  label: string;
-  title: string;
-  data: IFile;
-  mapImage: IFile;
-  background: IFile;
-  backLayers: IFile[];
-  thumb: IFile;
-  worldConfig: any;
+export interface GameMap
+{
+  label:string,
+  title: {lang: string, title: string}[],
+  data: IFile,
+  mapImage: IFile,
+  background: IFile,
+  backLayers: IFile[],
+  thumb: IFile,
+  worldConfig: any
 }
 
 export interface GameConstructData {

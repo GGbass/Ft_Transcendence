@@ -20,7 +20,7 @@ export class TextBoard
   push(msg: string)
   {
     if (msg.length > this.maxLength)
-    msg = msg.slice(0, this.maxLength - 3) + "...";
+      msg = msg.slice(0, this.maxLength - 3) + "...";
     this.lines.push(msg);
     if (this.lines.length >= this.maxLines)
       this.lines = this.lines.slice(1);

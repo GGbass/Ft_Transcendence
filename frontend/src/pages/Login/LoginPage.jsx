@@ -6,6 +6,9 @@ import { translations } from "../../lib/translations";
 import LoginPageBackground from "../../components/imgs/LoginBackground/LoginBG.jsx";
 import { useContext } from "react";
 import { AuthContext } from "../../context/AuthProvider";
+import { apiUrl, SITE_USERNAME_STORAGE_KEY } from "../../lib/serviceOrigins";
+import RegisterPageBackground from "../../components/imgs//RegisterPage/Register.jsx";
+
 export default function LoginPage({ selectedLanguage }) {
 	const currentTranslations = translations[selectedLanguage.code];
 	const navigate = useNavigate();
@@ -48,6 +51,9 @@ export default function LoginPage({ selectedLanguage }) {
 				return;
 			}
 
+			const payload = await response.json().catch(() => ({}));
+			const username = payload.username ?? payload.name ?? email.split("@")[0] ?? "Player";
+			window.localStorage.setItem(SITE_USERNAME_STORAGE_KEY, username);
 			navigate("/");
 		} catch (error) {
 			console.error("LOGIN PAGE ERROR:", error);

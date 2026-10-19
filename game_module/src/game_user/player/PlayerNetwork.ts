@@ -23,6 +23,7 @@ interface CallbackItem {
 
 export class PlayerNetwork {
   private static readonly playerTokenKey = "game-player-token";
+  private static readonly frontendUsernameKey = "site-username";
   private readonly playerToken: string;
   private callbacks: Array<CallbackItem>;
   private profile: ParentProfile | null = null;
@@ -117,14 +118,49 @@ export class PlayerNetwork {
     else this.sock.io.on(item.event as any, item.bound);
   }
 
-  private getPlayerToken(): string {
-    const storedToken = window.localStorage.getItem(
-      PlayerNetwork.playerTokenKey,
-    );
-    if (storedToken) return storedToken;
+  private getPlayerToken(): string
+  {
+    const params = new URLSearchParams(window.location.search);
+    const nicknameFromQuery = params.get("nickname")?.trim();
+    if (nicknameFromQuery)
+    {
+      window.localStorage.setItem(PlayerNetwork.playerTokenKey, nicknameFromQuery);
+      return nicknameFromQuery;
+    }
+
+    const frontendUsername = window.localStorage.getItem(PlayerNetwork.frontendUsernameKey)?.trim();
+    if (frontendUsername)
+    {
+      window.localStorage.setItem(PlayerNetwork.playerTokenKey, frontendUsername);
+      return frontendUsername;
+    }
+
+    const storedToken = window.localStorage.getItem(PlayerNetwork.playerTokenKey);
+    if (storedToken)
+      return storedToken;
+
     console.log("unauthorized player, generating id");
-    const token = crypto.randomUUID();
+    const token = this.generateUUID();
     window.localStorage.setItem(PlayerNetwork.playerTokenKey, token);
     return token;
+  }
+
+  private generateUUID(): string
+  {
+    if (typeof globalThis.crypto?.randomUUID === "function")
+    {
+      return globalThis.crypto.randomUUID();
+    }
+    if (typeof globalThis.crypto?.getRandomValues === "function")
+    {
+      return ("" + 1e7 + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, (c: any) =>
+        (c ^ (globalThis.crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)
+      );
+    }
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+      const r = (Math.random() * 16) | 0;
+      const v = c === "x" ? r : (r & 0x3) | 0x8;
+      return v.toString(16);
+    });
   }
 }

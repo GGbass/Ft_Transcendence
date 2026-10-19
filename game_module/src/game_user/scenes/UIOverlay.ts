@@ -13,6 +13,7 @@ import { ListBoard } from "../ui/ListBoard";
 import { IDialogue, IDictionaries } from "../ui/Dictionary";
 import { AnnounceEvent } from "@/game_common/network/Interfaces";
 import { GameModes } from "@/game_common/gameplay/Simulation";
+import { ButtonCross } from "../ui/ButtonCross";
 
 const R_BAR_SIZE = {width: 0.125, height: 0.020};
 const R_BAR_POSX_HP = 0.3930;
@@ -24,10 +25,13 @@ const R_TIMER_POS = 0.011;
 const R_TIMER_SIZE = 0.030;
 const R_TEXT_OFFSETX = 0.71;
 const R_TEXT_OFFSETY = 0.03;
-const R_BUTTON_SIZE = 0.15;
+const R_BUTTON_SIZE = 0.12;
 const R_CHARGE_SIZE = 0.06;
 const R_SCORE_SIZE = 0.3;
 const R_SCORE_ALPHA = 0.8;
+const R_CONTROL_SIZE = 0.08;
+const R_CONTROL_OFFSET_Y = 0.1;
+const R_CONTROL_OFFSET_X = 0.15;
 const F_MAX_LINES = 5;
 const F_LINE_LENGTH = 41;
 const COLOR_HEALTH = 0xc41d00;
@@ -87,6 +91,8 @@ export class UIScene extends Phaser.Scene
   timer: ITimer;
   chargeCounter:  UICounter;
   leaderBoard:  ListBoard[];
+  controls?: ButtonCross[];
+  moveDown: boolean[];
   messages: TextWindow;
   buttonMenu: MenuButton;
   buttonMusic: MenuButton;
@@ -107,13 +113,13 @@ export class UIScene extends Phaser.Scene
     this.window = {w: DF_GAME_WIDTH, h: DF_GAME_HEIGHT};
     this.network = this.registry.get("g_network");
     this.config = this.registry.get("g_config");
-    // get language setting
-    const language = "en";
+    const language = this.registry.get("g_language") ?? this.resolveLanguage();
     this.dialogue = IDictionaries.get(language)!;
   }
 
   create()
   {
+    console.log("ui create called");
     this.placeBars();
     this.placeIcons();
     this.placeTimer();
@@ -121,6 +127,8 @@ export class UIScene extends Phaser.Scene
     this.placeMenuButtons();
     this.placeCharges();
     this.placeScores();
+    if (navigator.maxTouchPoints > 0)
+      this.placeControlButtons();
     this.createAudio();
     if (this.network)
       this.addNetworkListeners();
@@ -131,6 +139,16 @@ export class UIScene extends Phaser.Scene
       this.music.play();
     });
     this.eventsScene.emit("UISceneConstructed");
+  }
+
+  private resolveLanguage(): string
+  {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = params.get("lang")?.trim().toLowerCase();
+    const fallback = window.localStorage.getItem("site-language")?.trim().toLowerCase() || "en";
+    const validLanguages = ["en", "es", "pt"];
+    const selected = validLanguages.includes(fromQuery ?? "") ? fromQuery : fallback;
+    return validLanguages.includes(selected) ? selected : "en";
   }
 
   update()
@@ -145,8 +163,8 @@ export class UIScene extends Phaser.Scene
 
   private placeMenuButtons()
   {
-    this.buttonMenu = new MenuButton(this, UI.find_game, UI.font, UI.color_aux, this.window.w * R_BUTTON_SIZE);
-    this.buttonMusic = new MenuButton(this, UI.find_game, UI.font, UI.color_aux, this.window.w * R_BUTTON_SIZE);
+    this.buttonMenu = new MenuButton(this, UI.find_game, this.window.w * R_BUTTON_SIZE, UI.font, UI.color_aux);
+    this.buttonMusic = new MenuButton(this, UI.find_game, this.window.w * R_BUTTON_SIZE, UI.font, UI.color_aux);
     const posX = this.window.w - R_EDGE_OFFSET - this.buttonMenu.image.width / 2;
     const posY = this.window.h - R_EDGE_OFFSET - this.buttonMenu.image.height / 2;
     this.buttonMenu.setPosition(posX, posY);
@@ -219,7 +237,7 @@ export class UIScene extends Phaser.Scene
     for (let i = 0; i < 4; i++)
     {
       let image = this.add.image(pos.x, pos.y, "icons_atlas", iconList[i]);
-      const text = `${(keys[keyNames[i]] as string).slice(0, 2)}:`
+      const text = `${(keys[keyNames[i]] as string).slice(0, 2)}:`;
       let textPosY = pos.y - textSize / 2;
       this.add.bitmapText(pos.x - textSize * 2.5, textPosY, UI.font, text, textSize).setTint(COLOR_FONT);
       this.add.bitmapText(pos.x + textSize * 1.3, textPosY, UI.font, this.player.config.moves[i].damage.toString(), textSize).setTint(COLOR_FONT);
@@ -324,6 +342,62 @@ export class UIScene extends Phaser.Scene
     return leaderBoard;
   }
 
+  private placeControlButtons()
+  {
+    this.controls = [];
+    this.moveDown = Array(2).fill(false);
+    const actions = new ButtonCross(this, UI.control, R_CONTROL_SIZE * this.window.w);
+    const moves = new ButtonCross(this, UI.control, R_CONTROL_SIZE * this.window.w);
+
+    const callbacks =
+    {
+      move_left_down: () => move_input(-1, true),
+      move_left_up: () => move_input(-1, false),
+      move_right_down: () => move_input(1, true),
+      move_right_up: () => move_input(1, false),
+      jump: () => this.sim.addInput({id: this.player.localId, jump: true}),
+      dodge: () => this.sim.addInput({id: this.player.localId, action: EPlayerActionTypes.dodge}),
+      attack: () => this.sim.addInput({id: this.player.localId, action: EPlayerActionTypes.melee}),
+      second: () => this.sim.addInput({id: this.player.localId, action: EPlayerActionTypes.secondary}),
+      special: () => this.sim.addInput({id: this.player.localId, action: EPlayerActionTypes.special})
+    }
+
+    const move_input: (dir: number, down: boolean) => void = (dir: number, down: boolean) =>
+    {
+      const index = (dir + 1) / 2;
+      if (down)
+      {
+        this.sim.addInput({id: this.player.localId, x: dir});
+        this.moveDown[index] = true;
+      }
+      else
+      {
+        this.moveDown[index] = false;
+        let vector = 0;
+        if (this.moveDown[0])
+          vector += -1;
+        if (this.moveDown[1])
+          vector += 1;
+        this.sim.addInput({id: this.player.localId, x: vector});
+      }
+    }
+
+    let secondary = "shield";
+    if (this.player.config.moves[2].type === EPlayerActionTypes.ranged)
+      secondary = "bow";
+    actions.setItem(2, "icons_atlas", "jump", callbacks.jump, this);
+    actions.setItem(0, "icons_atlas", "sword", callbacks.attack, this);
+    actions.setItem(3, "icons_atlas", secondary, callbacks.second, this);
+    actions.setItem(1, "icons_atlas", "special", callbacks.special, this);
+    moves.setItem(1, "icons_atlas", "right", callbacks.move_right_down, this, callbacks.move_right_up);
+    moves.setItem(3, "icons_atlas", "left", callbacks.move_left_down, this, callbacks.move_left_up);
+    moves.setItem(0, "icons_atlas", "dash", callbacks.dodge, this);
+    const gaps = {x: R_CONTROL_OFFSET_X * this.window.w, y: (1 - R_CONTROL_OFFSET_Y) * this.window.h};
+    actions.setPosition({x: gaps.x, y: gaps.y});
+    moves.setPosition({x: this.window.w - gaps.x, y: gaps.y});
+    this.input.addPointer();
+  }
+
   private callbackMenu()
   {
     this.music.stop();
@@ -347,6 +421,7 @@ export class UIScene extends Phaser.Scene
 
   callbackOnShutdown()
   {
+    console.log("ui shutdown called");
     if (this.network?.sock)
       this.network.sock.off("announce");
     if (this.eventsScene)
@@ -372,6 +447,7 @@ export class UIScene extends Phaser.Scene
     this.chargeCounter = undefined as any;
     this.messages?.board?.destroy();
     this.messages = undefined as any;
+    this.controls?.forEach((buttons) => buttons.destroy());
     if (this.health)
     {
       this.health.bar?.destroy();
@@ -389,6 +465,7 @@ export class UIScene extends Phaser.Scene
       this.timer.text.destroy();
       this.timer = undefined as any;
     }
+    this.children.removeAll(true);
   }
 
   private callbackMusicToggle()
@@ -414,6 +491,8 @@ export class UIScene extends Phaser.Scene
 
   private announceCallback(msg: AnnounceEvent)
   {
+    if (this.messages.board === undefined)
+      return ;
     let player = "";
     let author = "";
     const data = "data" in msg ? msg.data as any: undefined;
@@ -450,18 +529,10 @@ export class UIScene extends Phaser.Scene
 
   private addNetworkListeners()
   {
-  this.eventsScene.once("nickList", (nickList: Map<number, string>) =>
-  {
-    this.nickList = nickList;
-    this.network.sock.on("announce", (msg: AnnounceEvent) => this.announceCallback(msg));
-  });
-  // this.network.sock.once("announce", (msg) =>
-  // {
-  //   if (msg.type === "start")
-  //   {
-  //     this.messages.board.push(this.dialogue.MSG_GAME_START);
-  //     this.music.play();
-  //   }
-  // });
+    this.eventsScene.once("nickList", (nickList: Map<number, string>) =>
+    {
+      this.nickList = nickList;
+      this.network.sock.on("announce", (msg: AnnounceEvent) => this.announceCallback(msg));
+    });
   }
 }

@@ -1,40 +1,18 @@
-import { Scene } from "phaser";
-import {
-  GameConstructData,
-  GameMap,
-} from "../../game_common/utility/SharedConfig";
-import { PlayerNetwork } from "../player/PlayerNetwork";
-import {
-  EPlayerActionTypes,
-  G_AnimActionMap,
-  PlayerConfig,
-} from "@/game_common/gameobjects/Player";
-import { ObjectConstructData } from "@/game_common/utility/Constructors";
-import { IPlayerParams } from "@/game_common/gameobjects/Player";
-import { IAttackProfile } from "@/game_common/gameobjects/PlayerActions";
-import {
-  IAnimationData,
-  IAnimationModes,
-  IFrameData,
-} from "@/game_common/animation/Animator";
-import {
-  DF_GAME_HEIGHT,
-  DF_GAME_WIDTH,
-  EScenes,
-} from "@/game_common/main/main";
-import { UI } from "./Preloader";
-import { TextBoard } from "../ui/TextBoard";
-import { DF_TEXT_PARAMS, TextWindow } from "./UIOverlay";
-import { MenuGrid } from "../ui/MenuGrid";
-import { MenuButton } from "../ui/Button";
-import {
-  EPlayerGameStatus,
-  IPlayerGameParams,
-} from "@/game_common/network/Interfaces";
-import { IDialogue, IDialogueEnglish, IDictionaries } from "../ui/Dictionary";
-import * as Parsers from "@/game_common/utility/Parsers";
-import { DF_USERNAME } from "@/game_common/utility/SharedConfig";
-import { requestProfileFromParent } from "../player/ProfileBridge";
+import { Scene } from 'phaser';
+import { GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
+import { PlayerNetwork } from '../player/PlayerNetwork';
+import { PlayerConfig } from '@/game_common/gameobjects/Player';
+import { ObjectConstructData } from '@/game_common/utility/Constructors';
+import { IFrameData } from '@/game_common/animation/Animator';
+import { DF_GAME_HEIGHT, DF_GAME_WIDTH, EScenes } from '@/game_common/main/main';
+import { UI } from './Preloader';
+import { TextBoard } from '../ui/TextBoard';
+import { DF_TEXT_PARAMS, TextWindow } from './UIOverlay';
+import { MenuGrid } from '../ui/MenuGrid';
+import { MenuButton } from '../ui/Button';
+import { EPlayerGameStatus, IPlayerGameParams } from '@/game_common/network/Interfaces';
+import { IDialogue, IDictionaries } from '../ui/Dictionary';
+import * as Parsers from '@/game_common/utility/Parsers';
 
 const MM_MAX_MSGS = 7;
 const MM_MAX_MSG_LENGTH = 50;
@@ -45,7 +23,7 @@ const MM_HERO_WIDTH = 0.1;
 const MM_HERO_POS_X = 0.6;
 const MM_EDGE_GAP = 20;
 const MM_FINDG_SIZE = 0.3;
-const serverURL = "http://localhost:3000";
+const serverURL = `${window.location.protocol}//${window.location.hostname}:3000`;
 
 interface IMenuOptions {
   hero: number;
@@ -75,6 +53,7 @@ export class MainMenu extends Scene {
   options:      IMenuOptions;
   dialogue:     IDialogue;
   language:     string;
+  playerName:   string;
   window: {w: number, h: number, halfW: number, halfH: number};
   connectionAttempts: number;
 
@@ -87,8 +66,8 @@ export class MainMenu extends Scene {
       halfH: DF_GAME_HEIGHT / 2,
     };
     this.connectionAttempts = 1;
-    // get language setting
-    this.language = "es";
+    this.language = this.resolveLanguage();
+    this.playerName = this.resolvePlayerName();
     this.dialogue = IDictionaries.get(this.language)!;
     this.network = new PlayerNetwork();
     this.options = {
@@ -110,15 +89,10 @@ export class MainMenu extends Scene {
   create() {
     this.parseConfig();
     this.registry.set("g_config", this.config);
-    const background = this.add
-      .image(0, 0, this.config.maps[0].background.label)
-      .setOrigin(0, 0);
-    background.setScale(
-      this.window.w / background.width,
-      this.window.h / background.height,
-    );
-    const offlineMode =
-      new URLSearchParams(window.location.search).get("mode") === "offline";
+    this.registry.set("g_language", this.language);
+    const background = this.add.image(0, 0, this.config.maps[0].background.label).setOrigin(0,0);
+    background.setScale(this.window.w / background.width, this.window.h / background.height);
+    const offlineMode = new URLSearchParams(window.location.search).get("mode") === "offline";
     this.placeMessageBoard();
     this.createMenus();
     if (offlineMode) {
@@ -161,13 +135,18 @@ export class MainMenu extends Scene {
     if (this.scene.isSleeping(EScenes.game)) {
       this.scene.wake(EScenes.game);
       this.scene.wake(EScenes.UI);
-      this.scene.sleep();
-    } else this.scene.launch(EScenes.game, this.config.maps[this.options.map]);
-    this.scene.bringToTop();
-    this.network.sock.once("gameReady", () => {
+    }
+    else
+    {
+      this.scene.launch(EScenes.game, this.config.maps[this.options.map]);
+      this.scene.bringToTop();
+    }
+    this.network.sock.once("gameReady", () =>
+    {
       this.log(this.dialogue.MSG_GAME_START);
       this.setStatus(EPlayerGameStatus.game);
-      this.scene.sleep();
+      if (this.scene.isActive())
+        this.scene.sleep();
     });
   }
 
@@ -203,6 +182,30 @@ export class MainMenu extends Scene {
     }
   }
 
+  private resolveLanguage(): string
+  {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = params.get("lang")?.trim().toLowerCase();
+    const validLanguages = Array.from(IDictionaries.keys());
+    const fallback = window.localStorage.getItem("site-language")?.trim().toLowerCase() || IDictionaries.keys().next();
+    const selected = (validLanguages.includes(fromQuery ?? "") ? fromQuery : fallback) as string;
+    return validLanguages.includes(selected) ? selected : "en";
+  }
+
+  private resolvePlayerName(): string
+  {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = params.get("nickname")?.trim();
+    if (fromQuery)
+      return fromQuery;
+
+    const cachedName = window.localStorage.getItem("site-username")?.trim();
+    if (cachedName)
+      return cachedName;
+
+    return "Player";
+  }
+
   private createMenus()
   {
     this.gridMap = new MenuGrid(this, UI.compass, this.window.w * MM_HERO_WIDTH,
@@ -234,30 +237,13 @@ export class MainMenu extends Scene {
     };
     this.options.heroPos = heroPos;
     this.options.mapPos = mapPos;
-    this.buttonFind = new MenuButton(
-      this,
-      UI.find_game,
-      UI.font,
-      UI.color_aux,
-      this.window.w * MM_FINDG_SIZE,
-    );
-    this.buttonFind.setPosition(
-      this.window.halfW,
-      this.window.h * MM_HERO_POS_X,
-    );
+    this.buttonFind = new MenuButton(this, UI.find_game, this.window.w * MM_FINDG_SIZE, UI.font, UI.color_aux);
+    this.buttonFind.setPosition(this.window.halfW, this.window.h * MM_HERO_POS_X);
     this.buttonFind.setCallback(this.callbackFindButton, this);
     this.buttonFind.setText(this.dialogue.OFFLINE);
-    this.buttonLeave = new MenuButton(
-      this,
-      UI.find_game,
-      UI.font,
-      UI.color_aux,
-      this.window.w * MM_FINDG_SIZE,
-    );
-    const cancelPos = {
-      x: this.buttonFind.center.x,
-      y: this.buttonFind.center.y + this.buttonFind.image.height + MM_EDGE_GAP,
-    };
+    this.buttonLeave = new MenuButton(this, UI.find_game, this.window.w * MM_FINDG_SIZE, UI.font, UI.color_aux);
+    const cancelPos = { x: this.buttonFind.center.x,
+                        y: this.buttonFind.center.y + this.buttonFind.image.height + MM_EDGE_GAP};
     this.buttonLeave.setPosition(cancelPos.x, cancelPos.y);
     this.buttonLeave.setText(this.dialogue.LEAVE);
     this.buttonLeave.setCallback(this.callbackLeaveButton, this);
@@ -366,22 +352,6 @@ export class MainMenu extends Scene {
         this.network.sock.once("joinStatus", (status: number) => checkJoinStatus(status));
       }
     });
-    if (!this.updateStatus()) return;
-    this.network.sock.once("playerStatus", (status) => {
-      if (
-        status.state === EPlayerGameStatus.ready ||
-        status.state === EPlayerGameStatus.game
-      ) {
-        /* this.log(
-          this.dialogue.MSG_SEARCHING_FOR +
-            `:\n${gameTitles.map} - ${gameTitles.hero}`,
-        ); */
-        this.network.sock.emit("joinMatch", gameParams.map, gameParams.hero);
-        this.network.sock.once("joinStatus", (status: number) =>
-          checkJoinStatus(status),
-        );
-      } else this.stopGame();
-    });
   }
 
   private setStatus(status: EPlayerGameStatus) {
@@ -481,26 +451,11 @@ export class MainMenu extends Scene {
     const scale = (this.window.w * MM_MSGB_SIZE) / image.width;
     image.setScale(scale);
     image.setSize(image.width * scale, image.height * scale);
-    const offset = {
-      x: image.width * MM_MSG_POS_X,
-      y: image.height * MM_MSG_POS_Y,
-    };
-    const board = new TextBoard(
-      this,
-      image.x - offset.x,
-      image.y - offset.y,
-      MM_MAX_MSGS,
-      MM_MAX_MSG_LENGTH,
-      { ...DF_TEXT_PARAMS, fontSize: 18, align: "left" },
-    );
-    this.messages = {
-      board: board,
-      image: image,
-      x: offset.x,
-      y: offset.y,
-      width: image.width,
-      height: image.height,
-    };
+    const offset = {x: image.width * MM_MSG_POS_X, y: image.height * MM_MSG_POS_Y};
+    const board = new TextBoard(this, image.x - offset.x, image.y - offset.y,
+      MM_MAX_MSGS, MM_MAX_MSG_LENGTH, {...DF_TEXT_PARAMS, fontSize: 18, align: 'left'});
+    board.push(`${this.dialogue.MSG_WELCOME}, ${this.playerName}!`);
+    this.messages = {board: board, image: image, x: offset.x, y: offset.y, width: image.width, height: image.height};
   }
 
   private preloadTextures() {

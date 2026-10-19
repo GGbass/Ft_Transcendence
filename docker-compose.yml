@@ -134,7 +134,7 @@ services:
       - ./infrastructure/nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
 
   cadvisor:
-    image: ghcr.io/google/cadvisor:latest
+    image: ghcr.io/google/cadvisor:v0.49.2
     container_name: cadvisor
     privileged: true
     devices:

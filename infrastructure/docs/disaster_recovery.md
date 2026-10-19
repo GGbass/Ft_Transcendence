@@ -1,13 +1,14 @@
 # Disaster Recovery (DR) Plan — Transcendence
 
 ## 1. Objectives & Metrics
-- RPO (Recovery Point Objective): 24 hours (automated daily dumps) / On-demand before major updates.
+- RPO (Recovery Point Objective): depends on the frequency of manually executed backups / On-demand before major updates.
 - RTO (Recovery Time Objective): < 5 minutes to restore database service.
 
 ## 2. Backup Strategy
 - Format: Gzip-compressed MySQL SQL dumps (.sql.gz) created with `mysqldump`.
 - Location: ./backups/
 - Retention: 7-day rolling window handled by infrastructure/scripts/backup.sh.
+- Execution: manual; run `./infrastructure/scripts/backup.sh` from the project root when a backup is required.
 
 ## 3. Recovery Procedures
 

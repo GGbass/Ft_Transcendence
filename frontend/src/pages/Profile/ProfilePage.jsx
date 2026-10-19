@@ -17,7 +17,8 @@ import {
 } from "../../api/Match/matchStorage";
 import "./ProfilePage.css";
 
-include "index.jsx";
+/* import Imports from "index.jsx";
+ */
 
 const DEFAULT_AVATARS = [
 	"crystal_mouler.png",

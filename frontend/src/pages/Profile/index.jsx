@@ -1,1 +1,2 @@
-import Exp from "./Exp";
+import React from "react";
+import Profile from 

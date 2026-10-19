@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+.ExpCircle 
+{
+	@apply	relative
+			w-32
+			h-32
+			rounded-full
+			bg-blue-200
+			overflow-hidden;
+
+}
+
+.ExpCircleInner 
+{
+	@apply	absolute
+			inset-0
+			flex
+			items-center
+			justify-center;
+}

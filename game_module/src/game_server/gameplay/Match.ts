@@ -183,6 +183,7 @@ export class Match {
       const socket = this.network.getSock(socketId);
       socket?.removeAllListeners("input");
       socket?.removeAllListeners("playerReady");
+      this.network.leaveRoom(socketId, this.id);
     });
     this.playersMap.clear();
     this.playerSockets.clear();

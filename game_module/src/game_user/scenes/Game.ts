@@ -162,7 +162,8 @@ export class GameScene extends Scene
       this.reconcileSprites();
       this.sim.start();
       this.setNicknames(nickList);
-      this.scene.sleep(EScenes.mainMenu);
+      if (this.scene.isActive(EScenes.mainMenu))
+        this.scene.sleep(EScenes.mainMenu);
       this.network.sock.off("snapShot");
       this.network.sock.on("snapShot", (snapshot: Snapshot) => this.sim.setLastSnap(snapshot));
       this.network.sock.off("scores");

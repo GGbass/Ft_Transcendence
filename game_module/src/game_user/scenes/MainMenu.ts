@@ -1,11 +1,9 @@
 import { Scene } from 'phaser';
 import { GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
 import { PlayerNetwork } from '../player/PlayerNetwork';
-import { EPlayerActionTypes, G_AnimActionMap, PlayerConfig } from '@/game_common/gameobjects/Player';
+import { PlayerConfig } from '@/game_common/gameobjects/Player';
 import { ObjectConstructData } from '@/game_common/utility/Constructors';
-import { IPlayerParams } from '@/game_common/gameobjects/Player';
-import { IAttackProfile } from '@/game_common/gameobjects/PlayerActions';
-import { IAnimationData, IAnimationModes, IFrameData } from '@/game_common/animation/Animator';
+import { IFrameData } from '@/game_common/animation/Animator';
 import { DF_GAME_HEIGHT, DF_GAME_WIDTH, EScenes } from '@/game_common/main/main';
 import { UI } from './Preloader';
 import { TextBoard } from '../ui/TextBoard';
@@ -13,7 +11,7 @@ import { DF_TEXT_PARAMS, TextWindow } from './UIOverlay';
 import { MenuGrid } from '../ui/MenuGrid';
 import { MenuButton } from '../ui/Button';
 import { EPlayerGameStatus, IPlayerGameParams } from '@/game_common/network/Interfaces';
-import { IDialogue, IDialogueEnglish, IDictionaries } from '../ui/Dictionary';
+import { IDialogue, IDictionaries } from '../ui/Dictionary';
 import * as Parsers from '@/game_common/utility/Parsers';
 
 const MM_MAX_MSGS = 7;
@@ -25,7 +23,7 @@ const MM_HERO_WIDTH = 0.1;
 const MM_HERO_POS_X = 0.6;
 const MM_EDGE_GAP = 20;
 const MM_FINDG_SIZE = 0.3;
-const serverURL = "http://localhost:3000";
+const serverURL = `${window.location.protocol}//${window.location.hostname}:3000`;
 
 interface IMenuOptions
 {
@@ -128,16 +126,18 @@ export class MainMenu extends Scene
     {
       this.scene.wake(EScenes.game);
       this.scene.wake(EScenes.UI);
-      this.scene.sleep();
     }
     else
+    {
       this.scene.launch(EScenes.game, this.config.maps[this.options.map]);
-    this.scene.bringToTop();
+      this.scene.bringToTop();
+    }
     this.network.sock.once("gameReady", () =>
     {
       this.log(this.dialogue.MSG_GAME_START);
       this.setStatus(EPlayerGameStatus.game);
-      this.scene.sleep();
+      if (this.scene.isActive())
+        this.scene.sleep();
     });
   }
 
@@ -182,9 +182,9 @@ export class MainMenu extends Scene
   {
     const params = new URLSearchParams(window.location.search);
     const fromQuery = params.get("lang")?.trim().toLowerCase();
-    const fallback = window.localStorage.getItem("site-language")?.trim().toLowerCase() || "en";
-    const validLanguages = ["en", "es", "pt"];
-    const selected = validLanguages.includes(fromQuery ?? "") ? fromQuery : fallback;
+    const validLanguages = Array.from(IDictionaries.keys());
+    const fallback = window.localStorage.getItem("site-language")?.trim().toLowerCase() || IDictionaries.keys().next();
+    const selected = (validLanguages.includes(fromQuery ?? "") ? fromQuery : fallback) as string;
     return validLanguages.includes(selected) ? selected : "en";
   }
 
@@ -225,11 +225,11 @@ export class MainMenu extends Scene
     const mapPos = {x: mapSize.x / 2 + MM_EDGE_GAP, y: MM_EDGE_GAP + mapSize.y / 2};
     this.options.heroPos = heroPos;
     this.options.mapPos = mapPos;
-    this.buttonFind = new MenuButton(this, UI.find_game, UI.font, UI.color_aux, this.window.w * MM_FINDG_SIZE);
+    this.buttonFind = new MenuButton(this, UI.find_game, this.window.w * MM_FINDG_SIZE, UI.font, UI.color_aux);
     this.buttonFind.setPosition(this.window.halfW, this.window.h * MM_HERO_POS_X);
     this.buttonFind.setCallback(this.callbackFindButton, this);
     this.buttonFind.setText(this.dialogue.OFFLINE);
-    this.buttonLeave = new MenuButton(this, UI.find_game, UI.font, UI.color_aux, this.window.w * MM_FINDG_SIZE);
+    this.buttonLeave = new MenuButton(this, UI.find_game, this.window.w * MM_FINDG_SIZE, UI.font, UI.color_aux);
     const cancelPos = { x: this.buttonFind.center.x,
                         y: this.buttonFind.center.y + this.buttonFind.image.height + MM_EDGE_GAP};
     this.buttonLeave.setPosition(cancelPos.x, cancelPos.y);
@@ -350,7 +350,6 @@ export class MainMenu extends Scene
       else
         this.stopGame();
     });
-
   }
 
   private setStatus(status: EPlayerGameStatus)

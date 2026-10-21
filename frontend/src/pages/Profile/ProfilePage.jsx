@@ -17,8 +17,9 @@ import {
 } from "../../api/Match/matchStorage";
 import "./ProfilePage.css";
 
-/* import Imports from "index.jsx";
- */
+/* import Exp from "index.jsx"; */
+
+import Exp from "./Exp.jsx";
 
 const DEFAULT_AVATARS = [
 	"crystal_mouler.png",
@@ -797,6 +798,7 @@ function renderProfileContent({
 	currentTranslations,
 	isEditing,
 	setIsEditing,
+	Exp,
 
 	draftName,
 	setDraftName,
@@ -858,6 +860,7 @@ function renderProfileContent({
 					setIsEditing(true);
 				},
 			})}
+			<Exp />
 		{renderMatchHistory(
 			matchHistory,
 			currentTranslations
@@ -1158,6 +1161,7 @@ useEffect(() => {
 			isEditing,
 			setIsEditing,
 
+			Exp,
 			draftName,
 			setDraftName,
 			draftUsername,

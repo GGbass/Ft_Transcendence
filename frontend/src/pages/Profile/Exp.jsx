@@ -1,18 +1,35 @@
 import "./Exp.css";
 
-function renderExpCircle() {
+function	renderLevelLabel(level) {
+	return (
+		<div className="ExpLevel">
+			<span className="ExpLevelLabel">Lv</span>
+			<span className="ExpLevelNumber">{level}</span>
+		</div>
+	);
+}
+
+function	renderExpCircle(level) {
 	return (
 		<div className="ExpCircle">
 			<div className="ExpCircleInner">
-				<div className="ExpCircleFill"></div>
+				{renderLevelLabel(level)}
 			</div>
 		</div>
 	);
 }
 
-export default function Exp()
+export default function Exp({ })
 {
+	const level = 100;
+	const expPercent = 60;
+
 	return (
-		<div>{renderExpCircle()}</div>
+		<div
+			className="ExpContainer"
+			style={{ "--exp": `${expPercent}%` }}
+		>
+			{renderExpCircle(level)}
+		</div>
 	);
 }

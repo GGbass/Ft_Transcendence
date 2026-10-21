@@ -1,21 +1,59 @@
 @import "tailwindcss";
 
-.ExpCircle 
+.ExpContainer
 {
-	@apply	relative
-			w-32
-			h-32
-			rounded-full
-			bg-blue-200
-			overflow-hidden;
-
+	@apply	flex
+			items-center
+			justify-end;
 }
 
-.ExpCircleInner 
+.ExpCircle
 {
-	@apply	absolute
-			inset-0
-			flex
+	@apply	justify-center
+			w-12
+			h-12
+			p-1
+			-translate-y-17
+			rounded-full
+			shadow-lg
+			mr-149
+			;
+	background: conic-gradient(
+		var(--color-orange-500)
+		var(--exp),
+		var(--color-indigo-800) 0
+	);
+}
+
+.ExpCircleInner
+{
+	@apply	flex
 			items-center
-			justify-center;
+			justify-center
+			w-full
+			h-full
+			rounded-full
+			bg-indigo-950;
+}
+
+.ExpLevel
+{
+	@apply	flex
+			flex-col
+			items-center
+			leading-none;
+}
+
+.ExpLevelLabel
+{
+	@apply	text-xs
+			font-bold
+			text-yellow-400;
+}
+
+.ExpLevelNumber
+{
+	@apply	text-sm
+			font-bold
+			text-white;
 }

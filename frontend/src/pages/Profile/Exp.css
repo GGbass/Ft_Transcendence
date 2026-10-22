@@ -4,20 +4,27 @@
 {
 	@apply	flex
 			items-center
-			justify-end;
+			-translate-y-18;
 }
 
 .ExpCircle
 {
-	@apply	justify-center
-			w-12
-			h-12
-			p-1
-			-translate-y-17
+	@apply	z-10
+			flex
+			items-center
+			justify-center
+			w-8
+			h-8
+			p-0.5
+			-mr-4
+			/* my-22
+			-translate-y-38 */
 			rounded-full
 			shadow-lg
-			mr-149
-			;
+			sm:w-10
+			sm:h-10
+			lg:w-12
+			lg:h-12;
 	background: conic-gradient(
 		var(--color-orange-500)
 		var(--exp),
@@ -46,14 +53,56 @@
 
 .ExpLevelLabel
 {
-	@apply	text-xs
+	@apply	text-[8px]
 			font-bold
-			text-yellow-400;
+			text-yellow-400
+			sm:text-xs;
 }
 
 .ExpLevelNumber
 {
-	@apply	text-sm
+	@apply	text-xs
 			font-bold
-			text-white;
+			text-white
+			sm:text-sm
+			lg:text-base;
+}
+
+.ExpBar
+{
+	@apply	relative
+			flex
+			items-center
+			justify-center
+			w-40
+			h-4
+			pl-12 /* exp number inside bar */
+			overflow-hidden
+			rounded-full
+			bg-indigo-800
+			shadow-lg
+			sm:w-64
+			sm:h-4
+			lg:w-96
+			lg:h-5;
+}
+
+.ExpBarFill
+{
+	@apply	absolute
+			inset-y-0
+			left-0
+			bg-orange-500
+			duration-500;
+}
+
+.ExpBarText
+{
+	@apply	relative
+			z-10
+			text-[10px]
+			font-bold
+			text-white
+			sm:text-xs
+			lg:text-sm;
 }

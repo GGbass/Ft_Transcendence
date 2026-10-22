@@ -1,4 +1,16 @@
 import "./Exp.css";
+import {React, useState} from "react";
+import { EXP } from "./index.jsx";
+
+function	renderExpBar(expPercent, currentExp, totalExp)
+{
+	return (
+		<div className="ExpBar">
+			<span className="ExpBarFill" style={{ width: `${expPercent}%` }}></span>
+			<span className="ExpBarText">{currentExp} / {totalExp}</span>
+		</div>
+	);
+}
 
 function	renderLevelLabel(level) {
 	return (
@@ -21,8 +33,10 @@ function	renderExpCircle(level) {
 
 export default function Exp({ })
 {
-	const level = 100;
-	const expPercent = 60;
+	const	level = 100;
+	const	expPercent = 65;
+	const	currentExp = 1500;
+	const	totalExp = 2000;
 
 	return (
 		<div
@@ -30,6 +44,7 @@ export default function Exp({ })
 			style={{ "--exp": `${expPercent}%` }}
 		>
 			{renderExpCircle(level)}
+			{renderExpBar(expPercent, currentExp, totalExp)}
 		</div>
 	);
 }

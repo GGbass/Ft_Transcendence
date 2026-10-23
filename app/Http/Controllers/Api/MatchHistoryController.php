@@ -259,7 +259,12 @@ class MatchHistoryController extends Controller
 
         $matches = $entries->map(
             function ($entry) use ($user) {
-
+                $seconds = intdiv(
+                    $match->duration_ms ?? 0,
+                    1000);
+                $minutes = intdiv($seconds, 60);
+                $remainingSeconds =
+                $seconds % 60;
                 $match = $entry->match;
 
                 $opponent = $match
@@ -294,8 +299,13 @@ class MatchHistoryController extends Controller
                             'Y-m-d H:i'
                         ),
 
-                    'durationMs' =>
-                        $match->duration_ms,
+                    'durationMs' => $match->duration_ms,
+
+                    'duration' => sprintf(
+                        '%02d:%02d',
+                        intdiv((int) $match->duration_ms, 60000),
+                        intdiv((int) $match->duration_ms, 1000) % 60
+                    ),
 
                     'mode' =>
                         $match->mode,

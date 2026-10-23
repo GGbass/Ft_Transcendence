@@ -8,8 +8,7 @@ use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\FriendController;
 use App\Http\Controllers\Api\MatchController;
 use App\Http\Controllers\Api\MatchHistoryController;
-
-
+use App\Http\Controllers\Api\LeaderboardController;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
@@ -45,8 +44,7 @@ Route::middleware(['last.seen', 'auth:sanctum'
     Route::post(
         '/matches',
         [MatchController::class, 'store']
-    );
-    });
+    );});
 
     Route::middleware('auth:sanctum')->group(function () {
 
@@ -57,8 +55,12 @@ Route::middleware(['last.seen', 'auth:sanctum'
     
     Route::post(
         '/match-history',
-        [MatchHistoryController::class, 'store']
+        [MatchHistoryController::class, 'store']);});
+
+
+    Route::middleware('auth:sanctum')->get(
+        '/leaderboard',
+        [LeaderboardController::class, 'index']
     );
-});
-    
+        
 });

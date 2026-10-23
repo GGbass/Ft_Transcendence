@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Storage;
-
+use App\Models\UserGameStat;
 
 class ProfileController extends Controller
 {
@@ -14,6 +14,20 @@ class ProfileController extends Controller
     public function show(Request $request)
     {
         $user = $request->user();
+
+        $stats = UserGameStat::firstOrCreate(
+            ['user_id' => $user->id],
+            [
+                'games_played' => 0,
+                'wins' => 0,
+                'losses' => 0,
+                'kills' => 0,
+                'deaths' => 0,
+                'experience' => 0,
+                'level' => 1,
+                'rating' => 1000,
+            ]
+        );
 
         return response()->json([
             'id' => $user->id,
@@ -24,14 +38,18 @@ class ProfileController extends Controller
 
             'is_online' =>
                 $user->last_seen_at !== null &&
-                $user->last_seen_at->gt(
-                    now()->subMinutes(2)
-                ),
+                $user->last_seen_at->gt(now()->subMinutes(2)),
 
             'last_seen_at' => $user->last_seen_at,
 
-            'wins' => 0,
-            'losses' => 0,
+            'games_played' => $stats->games_played,
+            'wins' => $stats->wins,
+            'losses' => $stats->losses,
+            'kills' => $stats->kills,
+            'deaths' => $stats->deaths,
+            'experience' => $stats->experience,
+            'level' => $stats->level,
+            'rating' => $stats->rating,
 
             'two_factor_enabled' =>
                 $user->two_factor_secret !== null &&

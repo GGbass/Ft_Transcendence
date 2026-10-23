@@ -6,6 +6,10 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\TwoFactorController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\FriendController;
+use App\Http\Controllers\Api\MatchController;
+use App\Http\Controllers\Api\MatchHistoryController;
+
+
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
@@ -35,5 +39,26 @@ Route::middleware(['last.seen', 'auth:sanctum'
     Route::post('/friends',[FriendController::class, 'store']);
 
     Route::delete('/friends/{friend}',[FriendController::class, 'destroy']);
+
+    Route::middleware('auth:sanctum')->group(function () {
+
+    Route::post(
+        '/matches',
+        [MatchController::class, 'store']
+    );
+    });
+
+    Route::middleware('auth:sanctum')->group(function () {
+
+    Route::get(
+        '/match-history',
+        [MatchHistoryController::class, 'index']
+    );
+    
+    Route::post(
+        '/match-history',
+        [MatchHistoryController::class, 'store']
+    );
+});
     
 });

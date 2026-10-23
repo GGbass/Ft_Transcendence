@@ -1,15 +1,9 @@
-import React, { useMemo, useState } from "react";
+import React, {useEffect, useMemo, useState,} from "react";
+
 import { translations } from "../../lib/translations";
 import PageBackground from "../../components/imgs/PageBackground/HomeBackground.jsx";
+import { getLeaderboard } from "../../api/Leaderboard/leaderboard.js";
 import "./LeaderBoard.css";
-
-// TODO: replace with data from /api/leaderboard
-const players = [
-	{ id: 1, name: "Gonzo", wins: 42, losses: 8, matches: 9800, kills: 500 },
-	{ id: 2, name: "Player2", wins: 35, losses: 12, matches: 8450, kills: 450 },
-	{ id: 3, name: "Player3", wins: 28, losses: 15, matches: 7100, kills: 400 },
-	{ id: 4, name: "Player4", wins: 20, losses: 20, matches: 5300, kills: 350 },
-];
 
 const podiumStyles = ["RankGold", "RankSilver", "RankBronze"];
 const sortableKeys = ["wins", "losses", "matches", "kills"];
@@ -105,18 +99,67 @@ export default function LeaderBoard({ selectedLanguage })
 	const currentTranslations = translations[selectedLanguage.code];
 	const t = currentTranslations.leaderboard;
 
+	const [players, setPlayers] = useState([]);
+	const [isLoading, setIsLoading] = useState(true);
+	const [error, setError] = useState("");
+
 	const [sortKey, setSortKey] = useState("matches");
 	const [isDescending, setIsDescending] = useState(true);
 
+	useEffect(() => {
+		async function loadLeaderboard()
+		{
+			try
+			{
+				const data = await getLeaderboard();
+
+				console.log("LEADERBOARD FROM LARAVEL:", data);
+
+				setPlayers(data);
+				setError("");
+			}
+			catch (error)
+			{
+				console.error(
+					"LEADERBOARD ERROR:",
+					error
+				);
+
+				setError(
+					error.message ||
+					"Unable to load leaderboard"
+				);
+			}
+			finally
+			{
+				setIsLoading(false);
+			}
+		}
+
+		loadLeaderboard();
+	}, []);
+
 	const sortedPlayers = useMemo(
-		() => sortPlayers(players, sortKey, isDescending),
-		[sortKey, isDescending],
+		() => sortPlayers(
+			players,
+			sortKey,
+			isDescending
+		),
+		[
+			players,
+			sortKey,
+			isDescending
+		],
 	);
 
 	function handleSort(key)
 	{
 		if (key === sortKey)
-			setIsDescending((prev) => !prev);
+		{
+			setIsDescending(
+				(prev) => !prev
+			);
+		}
 		else
 		{
 			setSortKey(key);
@@ -124,12 +167,50 @@ export default function LeaderBoard({ selectedLanguage })
 		}
 	}
 
+	if (isLoading)
+	{
+		return (
+			<PageBackground>
+				<section className="LeaderBoardSection">
+					<p>Loading leaderboard...</p>
+				</section>
+			</PageBackground>
+		);
+	}
+
+	if (error)
+	{
+		return (
+			<PageBackground>
+				<section className="LeaderBoardSection">
+					<p className="ErrorMessage">
+						{error}
+					</p>
+				</section>
+			</PageBackground>
+		);
+	}
+
 	return (
 		<PageBackground>
 			<section className="LeaderBoardSection">
-				<h1 className="LeaderBoardTitle">{t.title}</h1>
-				{renderSortButtons(t, sortKey, handleSort)}
-				{renderTable(t, sortedPlayers, sortKey, isDescending, handleSort)}
+				<h1 className="LeaderBoardTitle">
+					{t.title}
+				</h1>
+
+				{renderSortButtons(
+					t,
+					sortKey,
+					handleSort
+				)}
+
+				{renderTable(
+					t,
+					sortedPlayers,
+					sortKey,
+					isDescending,
+					handleSort
+				)}
 			</section>
 		</PageBackground>
 	);

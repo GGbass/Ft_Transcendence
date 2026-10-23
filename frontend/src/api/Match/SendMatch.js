@@ -5,6 +5,7 @@ import { saveStoredLastMatch } from "./matchStorage";
 import { normalizeMatchResult } from "./normalizeMatchResult";
 
 /** POST a finished match (raw game result + normalized summary fields) to Laravel. */
+
 export async function sendMatchResult(matchResult) {
 	const xsrfToken = await getCsrfToken();
 	const payloadToSend = normalizeMatchResult(matchResult);
@@ -21,12 +22,35 @@ export async function sendMatchResult(matchResult) {
 		body: JSON.stringify(payloadToSend),
 	});
 
-	const payload = await response.json().catch(() => null);
+	const payload = await response
+		.json()
+		.catch(() => null);
+
+	console.log(
+		"MATCH POST STATUS:",
+		response.status
+	);
+
+	console.log(
+		"MATCH POST RESPONSE:",
+		payload
+	);
+
+	console.log(
+		"MATCH POST BODY:",
+		payloadToSend
+	);
 
 	if (!response.ok) {
 		throw Object.assign(
-			new Error(payload?.message || "Failed to send match result"),
-			{ payload, status: response.status },
+			new Error(
+				payload?.message ||
+				`Failed to send match result (${response.status})`
+			),
+			{
+				payload,
+				status: response.status,
+			},
 		);
 	}
 

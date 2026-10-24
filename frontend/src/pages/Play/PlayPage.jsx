@@ -22,7 +22,7 @@ async function checkGameReachable() {
 	// means nothing is listening on the published game frontend origin.
 	await fetch(GAME_FRONTEND_ORIGIN, {
 		mode: "no-cors",
-		signal: AbortSignal.timeout(800),
+		signal: AbortSignal.timeout(5000),
 	});
 }
 
@@ -108,7 +108,6 @@ export default function PlayPage({ selectedLanguage }) {
 
 	return (
 		<PageBackground>
-			{/* <FriendPanel selectedLanguage={selectedLanguage}></FriendPanel> */}
 			<div className="PlayPage">
 				<h1>{currentTranslations.navPlay}</h1>
 				<p> </p>

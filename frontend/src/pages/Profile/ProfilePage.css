@@ -130,7 +130,7 @@
 /* Edit profile */
 
 .EditProfileButton {
-	@apply flex mb-6 mt-2 px-6.5 py-0.5 rounded-lg border border-indigo-400/60
+	@apply flex mb-8 mt-4 px-4 py-0.5 w-32 rounded-lg border border-indigo-400/60
 		bg-indigo-950/70 text-sm font-semibold text-white cursor-pointer
 		duration-1000 hover:bg-orange-600 hover:border-orange-400;
 }

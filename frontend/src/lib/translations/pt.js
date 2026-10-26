@@ -172,7 +172,7 @@ export default {
 	friendsTitle: "Amigos",
 	noFriends: "Ainda não há amigos.",
 	friendsEmpty: "Ainda não há amigos",
-	friendStatus: { online: "Online", ingame: "Em jogo", offline: "Offline" },
+	friendStatus: { online: "Online", ingame: "Em jogo", offline: "Desconectado" },
 	friendAddPlaceholder: "Adicione um amigo pelo nome de usuário",
 	friendAddButton: "Adicionar",
 	friendAddFailed: "Não foi possível adicionar esse amigo. Tente novamente.",
@@ -191,5 +191,12 @@ export default {
 
 	/* Footer*/
 	school: "42 Madrid Fundación Telefónica",
+	footerTagline: "Elementals",
+	footerNavLabel: "Navegação do rodapé",
+	footerRights: "Todos os direitos reservados.",
+	navHome: "Início",
+	navLeaderboard: "Classificação",
+	navPrivacy: "Política de Privacidade",
+	navTerms: "Termos de Serviço",
 	/*Footer ends*/
 };

@@ -1,70 +1,75 @@
-@import "tailwindcss";
+/* Footer.css */
+@reference "tailwindcss";
 
-.footer 
+.FooterSection
 {
 	@apply	w-full
 			p-6
+			bg-indigo-950
 			border-t
-			border-slate-600
-			bg-slate-800;
+			border-indigo-800;
 }
 
-.footer .container
+.FooterContainer
 {
 	@apply	flex
 			flex-col
 			items-center
 			justify-center
-			gap-6;
+			gap-6
+			mx-auto
+			max-w-6xl;
 }
 
-.footer-content
+.FooterBrand
 {
 	@apply	flex
 			flex-col
+			items-center
 			gap-1;
 }
 
-.footer-title
+.FooterTitle
 {
 	@apply	text-lg
-			font-semibold;
+			font-semibold
+			text-yellow-400;
 }
 
-.footer-description,
-.footer-bottom p
+.FooterSubtitle
 {
-	@apply text-sm
-			text-slate-400;
+	@apply	text-sm
+			text-indigo-300;
 }
 
-.footer-description
-{
-
-	color: var(--footer-muted, #aaa);
-}
-
-.footer-links
+.FooterLinks
 {
 	@apply	flex
 			flex-wrap
+			justify-center
 			gap-4;
 }
 
-.footer-links a
+.FooterLink
 {
 	@apply	text-sm
+			text-indigo-200
 			transition-colors
-			duration-500;
+			duration-500
+			hover:text-orange-500;
 }
 
-.footer-links a:hover {
-    color: var(--footer-accent, #fff);
+.FooterBottom
+{
+	@apply	w-full
+			pt-4
+			text-center
+			border-t
+			border-indigo-900;
 }
 
-.footer-bottom {
-    padding-top: 16px;
-    border-top: 1px solid var(--footer-border, #333);
-    color: var(--footer-muted, #aaa);
+.FooterCopyright
+{
+	@apply	text-sm
+			text-indigo-400;
 }
-

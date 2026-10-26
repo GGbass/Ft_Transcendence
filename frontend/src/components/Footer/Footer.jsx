@@ -1,38 +1,33 @@
+import { Link } from "react-router-dom";
+import "./Footer.css";
+import React from "react";
 
-import React from 'react';
-import './Footer.css';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-
-const navLinks = [
-	{ href: '/', key: 'navHome' },
-	{ href: '/login', key: 'navLogin' },
-	{ href: '/register', key: 'navRegister' },
-	{ href: '/leaderboard', key: 'navLeaderboard' },
+const FOOTER_LINKS = [
+	{ to: "/", key: "navHome" },
+	{ to: "/leaderboard", key: "navLeaderboard" },
+/* 	{ to: "/privacy", key: "navPrivacy" },
+	{ to: "/terms", key: "navTerms" }, */
 ];
 
-function renderFooterContent(currentTranslations)
+function renderFooterBrand(currentTranslations)
 {
-    return (
-        <div className="footer-content">
-            <h3 className="footer-title">
-                Ft Transcendence
-            </h3>
-            <p className="footer-description">
-                Elementals
-            </p>
-        </div>
-    );
+	return (
+		<div className="FooterBrand">
+			<h3 className="FooterTitle">Ft Transcendence</h3>
+			<p className="FooterSubtitle">{currentTranslations.footerTagline}</p>
+		</div>
+	);
 }
 
 function renderFooterLinks(currentTranslations)
 {
 	return (
-		<nav className="footer-links" aria-label="Footer navigation">
-		{/* {	{navLinks.map(link => (
-				<a key={link.key} href={link.href}>
+		<nav className="FooterLinks" aria-label={currentTranslations.footerNavLabel}>
+			{FOOTER_LINKS.map((link) => (
+				<Link key={link.key} to={link.to} className="FooterLink">
 					{currentTranslations[link.key]}
-				</a>
-			))}} */}
+				</Link>
+			))}
 		</nav>
 	);
 }
@@ -40,30 +35,23 @@ function renderFooterLinks(currentTranslations)
 function renderFooterBottom(currentTranslations)
 {
 	return (
-		<div className="footer-bottom">
-			<p>
-				© {new Date().getFullYear()} Ft Transcendence Elementals.
+		<div className="FooterBottom">
+			<p className="FooterCopyright">
+				© {new Date().getFullYear()} Ft Transcendence Elementals. {currentTranslations.footerRights}
 			</p>
 		</div>
-	);
-}
-
-function renderFooter(currentTranslations)
-{
-	return (
-		<footer className="footer">
-			<div className="container">
-				{renderFooterContent(currentTranslations)}
-				{renderFooterLinks(currentTranslations)}
-				{renderFooterBottom(currentTranslations)}
-			</div>
-		</footer>
 	);
 }
 
 export default function Footer({ currentTranslations })
 {
 	return (
-		renderFooter(currentTranslations)
+		<footer className="FooterSection">
+			<div className="FooterContainer">
+				{renderFooterBrand(currentTranslations)}
+				{renderFooterLinks(currentTranslations)}
+				{renderFooterBottom(currentTranslations)}
+			</div>
+		</footer>
 	);
 }

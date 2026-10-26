@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { translations } from "../../lib/translations";
 import PageBackground from "../../components/imgs/PageBackground/HomeBackground.jsx";
-import footer from "../../components/Footer/Footer.jsx";
+import Footer from "../../components/Footer/Footer.jsx";
 import "./HomePage.css";
 
 import MoulerGif from "../../../images/crystal_mauler.gif";
@@ -117,7 +117,7 @@ export default function HomePage({ selectedLanguage }) {
 			{renderRosterSection(currentTranslations)}
 			{renderFeaturesSection(currentTranslations)}
 			{renderCtaSection(currentTranslations)}
-			{footer(currentTranslations)}
+			<Footer currentTranslations={currentTranslations} />
 		</PageBackground>
 	);
 }

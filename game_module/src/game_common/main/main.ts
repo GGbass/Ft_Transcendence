@@ -1,13 +1,9 @@
 import { GameScene } from '../../game_user/scenes/Game';
 import { MainMenu } from '../../game_user/scenes/MainMenu';
-import { AUTO, Game } from 'phaser';
 import { Preloader } from '../../game_user/scenes/Preloader';
 import { OfflinePreview } from '@/game_user/scenes/OfflinePreview.ts';
 import { UIScene } from '@/game_user/scenes/UIOverlay.ts';
 import * as Phaser from 'phaser'
-
-//  Find out more information about the Game Config at:
-//  https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig
 
 export const DF_GAME_WIDTH: number = 1280;
 export const DF_GAME_HEIGHT: number = 720;
@@ -21,7 +17,7 @@ export const enum EScenes {
 }
 
 const config: Phaser.Types.Core.GameConfig = {
-  type: AUTO,
+  type: Phaser.AUTO,
   width: DF_GAME_WIDTH,
   height: DF_GAME_HEIGHT,
   pixelArt: true,
@@ -54,7 +50,7 @@ const config: Phaser.Types.Core.GameConfig = {
 };
 
 const StartGame = (parent: string) => {
-  return new Game({ ...config, parent });
+  return new Phaser.Game({ ...config, parent });
 };
 
 export default StartGame;

@@ -44,18 +44,16 @@ export function getStoredLanguageCode() {
   if (typeof window === "undefined") {
     return "en";
   }
-
   const savedCode = window.localStorage.getItem(SITE_LANGUAGE_STORAGE_KEY);
   return savedCode || "en";
 }
 
 export function getStoredUsername() {
   if (typeof window === "undefined") {
-    return "Player";
+    return null;
   }
-
-  const username = window.localStorage.getItem(SITE_USERNAME_STORAGE_KEY)?.trim();
-  return username || "Player";
+  const username = window.localStorage.getItem(SITE_USERNAME_STORAGE_KEY);
+  return username ? username.trim() : null;
 }
 
 export function apiUrl(path) {
@@ -65,6 +63,8 @@ export function apiUrl(path) {
 export function gameFrontendUrl(path = "/") {
   const url = new URL(`${GAME_FRONTEND_ORIGIN}${normalizePath(path)}`);
   url.searchParams.set("lang", getStoredLanguageCode());
-  url.searchParams.set("nickname", getStoredUsername());
+  const storedName = getStoredUsername();
+  if (storedName)
+    url.searchParams.set("nickname", getStoredUsername());
   return url.toString();
 }

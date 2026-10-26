@@ -121,14 +121,14 @@ export class PlayerNetwork {
   private getPlayerToken(): string
   {
     const params = new URLSearchParams(window.location.search);
-    const nicknameFromQuery = params.get("nickname")?.trim();
+    const nicknameFromQuery: string | null = params.get("nickname");
     if (nicknameFromQuery)
     {
       window.localStorage.setItem(PlayerNetwork.playerTokenKey, nicknameFromQuery);
       return nicknameFromQuery;
     }
 
-    const frontendUsername = window.localStorage.getItem(PlayerNetwork.frontendUsernameKey)?.trim();
+    const frontendUsername = window.localStorage.getItem(PlayerNetwork.frontendUsernameKey);
     if (frontendUsername)
     {
       window.localStorage.setItem(PlayerNetwork.playerTokenKey, frontendUsername);

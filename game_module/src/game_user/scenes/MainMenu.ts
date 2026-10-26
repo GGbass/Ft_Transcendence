@@ -305,11 +305,7 @@ export class MainMenu extends Scene {
     this.network.setCallback("open", this.callbackConnectionSuccess, this);
     this.network.setCallback("close", this.callbackConnectionLost, this);
     this.network.setCallback("error", this.callbackConnectionFail, this);
-    this.network.setCallback(
-      "reconnect_attempt",
-      this.callbackReconnectFail,
-      this,
-    );
+    this.network.setCallback("reconnect_attempt", this.callbackReconnectFail, this);
     this.log(this.dialogue.MSG_CONNECTING);
     this.setStatus(EPlayerGameStatus.connectingServer);
     this.network.connect(serverURL); //should be replaced in settings
@@ -455,7 +451,6 @@ export class MainMenu extends Scene {
     const offset = {x: image.width * MM_MSG_POS_X, y: image.height * MM_MSG_POS_Y};
     const board = new TextBoard(this, image.x - offset.x, image.y - offset.y,
       MM_MAX_MSGS, MM_MAX_MSG_LENGTH, {...DF_TEXT_PARAMS, fontSize: 18, align: 'left'});
-    board.push(`${this.dialogue.MSG_WELCOME}, ${this.playerName}!`);
     this.messages = {board: board, image: image, x: offset.x, y: offset.y, width: image.width, height: image.height};
   }
 

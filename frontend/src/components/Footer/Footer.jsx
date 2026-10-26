@@ -5,9 +5,22 @@ import React from "react";
 const FOOTER_LINKS = [
 	{ to: "/", key: "navHome" },
 	{ to: "/leaderboard", key: "navLeaderboard" },
-/* 	{ to: "/privacy", key: "navPrivacy" },
-	{ to: "/terms", key: "navTerms" }, */
+	{ to: "/privacy", key: "navPrivacy" },
+	{ to: "/terms", key: "navTerms" },
 ];
+
+function renderFooterTools(currentTranslations)
+{
+	return (
+		<div className="FooterTools">
+			<p className="ToolTitle">{currentTranslations.featuresTitle}</p>
+			<p className="ToolElement">{currentTranslations.features[0].title}</p>
+			<p className="ToolElement">{currentTranslations.features[1].title}</p>
+			<p className="ToolElement">{currentTranslations.features[2].title}</p>
+			<p className="ToolElement">{currentTranslations.features[3].title}</p>
+		</div>
+	);
+}
 
 function renderFooterBrand(currentTranslations)
 {
@@ -51,6 +64,7 @@ export default function Footer({ currentTranslations })
 				{renderFooterBrand(currentTranslations)}
 				{renderFooterLinks(currentTranslations)}
 				{renderFooterBottom(currentTranslations)}
+				{/* {renderFooterTools(currentTranslations)} */}
 			</div>
 		</footer>
 	);

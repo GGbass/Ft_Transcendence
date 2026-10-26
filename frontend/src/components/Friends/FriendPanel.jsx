@@ -220,6 +220,7 @@ export default function FriendPanel({ selectedLanguage,})
 	// Portal to body: the header's backdrop-blur makes it the containing block
 	// of fixed descendants, which pushed the panel out of the viewport.
 	return createPortal(
+		<div className="FriendStack">
 		<aside className={panelClass}>
 			{renderToggle(
 				isOpen,
@@ -269,16 +270,14 @@ export default function FriendPanel({ selectedLanguage,})
 						}
 					/>
 				</div>
-
-				<div className="NotificationWrapper">
-					<NotificationPanel
-						selectedLanguage={
-							selectedLanguage
-						}
-					/>
-				</div>
 			</div>
-		</aside>,
+		</aside>
+		<NotificationPanel
+			selectedLanguage={
+				selectedLanguage
+			}
+		/>
+		</div>,
 		document.body
 	);
 }

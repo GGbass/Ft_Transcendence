@@ -1,10 +1,20 @@
 @import "tailwindcss";
 @reference "../../index.css";
 
-.FriendPanel {
+/* Fixed column: the notification panel flows below the friend panel as it grows */
+.FriendStack {
 	@apply fixed
 		right-0
 		top-24 /* match header height */
+		z-40
+		flex
+		flex-col
+		items-end
+		gap-4;
+}
+
+.FriendPanel {
+	@apply relative
 		flex
 		items-start
 		duration-500;
@@ -80,6 +90,8 @@
 .FriendList {
 	@apply flex
 		flex-col
+		max-h-72 /* ~5 friends, then scroll */
+		overflow-y-auto
 		gap-2
 		p-2
 		border

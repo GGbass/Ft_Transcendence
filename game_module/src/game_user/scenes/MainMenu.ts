@@ -110,15 +110,15 @@ export class MainMenu extends Scene {
       );
       this.connectToServer();
     });
-    this.events.on(
-      "wake",
-      (_sys: Phaser.Scenes.Systems, data?: { gameEnded: boolean }) => {
-        this.updateStatus();
-        if (data?.gameEnded) {
-          this.setStatus(EPlayerGameStatus.ready);
-          this.log(this.dialogue.MSG_GAME_END);
-        }
-      },
+    this.events.on("wake", (_sys: Phaser.Scenes.Systems, data?: { gameEnded: boolean }) =>
+    {
+      this.updateStatus();
+      if (data?.gameEnded)
+      {
+        this.setStatus(EPlayerGameStatus.ready);
+        this.log(this.dialogue.MSG_GAME_END);
+      }
+    },
       this,
     );
   }

@@ -25,7 +25,8 @@ const R_TIMER_POS = 0.011;
 const R_TIMER_SIZE = 0.030;
 const R_TEXT_OFFSETX = 0.71;
 const R_TEXT_OFFSETY = 0.03;
-const R_BUTTON_SIZE = 0.12;
+const R_BUTTON_SIZE = 0.10;
+const R_BUTTON_POS = 0.20;
 const R_CHARGE_SIZE = 0.06;
 const R_SCORE_SIZE = 0.3;
 const R_SCORE_ALPHA = 0.8;
@@ -92,10 +93,12 @@ export class UIScene extends Phaser.Scene
   chargeCounter:  UICounter;
   leaderBoard:  ListBoard[];
   controls?: ButtonCross[];
+  isTouch: boolean;
   moveDown: boolean[];
   messages: TextWindow;
   buttonMenu: MenuButton;
   buttonMusic: MenuButton;
+  buttonScreen: MenuButton;
   music: Phaser.Sound.BaseSound;
   dialogue: IDialogue;
   nickList: Map<number, string>;
@@ -120,6 +123,9 @@ export class UIScene extends Phaser.Scene
   create()
   {
     console.log("ui create called");
+    this.isTouch = (navigator.maxTouchPoints > 0);
+    if (this.isTouch)
+      this.placeControlButtons();
     this.placeBars();
     this.placeIcons();
     this.placeTimer();
@@ -127,8 +133,6 @@ export class UIScene extends Phaser.Scene
     this.placeMenuButtons();
     this.placeCharges();
     this.placeScores();
-    if (navigator.maxTouchPoints > 0)
-      this.placeControlButtons();
     this.createAudio();
     if (this.network)
       this.addNetworkListeners();
@@ -165,16 +169,26 @@ export class UIScene extends Phaser.Scene
   {
     this.buttonMenu = new MenuButton(this, UI.find_game, this.window.w * R_BUTTON_SIZE, UI.font, UI.color_aux);
     this.buttonMusic = new MenuButton(this, UI.find_game, this.window.w * R_BUTTON_SIZE, UI.font, UI.color_aux);
-    const posX = this.window.w - R_EDGE_OFFSET - this.buttonMenu.image.width / 2;
-    const posY = this.window.h - R_EDGE_OFFSET - this.buttonMenu.image.height / 2;
+    this.buttonScreen = new MenuButton(this, UI.find_game, this.window.w * R_BUTTON_SIZE, UI.font, UI.color_aux);
+    let posX = this.window.w - R_EDGE_OFFSET - this.buttonMenu.image.width / 2;
+    let posY = this.window.h - R_EDGE_OFFSET - this.buttonMenu.image.height / 2;
+    if (this.isTouch)
+    {
+      posX = this.window.w * R_BUTTON_POS + this.buttonMenu.image.width / 2;
+      posY = R_EDGE_OFFSET + this.buttonMenu.image.height * 2.3 + 10;
+    }
     this.buttonMenu.setPosition(posX, posY);
     this.buttonMusic.setPosition(posX, posY - 5 - this.buttonMusic.image.height);
+    this.buttonScreen.setPosition(posX, posY - 10 - this.buttonMusic.image.height * 2);
     this.buttonMenu.setText(this.dialogue.LEAVE);
     this.buttonMusic.setText(this.dialogue.MUSIC + ": " + this.dialogue.ON);
+    this.buttonScreen.setText(this.dialogue.FULLSCREEN + ": " + this.dialogue.OFF);
     this.buttonMenu.setVisible(true);
     this.buttonMusic.setVisible(true);
+    this.buttonScreen.setVisible(true);
     this.buttonMenu.setCallback(this.callbackMenu, this);
     this.buttonMusic.setCallback(this.callbackMusicToggle, this);
+    this.buttonScreen.setCallback(this.callbackFullscreen, this);
   }
 
   private placeHUDElement(label: string): Phaser.GameObjects.Image
@@ -419,6 +433,18 @@ export class UIScene extends Phaser.Scene
       this.network.sock.emit("leaveMatch");
   }
 
+  callbackFullscreen()
+  {
+    const isOn = !this.scale.isFullscreen;
+    this.scale.toggleFullscreen();
+    let text = this.dialogue.FULLSCREEN + ": ";
+    if (isOn)
+      text += this.dialogue.ON;
+    else
+      text += this.dialogue.OFF;
+    this.buttonScreen.setText(text);
+  }
+
   callbackOnShutdown()
   {
     console.log("ui shutdown called");
@@ -443,6 +469,8 @@ export class UIScene extends Phaser.Scene
     this.buttonMenu = undefined as any;
     this.buttonMusic?.destroy();
     this.buttonMusic = undefined as any;
+    this.buttonScreen?.destroy();
+    this.buttonScreen = undefined as any;
     this.chargeCounter?.destroy();
     this.chargeCounter = undefined as any;
     this.messages?.board?.destroy();

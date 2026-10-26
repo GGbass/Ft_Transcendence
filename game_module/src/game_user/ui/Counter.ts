@@ -76,7 +76,7 @@ export class UICounter
   {
     if (count < 0 || count > this.params.max || this.params.count === count)
       return ;
-    console.log("counter", count, this.params.count);
+    console.log("counter", count, this.params.count, this.params.max);
     this.params.count = count;
     if (count === 0 && this.anim)
       this.anim.play(this.animModes["idle"].label).setVisible(true);

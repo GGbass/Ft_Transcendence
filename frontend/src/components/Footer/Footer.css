@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+.footer 
+{
+	@apply	w-full
+			p-6
+			border-t
+			border-slate-600
+			bg-slate-800;
+}
+
+.footer .container
+{
+	@apply	flex
+			flex-col
+			items-center
+			justify-center
+			gap-6;
+}
+
+.footer-content
+{
+	@apply	flex
+			flex-col
+			gap-1;
+}
+
+.footer-title
+{
+	@apply	text-lg
+			font-semibold;
+}
+
+.footer-description,
+.footer-bottom p
+{
+	@apply text-sm
+			text-slate-400;
+}
+
+.footer-description
+{
+
+	color: var(--footer-muted, #aaa);
+}
+
+.footer-links
+{
+	@apply	flex
+			flex-wrap
+			gap-4;
+}
+
+.footer-links a
+{
+	@apply	text-sm
+			transition-colors
+			duration-500;
+}
+
+.footer-links a:hover {
+    color: var(--footer-accent, #fff);
+}
+
+.footer-bottom {
+    padding-top: 16px;
+    border-top: 1px solid var(--footer-border, #333);
+    color: var(--footer-muted, #aaa);
+}
+

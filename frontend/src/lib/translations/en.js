@@ -184,4 +184,7 @@ export default {
 		decline: "Decline",
 		dismiss: "Dismiss",
 	},
+	/* Footer*/
+	school: "42 School",
+	/*Footer ends*/
 };

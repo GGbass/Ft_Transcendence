@@ -188,4 +188,8 @@ export default {
 		dismiss: "Dispensar",
 	},
 	/* notifications end */
+
+	/* Footer*/
+	school: "42 Madrid Fundación Telefónica",
+	/*Footer ends*/
 };

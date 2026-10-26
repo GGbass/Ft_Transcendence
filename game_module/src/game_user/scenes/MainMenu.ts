@@ -188,22 +188,21 @@ export class MainMenu extends Scene {
     const params = new URLSearchParams(window.location.search);
     const fromQuery = params.get("lang")?.trim().toLowerCase();
     const validLanguages = Array.from(IDictionaries.keys());
-    const fallback = window.localStorage.getItem("site-language")?.trim().toLowerCase() || IDictionaries.keys().next();
+    const fallback = window.localStorage.getItem("site-language") || IDictionaries.keys().next().value;
     const selected = (validLanguages.includes(fromQuery ?? "") ? fromQuery : fallback) as string;
-    return validLanguages.includes(selected) ? selected : "en";
+    return selected;
   }
 
   private resolvePlayerName(): string
   {
     const params = new URLSearchParams(window.location.search);
-    const fromQuery = params.get("nickname")?.trim();
+    const fromQuery = params.get("nickname");
     if (fromQuery)
-      return fromQuery;
+      return fromQuery.trim();
 
-    const cachedName = window.localStorage.getItem("site-username")?.trim();
+    const cachedName = window.localStorage.getItem("site-username");
     if (cachedName)
-      return cachedName;
-
+      return cachedName.trim();
     return "Player";
   }
 

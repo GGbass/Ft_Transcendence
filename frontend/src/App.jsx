@@ -3,7 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 
 import Header from "./components/Header/Header.jsx";
 import { AuthContext } from "./context/AuthProvider.jsx";
-import { languages } from "./lib/translations";
+import { languages, translations } from "./lib/translations";
 
 import HomePage from "./pages/Home/HomePage.jsx";
 import RegisterPage from "./pages/Register/RegisterPage.jsx";
@@ -12,6 +12,8 @@ import LoginPage from "./pages/Login/LoginPage.jsx";
 import ProfilePage from "./pages/Profile/ProfilePage.jsx";
 import TwoFactorPage from "./pages/TwoFactor/TwoFactorPage.jsx";
 import Leaderboard from "./pages/LeaderBoard/LeaderBoard.jsx";
+import Policy from "./components/PrivacyPolicy/Policy.jsx";
+import Terms from "./components/TermsOfService/Terms.jsx";
 
 const LANGUAGE_STORAGE_KEY = "site-language";
 
@@ -160,6 +162,25 @@ export default function App() {
 					element={
 						<Leaderboard
 							selectedLanguage={selectedLanguage}
+						/>
+					}
+				/>
+				<Route
+					path="/PrivacyPolicy"
+					element={
+						<Policy
+							selectedLanguage={selectedLanguage}
+						/>
+					}
+				/>
+				<Route
+					path="/TermsOfService"
+					element={
+						<Terms
+							currentTranslations={
+								translations[selectedLanguage.code]
+							}
+							displayAsPage
 						/>
 					}
 				/>

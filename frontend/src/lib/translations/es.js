@@ -35,6 +35,14 @@ export default {
 	errorPasswordMismatch: "Las contraseñas no coinciden",
 	registerSuccess: "¡Cuenta creada correctamente!",
 	registerFailed: "No se pudo crear la cuenta. Intenta de nuevo.",
+	termsTitle: "Términos del servicio",
+	termsText:
+		"Al crear una cuenta, aceptas usar este servicio de manera responsable y respetar sus reglas.",
+	termsButton: "Leer y aceptar los términos del servicio",
+	termsAccept: "Aceptar",
+	termsRefuse: "Rechazar",
+	termsAccepted: "Términos del servicio aceptados.",
+	termsRequired: "Debes aceptar los términos del servicio para registrarte.",
 	/* register end */
 
 	/* login */

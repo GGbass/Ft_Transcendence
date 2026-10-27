@@ -8,6 +8,7 @@ import { translations } from "../../lib/translations";
 import { apiUrl } from "../../lib/serviceOrigins";
 
 import RegisterPageBackground from "../../components/imgs/RegisterPage/Register.jsx";
+import Terms from "../../components/TermsOfService/Terms.jsx";
 
 const REGISTER_ENDPOINT = apiUrl("/api/register");
 
@@ -30,6 +31,8 @@ function getCookie(name) {
 function RegistrationForm({ currentTranslations }) {
 	const [submitStatus, setSubmitStatus] = useState(null);
 	const [backendError, setBackendError] = useState(null);
+	const [termsAccepted, setTermsAccepted] = useState(false);
+	const [termsError, setTermsError] = useState(false);
 
 	const navigate = useNavigate();
 
@@ -53,6 +56,11 @@ function RegistrationForm({ currentTranslations }) {
 	async function onSubmit(data) {
 		setSubmitStatus(null);
 		setBackendError(null);
+
+		if (!termsAccepted) {
+			setTermsError(true);
+			return;
+		}
 
 		console.log("REGISTER FORM DATA:", data);
 
@@ -266,6 +274,27 @@ function RegistrationForm({ currentTranslations }) {
 					</p>
 				)}
 			</label>
+
+			<div className="FormField mt-4">
+				<Terms
+					currentTranslations={currentTranslations}
+					onAccept={() => {
+						setTermsAccepted(true);
+						setTermsError(false);
+					}}
+					onRefuse={() => setTermsAccepted(false)}
+				/>
+				{termsAccepted && (
+					<p className="FormSuccess">
+						{currentTranslations.termsAccepted}
+					</p>
+				)}
+				{termsError && (
+					<p className="FormError">
+						{currentTranslations.termsRequired}
+					</p>
+				)}
+			</div>
 
 			<button
 				className="FormSubmit"

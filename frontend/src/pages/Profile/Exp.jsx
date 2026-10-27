@@ -33,10 +33,11 @@ function	renderExpCircle(level) {
 
 export default function Exp({ })
 {
-	const	level = 100;
+	const	level = 40;
 	const	expPercent = 65;
 	const	currentExp = 1500;
 	const	totalExp = 2000;
+
 	/*	it has to be done using useSTate 
 		after getting the info from backend*/
 

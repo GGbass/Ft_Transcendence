@@ -1,0 +1,75 @@
+/* Footer.css */
+@reference "tailwindcss";
+
+.FooterSection
+{
+	@apply	w-full
+			p-6
+			bg-indigo-950
+			border-t
+			border-indigo-800;
+}
+
+.FooterContainer
+{
+	@apply	flex
+			flex-col
+			items-center
+			justify-center
+			gap-6
+			mx-auto
+			max-w-6xl;
+}
+
+.FooterBrand
+{
+	@apply	flex
+			flex-col
+			items-center
+			gap-1;
+}
+
+.FooterTitle
+{
+	@apply	text-lg
+			font-semibold
+			text-yellow-400;
+}
+
+.FooterSubtitle
+{
+	@apply	text-sm
+			text-indigo-300;
+}
+
+.FooterLinks
+{
+	@apply	flex
+			flex-wrap
+			justify-center
+			gap-4;
+}
+
+.FooterLink
+{
+	@apply	text-sm
+			text-indigo-200
+			transition-colors
+			duration-500
+			hover:text-orange-500;
+}
+
+.FooterBottom
+{
+	@apply	w-full
+			pt-4
+			text-center
+			border-t
+			border-indigo-900;
+}
+
+.FooterCopyright
+{
+	@apply	text-sm
+			text-indigo-400;
+}

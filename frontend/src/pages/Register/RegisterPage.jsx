@@ -164,7 +164,7 @@ function RegistrationForm({ currentTranslations }) {
 			onSubmit={handleSubmit(onSubmit)}
 			noValidate
 		>
-			<label className="FormField">
+			<label className="FormField mt-4">
 				{currentTranslations.registerUsernameLabel}
 
 				<input
@@ -183,7 +183,7 @@ function RegistrationForm({ currentTranslations }) {
 				)}
 			</label>
 
-			<label className="FormField">
+			<label className="FormField mt-4">
 				{currentTranslations.registerEmailLabel}
 
 				<input
@@ -210,7 +210,7 @@ function RegistrationForm({ currentTranslations }) {
 				)}
 			</label>
 
-			<label className="FormField">
+			<label className="FormField mt-4">
 				{currentTranslations.registerPasswordLabel}
 
 				<input

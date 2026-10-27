@@ -17,7 +17,7 @@ export default function LoginPage({ selectedLanguage }) {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 
 	function handleGithubLogin() {
-		window.location.href = "http://localhost:8000/auth/github/redirect";
+		window.location.href = apiUrl("/auth/github/redirect");
 	}
 	async function handleSubmit(event) {
 		event.preventDefault();

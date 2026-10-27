@@ -2,7 +2,7 @@ import Matter, { Body, Composite } from "matter-js";
 import { Constructors, Hitbox, MatterData } from "../utility/Constructors";
 import { MoverPlayer } from "../gameplay/MoverSimple";
 import { PlayerInput } from "../network/Interfaces";
-import { GameObject, GameObjectType, IObjectState } from "../gameobjects/GameObject";
+import { GameObject, GameObjectType, IObjectState } from "./GameObject";
 import { IFile } from "../utility/SharedConfig";
 import { IAnimationModes, IFrameData } from "../animation/Animator";
 import { AnimatorPlayer } from "../animation/AnimatorPlayer";

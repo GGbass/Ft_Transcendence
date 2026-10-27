@@ -2,11 +2,11 @@ import "./LoginPage.css";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { translations } from "../../lib/translations";
-import { SITE_USERNAME_STORAGE_KEY } from "../../lib/serviceOrigins";
-// import RegisterPageBackground from "../../components/imgs//RegisterPage/Register.jsx";
+import { apiUrl, SITE_USERNAME_STORAGE_KEY } from "../../lib/serviceOrigins";
 import LoginPageBackground from "../../components/imgs/LoginBackground/LoginBG.jsx";
 import { useContext } from "react";
 import { AuthContext } from "../../context/AuthProvider";
+
 export default function LoginPage({ selectedLanguage }) {
 	const currentTranslations = translations[selectedLanguage.code];
 	const navigate = useNavigate();

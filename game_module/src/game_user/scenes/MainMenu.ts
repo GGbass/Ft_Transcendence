@@ -44,7 +44,7 @@ const MM_HERO_WIDTH = 0.1;
 const MM_HERO_POS_X = 0.6;
 const MM_EDGE_GAP = 20;
 const MM_FINDG_SIZE = 0.3;
-const serverURL = "http://localhost:3000";
+const serverURL = `${window.location.protocol}//${window.location.hostname}:3000`;
 
 interface IMenuOptions {
   hero: number;
@@ -136,15 +136,15 @@ export class MainMenu extends Scene {
       );
       this.connectToServer();
     });
-    this.events.on(
-      "wake",
-      (_sys: Phaser.Scenes.Systems, data?: { gameEnded: boolean }) => {
-        this.updateStatus();
-        if (data?.gameEnded) {
-          this.setStatus(EPlayerGameStatus.ready);
-          this.log(this.dialogue.MSG_GAME_END);
-        }
-      },
+    this.events.on("wake", (_sys: Phaser.Scenes.Systems, data?: { gameEnded: boolean }) =>
+    {
+      this.updateStatus();
+      if (data?.gameEnded)
+      {
+        this.setStatus(EPlayerGameStatus.ready);
+        this.log(this.dialogue.MSG_GAME_END);
+      }
+    },
       this,
     );
   }
@@ -162,13 +162,18 @@ export class MainMenu extends Scene {
     if (this.scene.isSleeping(EScenes.game)) {
       this.scene.wake(EScenes.game);
       this.scene.wake(EScenes.UI);
-      this.scene.sleep();
-    } else this.scene.launch(EScenes.game, this.config.maps[this.options.map]);
-    this.scene.bringToTop();
-    this.network.sock.once("gameReady", () => {
+    }
+    else
+    {
+      this.scene.launch(EScenes.game, this.config.maps[this.options.map]);
+      this.scene.bringToTop();
+    }
+    this.network.sock.once("gameReady", () =>
+    {
       this.log(this.dialogue.MSG_GAME_START);
       this.setStatus(EPlayerGameStatus.game);
-      this.scene.sleep();
+      if (this.scene.isActive())
+        this.scene.sleep();
     });
   }
 
@@ -257,30 +262,13 @@ export class MainMenu extends Scene {
     };
     this.options.heroPos = heroPos;
     this.options.mapPos = mapPos;
-    this.buttonFind = new MenuButton(
-      this,
-      UI.find_game,
-      UI.font,
-      UI.color_aux,
-      this.window.w * MM_FINDG_SIZE,
-    );
-    this.buttonFind.setPosition(
-      this.window.halfW,
-      this.window.h * MM_HERO_POS_X,
-    );
+    this.buttonFind = new MenuButton(this, UI.find_game, this.window.w * MM_FINDG_SIZE, UI.font, UI.color_aux);
+    this.buttonFind.setPosition(this.window.halfW, this.window.h * MM_HERO_POS_X);
     this.buttonFind.setCallback(this.callbackFindButton, this);
     this.buttonFind.setText(this.dialogue.OFFLINE);
-    this.buttonLeave = new MenuButton(
-      this,
-      UI.find_game,
-      UI.font,
-      UI.color_aux,
-      this.window.w * MM_FINDG_SIZE,
-    );
-    const cancelPos = {
-      x: this.buttonFind.center.x,
-      y: this.buttonFind.center.y + this.buttonFind.image.height + MM_EDGE_GAP,
-    };
+    this.buttonLeave = new MenuButton(this, UI.find_game, this.window.w * MM_FINDG_SIZE, UI.font, UI.color_aux);
+    const cancelPos = { x: this.buttonFind.center.x,
+                        y: this.buttonFind.center.y + this.buttonFind.image.height + MM_EDGE_GAP};
     this.buttonLeave.setPosition(cancelPos.x, cancelPos.y);
     this.buttonLeave.setText(this.dialogue.LEAVE);
     this.buttonLeave.setCallback(this.callbackLeaveButton, this);
@@ -341,11 +329,7 @@ export class MainMenu extends Scene {
     this.network.setCallback("open", this.callbackConnectionSuccess, this);
     this.network.setCallback("close", this.callbackConnectionLost, this);
     this.network.setCallback("error", this.callbackConnectionFail, this);
-    this.network.setCallback(
-      "reconnect_attempt",
-      this.callbackReconnectFail,
-      this,
-    );
+    this.network.setCallback("reconnect_attempt", this.callbackReconnectFail, this);
     this.log(this.dialogue.MSG_CONNECTING);
     this.setStatus(EPlayerGameStatus.connectingServer);
     this.network.connect(serverURL); //should be replaced in settings
@@ -388,22 +372,6 @@ export class MainMenu extends Scene {
         this.network.sock.emit("joinMatch", gameParams.map, gameParams.hero);
         this.network.sock.once("joinStatus", (status: number) => checkJoinStatus(status));
       }
-    });
-    if (!this.updateStatus()) return;
-    this.network.sock.once("playerStatus", (status) => {
-      if (
-        status.state === EPlayerGameStatus.ready ||
-        status.state === EPlayerGameStatus.game
-      ) {
-        /* this.log(
-          this.dialogue.MSG_SEARCHING_FOR +
-            `:\n${gameTitles.map} - ${gameTitles.hero}`,
-        ); */
-        this.network.sock.emit("joinMatch", gameParams.map, gameParams.hero);
-        this.network.sock.once("joinStatus", (status: number) =>
-          checkJoinStatus(status),
-        );
-      } else this.stopGame();
     });
   }
 
@@ -504,26 +472,10 @@ export class MainMenu extends Scene {
     const scale = (this.window.w * MM_MSGB_SIZE) / image.width;
     image.setScale(scale);
     image.setSize(image.width * scale, image.height * scale);
-    const offset = {
-      x: image.width * MM_MSG_POS_X,
-      y: image.height * MM_MSG_POS_Y,
-    };
-    const board = new TextBoard(
-      this,
-      image.x - offset.x,
-      image.y - offset.y,
-      MM_MAX_MSGS,
-      MM_MAX_MSG_LENGTH,
-      { ...DF_TEXT_PARAMS, fontSize: 18, align: "left" },
-    );
-    this.messages = {
-      board: board,
-      image: image,
-      x: offset.x,
-      y: offset.y,
-      width: image.width,
-      height: image.height,
-    };
+    const offset = {x: image.width * MM_MSG_POS_X, y: image.height * MM_MSG_POS_Y};
+    const board = new TextBoard(this, image.x - offset.x, image.y - offset.y,
+      MM_MAX_MSGS, MM_MAX_MSG_LENGTH, {...DF_TEXT_PARAMS, fontSize: 18, align: 'left'});
+    this.messages = {board: board, image: image, x: offset.x, y: offset.y, width: image.width, height: image.height};
   }
 
   private preloadTextures() {

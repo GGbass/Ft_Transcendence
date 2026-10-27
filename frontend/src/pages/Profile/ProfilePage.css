@@ -1,11 +1,19 @@
 @import "tailwindcss";
 
 .ProfileContainer {
-	@apply flex flex-col items-center gap-6 w-full max-w-2xl mx-auto p-4;
+	@apply	flex
+			flex-col
+			items-center
+			gap-5
+			max-w-2xl
+			mx-auto
+			p-2;
 }
 
 .StatusMessage {
-	@apply text-white text-center [text-shadow:0_1px_3px_rgb(0_0_0_/_60%)];
+	@apply	text-white
+			text-center
+			[text-shadow:0_1px_3px_rgb(0_0_0_/_60%)];
 }
 
 .ErrorMessage {
@@ -22,7 +30,12 @@
 }
 
 .AvatarImage {
-	@apply w-20 h-20 rounded-lg object-cover border-2 border-orange-500;
+	@apply	w-30
+			h-30
+			rounded-lg
+			object-cover
+			border-1
+			border-orange-500;
 }
 
 .AvatarFallback {
@@ -30,7 +43,10 @@
 }
 
 .ProfileInfo {
-	@apply flex flex-col gap-1;
+	@apply	flex
+			flex-col
+			gap-2
+			px-2;
 }
 
 .ProfileUsername {
@@ -114,7 +130,7 @@
 /* Edit profile */
 
 .EditProfileButton {
-	@apply mt-2 px-6.5 py-0.5 rounded-lg border border-indigo-400/60
+	@apply flex mb-8 mt-4 px-4 py-0.5 w-32 rounded-lg border border-indigo-400/60
 		bg-indigo-950/70 text-sm font-semibold text-white cursor-pointer
 		duration-1000 hover:bg-orange-600 hover:border-orange-400;
 }

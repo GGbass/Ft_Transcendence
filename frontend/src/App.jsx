@@ -49,6 +49,8 @@ export default function App() {
 	const { status } = useContext(AuthContext);
 
 	const isAuthenticated = status === "authenticated";
+	// const isAuthenticated = true;
+
 
 	const isLoadingAuth =
 		status === "loading" ||
@@ -72,14 +74,20 @@ export default function App() {
 
 			<Routes>
 
-				<Route
-					path="/"
-					element={
+			<Route
+				path="/"
+				element={
+					// <ProtectedRoute
+					// 	isAllowed={isAuthenticated}
+					// 	isLoading={isLoadingAuth}
+					// 	redirectTo="/login"
+					// >
 						<HomePage
 							selectedLanguage={selectedLanguage}
 						/>
-					}
-				/>
+					// </ProtectedRoute>
+				}
+			/>
 
 				<Route
 					path="/register"

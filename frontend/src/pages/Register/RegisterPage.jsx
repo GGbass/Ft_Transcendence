@@ -6,7 +6,6 @@ import { useNavigate } from "react-router-dom";
 
 import { translations } from "../../lib/translations";
 import { apiUrl, SITE_USERNAME_STORAGE_KEY } from "../../lib/serviceOrigins";
-
 import RegisterPageBackground from "../../components/imgs/RegisterPage/Register.jsx";
 
 const REGISTER_ENDPOINT = apiUrl("/api/register");
@@ -237,7 +236,9 @@ function RegistrationForm({ currentTranslations }) {
 			</label>
 
 			<label className="FormField">
-				{currentTranslations.registerRepeatPasswordLabel}
+				<span className="FormText mt-4">
+					{currentTranslations.registerRepeatPasswordLabel}
+				</span>
 
 				<input
 					className="FormInput"

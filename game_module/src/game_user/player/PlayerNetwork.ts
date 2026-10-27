@@ -146,8 +146,27 @@ export class PlayerNetwork {
     );
     if (storedToken) return storedToken;
     console.log("unauthorized player, generating id");
-    const token = crypto.randomUUID();
+    const token = this.generateUUID();
     window.localStorage.setItem(PlayerNetwork.playerTokenKey, token);
     return token;
+  }
+
+  private generateUUID(): string
+  {
+    if (typeof globalThis.crypto?.randomUUID === "function")
+    {
+      return globalThis.crypto.randomUUID();
+    }
+    if (typeof globalThis.crypto?.getRandomValues === "function")
+    {
+      return ("" + 1e7 + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, (c: any) =>
+        (c ^ (globalThis.crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)
+      );
+    }
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+      const r = (Math.random() * 16) | 0;
+      const v = c === "x" ? r : (r & 0x3) | 0x8;
+      return v.toString(16);
+    });
   }
 }

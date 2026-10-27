@@ -1,10 +1,26 @@
-import { apiUrl } from "../lib/serviceOrigins";
+import { apiUrl } from "../../lib/serviceOrigins";
 
-export const getLeaderboard = async () => 
-{
-	const response = await fetch(`${apiUrl}/leaderboard`);
+export async function getLeaderboard() {
+	const response = await fetch(
+		apiUrl("/api/leaderboard"),
+		{
+			credentials: "include",
+			headers: {
+				Accept: "application/json",
+			},
+		}
+	);
+
+	const payload = await response
+		.json()
+		.catch(() => null);
+
 	if (!response.ok) {
-		throw new Error("Failed to fetch leaderboard");
+		throw new Error(
+			payload?.message ||
+			"Failed to fetch leaderboard"
+		);
 	}
-	return response.json();
-};
+
+	return payload.players ?? [];
+}

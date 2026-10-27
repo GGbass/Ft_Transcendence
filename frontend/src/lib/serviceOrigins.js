@@ -61,6 +61,25 @@ export function getStoredUsername() {
   );
 }
 
+export const SITE_LANGUAGE_STORAGE_KEY = "site-language";
+export const SITE_USERNAME_STORAGE_KEY = "site-username";
+
+export function getStoredLanguageCode() {
+  if (typeof window === "undefined") {
+    return "en";
+  }
+  const savedCode = window.localStorage.getItem(SITE_LANGUAGE_STORAGE_KEY);
+  return savedCode || "en";
+}
+
+export function getStoredUsername() {
+  if (typeof window === "undefined") {
+    return null;
+  }
+  const username = window.localStorage.getItem(SITE_USERNAME_STORAGE_KEY);
+  return username ? username.trim() : null;
+}
+
 export function apiUrl(path) {
   return `${BACKEND_ORIGIN}${normalizePath(path)}`;
 }

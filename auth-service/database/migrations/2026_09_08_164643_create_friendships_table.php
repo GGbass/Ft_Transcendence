@@ -6,24 +6,31 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('friendships', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('sender_id')->constrained('users')->cascadeOnDelete();
-            $table->foreignId('receiver_id')->constrained('users')->cascadeOnDelete();
-            $table->enum('status', ['pending', 'accepted', 'declined'])->default('pending');
+
+            $table->foreignId('sender_id')
+                ->constrained('users')
+                ->cascadeOnDelete();
+
+            $table->foreignId('receiver_id')
+                ->constrained('users')
+                ->cascadeOnDelete();
+
+            $table->enum('status', [
+                'pending',
+                'accepted',
+                'declined',
+            ])->default('pending');
+
             $table->timestamps();
+
             $table->unique(['sender_id', 'receiver_id']);
         });
     }
 
-    /**
-     * Drop the table.
-     */
     public function down(): void
     {
         Schema::dropIfExists('friendships');

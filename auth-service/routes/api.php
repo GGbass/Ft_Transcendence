@@ -6,6 +6,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\TwoFactorController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\FriendController;
+use App\Http\Controllers\Api\MatchController;
+use App\Http\Controllers\Api\MatchHistoryController;
+use App\Http\Controllers\Api\LeaderboardController;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
@@ -13,7 +16,7 @@ Route::post(
     '/2fa/challenge',
     [TwoFactorController::class, 'challenge']
 );
-Route::middleware(['auth:sanctum', 'last.seen'
+Route::middleware(['last.seen', 'auth:sanctum'
 ])->group(function () {
 
     Route::get('/user', function (Request $request) {
@@ -35,5 +38,29 @@ Route::middleware(['auth:sanctum', 'last.seen'
     Route::post('/friends',[FriendController::class, 'store']);
 
     Route::delete('/friends/{friend}',[FriendController::class, 'destroy']);
+
+    Route::middleware('auth:sanctum')->group(function () {
+
+    Route::post(
+        '/matches',
+        [MatchController::class, 'store']
+    );});
+
+    Route::middleware('auth:sanctum')->group(function () {
+
+    Route::get(
+        '/match-history',
+        [MatchHistoryController::class, 'index']
+    );
     
+    Route::post(
+        '/match-history',
+        [MatchHistoryController::class, 'store']);});
+
+
+    Route::middleware('auth:sanctum')->get(
+        '/leaderboard',
+        [LeaderboardController::class, 'index']
+    );
+        
 });

@@ -52,7 +52,7 @@ Route::middleware(['last.seen', 'auth:sanctum'
         '/match-history',
         [MatchHistoryController::class, 'index']
     );
-    
+
     Route::post(
         '/match-history',
         [MatchHistoryController::class, 'store']);});
@@ -62,5 +62,5 @@ Route::middleware(['last.seen', 'auth:sanctum'
         '/leaderboard',
         [LeaderboardController::class, 'index']
     );
-        
+
 });

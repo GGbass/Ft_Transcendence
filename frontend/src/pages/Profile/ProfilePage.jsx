@@ -58,11 +58,11 @@ function getCookie(name) {
 function storeAvatar(profileId, avatarUrl) {
 	if (!profileId)
 		return;
-	try 
+	try
 	{
 		window.localStorage.setItem(`profile-avatar:${profileId}`, avatarUrl);
-	} 
-	catch 
+	}
+	catch
 	{
 		// localStorage unavailable (e.g. private browsing): selection just won't persist
 	}
@@ -488,7 +488,7 @@ function renderEditModal({
 					>
 						Bio
 					</label>
-					
+
 					<textarea
 						id="bio-input"
 						className="EditTextInput"
@@ -513,7 +513,7 @@ function renderEditModal({
 								</p>
 							</div>
 
-							
+
 							<div className="mt-3">
 								<label className="mb-1 block text-sm text-gray-300">
 									Current password
@@ -942,7 +942,7 @@ export default function ProfilePage({ selectedLanguage }) {
 			);
 		}
 	}
-	
+
 	const [twoFactorPassword, setTwoFactorPassword] = useState("");
 
 	const [twoFactorEnabled, setTwoFactorEnabled] =

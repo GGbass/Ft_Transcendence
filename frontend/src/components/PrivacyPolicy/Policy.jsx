@@ -1,8 +1,20 @@
 import "./Policy.css";
+import Footer from "../Footer/Footer.jsx";
+import PageBackground from "../imgs/PageBackground/HomeBackground.jsx";
+import { translations } from "../../lib/translations.js";
+import PolicyContent from "./PolicyContent.jsx";
 
-export default function Policy()
-{
+export default function Policy({ selectedLanguage }) {
+	const currentTranslations = translations[selectedLanguage.code];
+
 	return (
-		<h1>hello</h1>
+		<>
+			<PageBackground>
+				<main className="PolicyPage">
+					<PolicyContent currentTranslations={currentTranslations} />
+				</main>
+			</PageBackground>
+			<Footer currentTranslations={currentTranslations} />
+		</>
 	);
 }

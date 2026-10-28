@@ -1,1 +1,64 @@
 @reference "tailwindcss";
+
+.PolicyPage
+{
+	@apply	mx-auto
+			max-w-3xl
+			p-8
+			flex
+			flex-col
+			gap-8;
+}
+
+.PolicyHeader
+{
+	@apply	flex
+			flex-col
+			items-center
+			gap-2;
+}
+
+.PolicyTitle
+{
+	@apply	text-center
+			text-2xl
+			font-bold
+			underline decoration-2
+			underline-offset-[6px]
+			text-yellow-500;
+}
+
+.PolicyUpdated
+{
+	@apply	text-sm
+			text-gray-400;
+}
+
+.PolicyContent
+{
+	@apply	flex
+			flex-col
+			gap-6;
+}
+
+.PolicySection
+{
+	@apply	rounded-lg
+			bg-black/40
+			p-6;
+}
+
+.PolicySectionTitle
+{
+	@apply	text-xl
+			font-bold
+			text-yellow-400
+			mb-2;
+}
+
+.PolicySectionText
+{
+	@apply	text-base
+			text-gray-200
+			leading-relaxed;
+}

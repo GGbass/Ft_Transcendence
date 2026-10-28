@@ -207,4 +207,32 @@ export default {
 	navPrivacy: "Política de Privacidade",
 	navTerms: "Termos de Serviço",
 	/*Footer ends*/
+	policyTitle: "FT Transcendence - Elemental: Política de Privacidade",
+	policyUpdated: "Última atualização: 2026-10-28",
+	policySections: [
+		{
+			title: "1. Dados que coletamos",
+			text: "Coletamos seu nome de usuário, email, avatar e estatísticas do jogo, incluindo partidas, vitórias e derrotas.",
+		},
+		{
+			title: "2. Como usamos seus dados",
+			text: "Usamos seus dados para oferecer autenticação, partidas, classificações e recursos do jogo.",
+		},
+		{
+			title: "3. Compartilhamento de dados",
+			text: "Não vendemos nem compartilhamos seus dados pessoais com terceiros.",
+		},
+		{
+			title: "4. Cookies",
+			text: "Usamos apenas cookies essenciais para gerenciar sessões.",
+		},
+		{
+			title: "5. Seus direitos",
+			text: "Você pode solicitar acesso, correção ou exclusão dos seus dados a qualquer momento.",
+		},
+		{
+			title: "6. Contato",
+			text: "Para dúvidas sobre privacidade, entre em contato pelo email contact@your-email.com.",
+		},
+	],
 };

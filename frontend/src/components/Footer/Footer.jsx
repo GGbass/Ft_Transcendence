@@ -5,8 +5,8 @@ import React from "react";
 const FOOTER_LINKS = [
 	{ href: "/", key: "navHome" },
 	{ href: "/leaderboard", key: "navLeaderboard" },
-	{ href: "/privacy", key: "navPrivacy" },
-	{ href: "/terms", key: "navTerms" },
+	{ href: "/PrivacyPolicy", key: "navPrivacy" },
+	/* { href: "/terms", key: "navTerms" }, */
 ];
 
 function renderFooterTools(currentTranslations)
@@ -37,7 +37,7 @@ function renderFooterLinks(currentTranslations)
 	return (
 		<nav className="FooterLinks" aria-label={currentTranslations.footerNavLabel}>
 			{FOOTER_LINKS.map((link) => (
-				<Link key={link.key} to={link.to} className="FooterLink">
+				<Link key={link.href} to={link.href} className="FooterLink">
 					{currentTranslations[link.key]}
 				</Link>
 			))}

@@ -25,18 +25,17 @@ function resolveOrigin(origin, fallbackPort) {
   return `${browserProtocol}//${browserHostname}:${fallbackPort}`;
 }
 
-export const BACKEND_ORIGIN = resolveOrigin(
-  import.meta.env.VITE_BACKEND_ORIGIN ??
-    import.meta.env.VITE_API_BASE ??
-    import.meta.env.VITE_API_URL,
-  8000,
-);
+const browserOrigin =
+  typeof window !== "undefined"
+    ? window.location.origin
+    : "https://localhost:8443";
 
-const GAME_FRONTEND_BASE = resolveOrigin(
-  import.meta.env.VITE_GAME_FRONTEND_ORIGIN,
-  8080,
-);
-export const GAME_FRONTEND_ORIGIN = new URL(GAME_FRONTEND_BASE).origin;
+
+export const BACKEND_ORIGIN = browserOrigin;
+
+const GAME_FRONTEND_BASE = `${browserOrigin}/game`;
+
+export const GAME_FRONTEND_ORIGIN = browserOrigin;
 
 export const SITE_LANGUAGE_STORAGE_KEY = "site-language";
 export const SITE_USERNAME_STORAGE_KEY = "site-username";

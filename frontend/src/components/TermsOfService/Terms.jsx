@@ -23,12 +23,7 @@ function renderTermsBox(t, onAccept, onRefuse)
 	);
 }
 
-export default function Terms({
-	currentTranslations,
-	displayAsPage = false,
-	onAccept,
-	onRefuse,
-})
+export default function Terms({currentTranslations, displayAsPage = false, onAccept, onRefuse })
 {
 	const t = currentTranslations;
 	const [isOpen, setIsOpen] = useState(false);
@@ -44,8 +39,8 @@ export default function Terms({
 		setIsOpen(false);
 		onRefuse?.();
 	}
-
-	if (displayAsPage) {
+	if (displayAsPage)
+	{
 		return (
 			<main className="TermsPage">
 				<h1 className="TermsTitle">{t.termsTitle}</h1>

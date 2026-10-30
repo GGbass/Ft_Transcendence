@@ -60,6 +60,6 @@ class OAuthController extends Controller
 
         request()->session()->regenerate();
 
-        return redirect( env('FRONTEND_URL', 'http://localhost:5137'));
+        return redirect( env('FRONTEND_URL', 'https://localhost:8443'));
     }       
 }

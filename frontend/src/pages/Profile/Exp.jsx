@@ -38,7 +38,7 @@ export default function Exp({ })
 	const	currentExp = 1500;
 	const	totalExp = 2000;
 
-	/*	it has to be done using useSTate
+	/*	it has to be done using useSTate 
 		after getting the info from backend*/
 
 	return (

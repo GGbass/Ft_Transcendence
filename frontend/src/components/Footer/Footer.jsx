@@ -3,10 +3,10 @@ import "./Footer.css";
 import React from "react";
 
 const FOOTER_LINKS = [
-	{ to: "/", key: "navHome" },
-	{ to: "/leaderboard", key: "navLeaderboard" },
-	{ to: "/privacy", key: "navPrivacy" },
-	{ to: "/terms", key: "navTerms" },
+	{ href: "/", key: "navHome" },
+	{ href: "/leaderboard", key: "navLeaderboard" },
+	{ href: "/PrivacyPolicy", key: "navPrivacy" },
+	/* { href: "/terms", key: "navTerms" }, */
 ];
 
 function renderFooterTools(currentTranslations)
@@ -37,7 +37,7 @@ function renderFooterLinks(currentTranslations)
 	return (
 		<nav className="FooterLinks" aria-label={currentTranslations.footerNavLabel}>
 			{FOOTER_LINKS.map((link) => (
-				<Link key={link.key} to={link.to} className="FooterLink">
+				<Link key={link.href} to={link.href} className="FooterLink">
 					{currentTranslations[link.key]}
 				</Link>
 			))}

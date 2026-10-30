@@ -1,8 +1,7 @@
 import axios from 'axios';
-import { BACKEND_ORIGIN } from '../lib/serviceOrigins';
 
 const api = axios.create({
-    baseURL: BACKEND_ORIGIN,
+    baseURL: 'http://localhost:8000',
     withCredentials: true,
     headers: {
         Accept: 'application/json',

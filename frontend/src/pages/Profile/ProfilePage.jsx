@@ -58,11 +58,11 @@ function getCookie(name) {
 function storeAvatar(profileId, avatarUrl) {
 	if (!profileId)
 		return;
-	try
+	try 
 	{
 		window.localStorage.setItem(`profile-avatar:${profileId}`, avatarUrl);
-	}
-	catch
+	} 
+	catch 
 	{
 		// localStorage unavailable (e.g. private browsing): selection just won't persist
 	}
@@ -216,7 +216,8 @@ function handleAvatarUpload(event, setDraftAvatar, setAvatarError) {
 
 	if (!files || files.length === 0) return;
 
-	if (files.length > 1) {
+	if (files.length > 1)
+	{
 		setAvatarError("avatarSingleFileError");
 		event.target.value = "";
 		return;
@@ -224,7 +225,8 @@ function handleAvatarUpload(event, setDraftAvatar, setAvatarError) {
 
 	const file = files[0];
 
-	if (file.size > MAX_AVATAR_UPLOAD_BYTES) {
+	if (file.size > MAX_AVATAR_UPLOAD_BYTES)
+	{
 		setAvatarError("avatarTooLargeError");
 		event.target.value = "";
 		return;
@@ -406,7 +408,7 @@ function renderAvatarGrid({
 		<div className="AvatarGrid">
 			{DEFAULT_AVATARS.map((avatar) => {
 				const url =
-					apiUrl(`/images/avatars/${avatar}`);
+					`http://localhost:8000/images/avatars/${avatar}`;
 
 				return (
 					<button
@@ -488,7 +490,7 @@ function renderEditModal({
 					>
 						Bio
 					</label>
-
+					
 					<textarea
 						id="bio-input"
 						className="EditTextInput"
@@ -513,7 +515,7 @@ function renderEditModal({
 								</p>
 							</div>
 
-
+							
 							<div className="mt-3">
 								<label className="mb-1 block text-sm text-gray-300">
 									Current password
@@ -780,14 +782,14 @@ function renderMatchDebugPanel({
 
 function getAvatarUrl(avatar) {
 	if (!avatar) {
-		return apiUrl("/images/avatars/crystal_mouler.png");
+		return "http://localhost:8000/images/avatars/crystal_mouler.png";
 	}
 
 	if (avatar.startsWith("avatars/")) {
-		return apiUrl(`/storage/${avatar}`);
+		return `http://localhost:8000/storage/${avatar}`;
 	}
 
-	return apiUrl(`/images/avatars/${avatar}`);
+	return `http://localhost:8000/images/avatars/${avatar}`;
 }
 
 function renderProfileContent({
@@ -942,7 +944,7 @@ export default function ProfilePage({ selectedLanguage }) {
 			);
 		}
 	}
-
+	
 	const [twoFactorPassword, setTwoFactorPassword] = useState("");
 
 	const [twoFactorEnabled, setTwoFactorEnabled] =

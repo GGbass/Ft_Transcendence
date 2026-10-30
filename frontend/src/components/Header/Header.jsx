@@ -46,12 +46,7 @@ function renderDropDownItem(link, currentTranslations, onSelect)
 	);
 }
 
-function renderDropDownList(
-	dropDownLinks,
-	currentTranslations,
-	onSelect,
-	isOpen,
-)
+function renderDropDownList( dropDownLinks, currentTranslations, onSelect, isOpen)
 {
 	return (
 		<div className={`DropDown ${isOpen ? "DropDown--open" : ""}`}>
@@ -227,8 +222,7 @@ export default function Header({ selectedLanguage, onSelectLanguage }) {
 	const { status, logout } = useContext(AuthContext);
 
 	const isLogIn = status === "authenticated";
-	// const isLogIn = true;
-
+ 
 	const navLinks = isLogIn ? navLinksOn : navLinksOff;
 	return (
 		<header className="header">

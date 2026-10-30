@@ -35,6 +35,14 @@ export default {
 	errorPasswordMismatch: "Passwords do not match",
 	registerSuccess: "Account created successfully!",
 	registerFailed: "Could not create the account. Please try again.",
+	termsTitle: "Terms of Service",
+	termsText:
+		"By creating an account, you agree to use this service responsibly and follow its rules.",
+	termsButton: "Read and accept the Terms of Service",
+	termsAccept: "Accept",
+	termsRefuse: "Refuse",
+	termsAccepted: "Terms of Service accepted.",
+	termsRequired: "You must accept the Terms of Service to register.",
 	/* register end */
 
 	/* login */
@@ -184,4 +192,42 @@ export default {
 		decline: "Decline",
 		dismiss: "Dismiss",
 	},
+	/* Footer*/
+	school: "42 School",
+	footerTagline: "Elementals",
+	footerNavLabel: "Footer navigation",
+	footerRights: "All rights reserved.",
+	navHome: "Home",
+	navLeaderboard: "Leaderboard",
+	navPrivacy: "Privacy Policy",
+	navTerms: "Terms of Service",
+	/*Footer ends*/
+	policyTitle: "FT Transcendence - Elemental: Privacy Policy",
+	policyUpdated: "Last updated: 2026-10-28",
+	policySections: [
+		{
+			title: "1. Data We Collect",
+			text: "We collect your username, email address, avatar, and in-game statistics, including matches, wins, and losses.",
+		},
+		{
+			title: "2. How We Use Your Data",
+			text: "We use your data to provide authentication, matchmaking, leaderboards, and game features.",
+		},
+		{
+			title: "3. Data Sharing",
+			text: "We do not sell or share your personal data with third parties.",
+		},
+		{
+			title: "4. Cookies",
+			text: "We use only essential cookies for session management.",
+		},
+		{
+			title: "5. Your Rights",
+			text: "You can request access to, correction of, or deletion of your data at any time.",
+		},
+		{
+			title: "6. Contact",
+			text: "For privacy questions, contact contact@your-email.com.",
+		},
+	],
 };

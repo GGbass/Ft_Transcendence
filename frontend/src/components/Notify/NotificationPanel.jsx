@@ -117,7 +117,7 @@ export default function NotificationPanel({
 				notifications.length,
 			)}
 
-			<div id="notification-card" className="NotificationCard">
+			{/* <div id="notification-card" className="NotificationCard">
 				<h2 className="NotificationTitle">
 					{currentTranslations.notificationsTitle}
 				</h2>
@@ -130,7 +130,7 @@ export default function NotificationPanel({
 						dismiss,
 					)}
 				</div>
-			</div>
+			</div> */}
 		</aside>
 	);
 }

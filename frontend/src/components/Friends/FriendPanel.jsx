@@ -1,6 +1,7 @@
 import "./FriendPanel.css";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { translations } from "../../lib/translations";
 import { apiUrl } from "../../lib/serviceOrigins";
@@ -216,7 +217,10 @@ export default function FriendPanel({ selectedLanguage,})
 		});
 	}
 
-	return (
+	// Portal to body: the header's backdrop-blur makes it the containing block
+	// of fixed descendants, which pushed the panel out of the viewport.
+	return createPortal(
+		<div className="FriendStack">
 		<aside className={panelClass}>
 			{renderToggle(
 				isOpen,
@@ -266,15 +270,14 @@ export default function FriendPanel({ selectedLanguage,})
 						}
 					/>
 				</div>
-
-				<div className="NotificationWrapper">
-					<NotificationPanel
-						selectedLanguage={
-							selectedLanguage
-						}
-					/>
-				</div>
 			</div>
 		</aside>
+		<NotificationPanel
+			selectedLanguage={
+				selectedLanguage
+			}
+		/>
+		</div>,
+		document.body
 	);
 }

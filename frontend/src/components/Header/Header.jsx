@@ -46,12 +46,7 @@ function renderDropDownItem(link, currentTranslations, onSelect)
 	);
 }
 
-function renderDropDownList(
-	dropDownLinks,
-	currentTranslations,
-	onSelect,
-	isOpen,
-)
+function renderDropDownList( dropDownLinks, currentTranslations, onSelect, isOpen)
 {
 	return (
 		<div className={`DropDown ${isOpen ? "DropDown--open" : ""}`}>

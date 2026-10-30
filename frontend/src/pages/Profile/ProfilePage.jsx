@@ -216,7 +216,8 @@ function handleAvatarUpload(event, setDraftAvatar, setAvatarError) {
 
 	if (!files || files.length === 0) return;
 
-	if (files.length > 1) {
+	if (files.length > 1)
+	{
 		setAvatarError("avatarSingleFileError");
 		event.target.value = "";
 		return;
@@ -224,7 +225,8 @@ function handleAvatarUpload(event, setDraftAvatar, setAvatarError) {
 
 	const file = files[0];
 
-	if (file.size > MAX_AVATAR_UPLOAD_BYTES) {
+	if (file.size > MAX_AVATAR_UPLOAD_BYTES)
+	{
 		setAvatarError("avatarTooLargeError");
 		event.target.value = "";
 		return;

@@ -10,8 +10,6 @@
 #                                                                              #
 # **************************************************************************** #
 
-CONTAINER_NAME: 
-
 all:
 	@echo "Building and starting containers"
 	$(MAKE) build && $(MAKE) up

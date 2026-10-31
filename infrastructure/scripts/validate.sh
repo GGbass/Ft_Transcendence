@@ -35,6 +35,8 @@ readonly healthcheck_services=(
     game-service
     game-client
     nginx
+    prometheus
+    grafana
 )
 
 printf 'Waiting for healthchecks'

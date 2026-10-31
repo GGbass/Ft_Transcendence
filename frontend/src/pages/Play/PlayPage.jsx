@@ -19,8 +19,8 @@ const GAME_HEIGHT = config.server.windowHeight;
 
 async function checkGameReachable() {
 	// no-cors avoids failing on missing CORS headers; a thrown error still
-	// means nothing is listening on the published game frontend route.
-	await fetch(gameFrontendUrl("/"), {
+	// means nothing is listening on the published game frontend origin.
+	await fetch(GAME_FRONTEND_ORIGIN, {
 		mode: "no-cors",
 		signal: AbortSignal.timeout(5000),
 	});

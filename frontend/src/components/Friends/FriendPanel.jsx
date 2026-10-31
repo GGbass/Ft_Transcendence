@@ -17,14 +17,14 @@ const STATUS_DOT = {
 
 function getAvatarUrl(avatar) {
 	if (!avatar) {
-		return apiUrl("/images/avatars/crystal_mouler.png");
+		return "http://localhost:8000/images/avatars/crystal_mouler.png";
 	}
 
 	if (avatar.startsWith("avatars/")) {
-		return apiUrl(`/storage/${avatar}`);
+		return `http://localhost:8000/storage/${avatar}`;
 	}
 
-	return apiUrl(`/images/avatars/${avatar}`);
+	return `http://localhost:8000/images/avatars/${avatar}`;
 }
 
 function renderFriend(friend, statusLabels) {

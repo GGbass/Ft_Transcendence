@@ -2,11 +2,10 @@ import "./LoginPage.css";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { translations } from "../../lib/translations";
-import { apiUrl, SITE_USERNAME_STORAGE_KEY } from "../../lib/serviceOrigins";
+// import RegisterPageBackground from "../../components/imgs//RegisterPage/Register.jsx";
 import LoginPageBackground from "../../components/imgs/LoginBackground/LoginBG.jsx";
 import { useContext } from "react";
 import { AuthContext } from "../../context/AuthProvider";
-
 export default function LoginPage({ selectedLanguage }) {
 	const currentTranslations = translations[selectedLanguage.code];
 	const navigate = useNavigate();
@@ -17,7 +16,7 @@ export default function LoginPage({ selectedLanguage }) {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 
 	function handleGithubLogin() {
-		window.location.href = apiUrl("/auth/github/redirect");
+		window.location.href = "http://localhost:8000/auth/github/redirect";
 	}
 	async function handleSubmit(event) {
 		event.preventDefault();
@@ -49,12 +48,6 @@ export default function LoginPage({ selectedLanguage }) {
 				return;
 			}
 
-			const username =
-				result.data?.username ??
-				result.data?.name ??
-				email.split("@")[0] ??
-				"Player";
-			window.localStorage.setItem(SITE_USERNAME_STORAGE_KEY, username);
 			navigate("/");
 		} catch (error) {
 			console.error("LOGIN PAGE ERROR:", error);

@@ -1,0 +1,70 @@
+@reference "tailwindcss";
+
+.TermsButton
+{
+	@apply	bg-blue-500
+			text-white
+			font-bold
+			py-2
+			px-4
+			rounded
+			border
+			border-yellow-500;
+}
+.TermsButton:hover
+{
+	@apply	bg-blue-200
+			transition-colors
+			hover:bg-yellow-600;
+}
+
+.TermsActions
+{
+	@apply	flex
+			justify-between
+			mt-1;
+}
+
+.TermsRefuse
+{
+	@apply	bg-red-600
+			text-white
+			font-bold
+			py-2
+			px-6
+			mt-2
+			mb-2
+			p-10
+			rounded
+			border
+			border-yellow-500
+			flex
+			justify-start;
+}
+.TermsRefuse:hover
+{
+	@apply	bg-red-200
+			transition-colors
+			hover:bg-yellow-600;
+}
+
+.TermsAccept
+{
+	@apply	flex justify-center
+			bg-green-600
+			text-white
+			font-bold
+			py-2
+			px-6
+			mt-2
+			mb-2
+			rounded
+			border
+			border-yellow-500;
+}
+.TermsAccept:hover
+{
+	@apply	bg-green-200
+			transition-colors
+			hover:bg-yellow-600;
+}

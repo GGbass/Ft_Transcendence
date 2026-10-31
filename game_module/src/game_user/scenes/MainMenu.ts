@@ -44,7 +44,9 @@ const MM_HERO_WIDTH = 0.1;
 const MM_HERO_POS_X = 0.6;
 const MM_EDGE_GAP = 20;
 const MM_FINDG_SIZE = 0.3;
-const serverURL = `${window.location.protocol}//${window.location.hostname}:3000`;
+const serverURL = import.meta.env.DEV
+  ? `${window.location.protocol}//${window.location.hostname}:3000`
+  : window.location.origin;
 
 interface IMenuOptions {
   hero: number;

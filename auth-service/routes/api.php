@@ -10,12 +10,14 @@ use App\Http\Controllers\Api\MatchController;
 use App\Http\Controllers\Api\MatchHistoryController;
 use App\Http\Controllers\Api\LeaderboardController;
 
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
-Route::post(
-    '/2fa/challenge',
-    [TwoFactorController::class, 'challenge']
-);
+Route::middleware('web')->group(function () {
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::post(
+        '/2fa/challenge',
+        [TwoFactorController::class, 'challenge']
+    );
+});
 Route::middleware(['last.seen', 'auth:sanctum'
 ])->group(function () {
 

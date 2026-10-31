@@ -11,19 +11,19 @@ groups:
           description: "Scrape target {{ $labels.instance }} has been unreachable for more than 30 seconds."
 
       - alert: ContainerHighCpu
-        expr: sum(rate(container_cpu_usage_seconds_total{name!=""}[1m])) by (name) * 100 > 80
+        expr: sum(rate(container_cpu_usage_seconds_total{id!=""}[1m])) by (id) * 100 > 80
         for: 1m
         labels:
           severity: warning
         annotations:
-          summary: "High CPU usage on {{ $labels.name }}"
-          description: "Container {{ $labels.name }} CPU usage is above 80%."
+          summary: "High CPU usage on {{ $labels.id }}"
+          description: "Container {{ $labels.id }} CPU usage is above 80%."
 
       - alert: ContainerHighMemory
-        expr: container_memory_usage_bytes{name!=""} > 314572800
+        expr: container_memory_usage_bytes{id!=""} > 314572800
         for: 1m
         labels:
           severity: warning
         annotations:
-          summary: "High Memory usage on {{ $labels.name }}"
-          description: "Container {{ $labels.name }} is using more than 300MB of RAM."
+          summary: "High Memory usage on {{ $labels.id }}"
+          description: "Container {{ $labels.id }} is using more than 300MB of RAM."

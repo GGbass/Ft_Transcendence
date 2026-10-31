@@ -28,7 +28,7 @@ const DEFAULT_AVATARS = [
 	"water_princess.png",
 ];
 
-const MAX_AVATAR_UPLOAD_BYTES = 3 * 1024 * 1024;
+const MAX_AVATAR_UPLOAD_BYTES = 2 * 1024 * 1024;
 
 function getStoredAvatar(profileId) {
 	if (!profileId) return null;
@@ -182,22 +182,20 @@ async function saveProfile({
 			);
 		}
 
-		// 2. Save preset avatar
+		// 2. Upload a file or select an allowed preset.
 		let avatarResult = null;
 
-		if (avatar) {
-			avatarResult =
-				await selectPresetAvatar(avatar);
+		if (avatar instanceof File) {
+			avatarResult = await uploadAvatar(avatar);
+		} else if (DEFAULT_AVATARS.includes(avatar)) {
+			avatarResult = await selectPresetAvatar(avatar);
 		}
 
-		// 3. Update React state
+		// 3. Update React state.
 		setProfile((prev) => ({
 			...prev,
-			...(data.profile ?? {}),
-			avatar:
-				avatarResult?.avatar ??
-				avatar ??
-				prev.avatar,
+			...(data?.profile ?? {}),
+			avatar: avatarResult?.avatar ?? prev.avatar,
 		}));
 
 		setIsEditing(false);
@@ -230,9 +228,7 @@ function handleAvatarUpload(event, setDraftAvatar, setAvatarError) {
 		return;
 	}
 
-	const reader = new FileReader();
-	reader.onload = () => setDraftAvatar(reader.result);
-	reader.readAsDataURL(file);
+	setDraftAvatar(file);
 }
 
 async function enableTwoFactor() {
@@ -363,11 +359,24 @@ async function uploadAvatar(file) {
 		}
 	);
 
+	const data = await response.json().catch(() => null);
+
 	if (!response.ok) {
-		throw new Error("Avatar upload failed");
+		console.error("AVATAR UPLOAD ERROR:", {
+			status: response.status,
+			data,
+		});
+
+		throw new Error(
+			data?.errors?.avatar?.[0] ??
+			data?.message ??
+			`Avatar upload failed (${response.status})`
+		);
 	}
 
-	return response.json();
+	return data;
+
+	// return response.json();
 }
 
 async function selectPresetAvatar(avatar) {

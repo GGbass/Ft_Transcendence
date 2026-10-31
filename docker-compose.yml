@@ -165,7 +165,7 @@ services:
       - '--config.file=/etc/prometheus/prometheus.yml'
       - '--storage.tsdb.path=/prometheus'
       - '--web.console.libraries=/etc/prometheus/console_libraries'
-      - '--web.external-url=https://localhost/prometheus/'
+      - '--web.external-url=https://localhost:8443/prometheus/'
       - '--web.route-prefix=/prometheus/'
       - '--web.enable-lifecycle'
     expose:

@@ -7,7 +7,7 @@ COPY frontend/package*.json ./
 RUN npm ci
 
 COPY frontend /app/frontend
-COPY game_module /app/game_module
+COPY game-service /app/game-service
 
 RUN npm run build
 

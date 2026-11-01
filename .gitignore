@@ -9,8 +9,9 @@ lerna-debug.log*
 
 node_modules
 frontend/node_modules
-game_module/node_modules
-game_module/dist
+game-service/node_modules
+game-service/dist
+game-service/.editorconfig
 dist
 dist-ssr
 *.local

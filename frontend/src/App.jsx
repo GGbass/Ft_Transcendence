@@ -3,7 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 
 import Header from "./components/Header/Header.jsx";
 import { AuthContext } from "./context/AuthProvider.jsx";
-import { languages } from "./lib/translations";
+import { languages, translations } from "./lib/translations";
 
 import HomePage from "./pages/Home/HomePage.jsx";
 import RegisterPage from "./pages/Register/RegisterPage.jsx";
@@ -12,6 +12,8 @@ import LoginPage from "./pages/Login/LoginPage.jsx";
 import ProfilePage from "./pages/Profile/ProfilePage.jsx";
 import TwoFactorPage from "./pages/TwoFactor/TwoFactorPage.jsx";
 import Leaderboard from "./pages/LeaderBoard/LeaderBoard.jsx";
+import Policy from "./components/PrivacyPolicy/Policy.jsx";
+import Terms from "./components/TermsOfService/Terms.jsx";
 
 const LANGUAGE_STORAGE_KEY = "site-language";
 
@@ -35,7 +37,7 @@ function resolveInitialLanguage() {
 	const savedCode = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
 
 	const savedLanguage = languages.find(
-		(language) => language.code === savedCode
+		(language) => language.code === savedCode,
 	);
 
 	return savedLanguage ?? languages[0];
@@ -43,24 +45,20 @@ function resolveInitialLanguage() {
 
 export default function App() {
 	const [selectedLanguage, setSelectedLanguage] = useState(
-		resolveInitialLanguage
+		resolveInitialLanguage,
 	);
 
 	const { status } = useContext(AuthContext);
 
 	const isAuthenticated = status === "authenticated";
-	// const isAuthenticated = true;
 
-
-	const isLoadingAuth =
-		status === "loading" ||
-		status === "idle";
+	const isLoadingAuth = status === "loading" || status === "idle";
 
 	useEffect(() => {
 		if (typeof window !== "undefined") {
 			window.localStorage.setItem(
 				LANGUAGE_STORAGE_KEY,
-				selectedLanguage.code
+				selectedLanguage.code,
 			);
 		}
 	}, [selectedLanguage]);
@@ -92,9 +90,7 @@ export default function App() {
 							isLoading={isLoadingAuth}
 							redirectTo="/"
 						>
-							<RegisterPage
-								selectedLanguage={selectedLanguage}
-							/>
+							<RegisterPage selectedLanguage={selectedLanguage} />
 						</ProtectedRoute>
 					}
 				/>
@@ -107,19 +103,12 @@ export default function App() {
 							isLoading={isLoadingAuth}
 							redirectTo="/"
 						>
-							<LoginPage
-								selectedLanguage={selectedLanguage}
-							/>
+							<LoginPage selectedLanguage={selectedLanguage} />
 						</ProtectedRoute>
 					}
 				/>
 
-				<Route
-					path="/two-factor"
-					element={
-						<TwoFactorPage />
-					}
-				/>
+				<Route path="/two-factor" element={<TwoFactorPage />} />
 
 				<Route
 					path="/play"
@@ -129,9 +118,7 @@ export default function App() {
 							isLoading={isLoadingAuth}
 							redirectTo="/login"
 						>
-							<PlayPage
-								selectedLanguage={selectedLanguage}
-							/>
+							<PlayPage selectedLanguage={selectedLanguage} />
 						</ProtectedRoute>
 					}
 				/>
@@ -144,9 +131,7 @@ export default function App() {
 							isLoading={isLoadingAuth}
 							redirectTo="/login"
 						>
-							<ProfilePage
-								selectedLanguage={selectedLanguage}
-							/>
+							<ProfilePage selectedLanguage={selectedLanguage} />
 						</ProtectedRoute>
 					}
 				/>

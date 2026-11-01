@@ -2,10 +2,10 @@ FROM node:20-alpine AS build
 
 WORKDIR /app
 
-COPY game-service/package*.json ./
+COPY game_module/package*.json ./
 RUN npm ci
 
-COPY game-service ./
+COPY game_module ./
 RUN npm run build
 
 FROM nginx:alpine

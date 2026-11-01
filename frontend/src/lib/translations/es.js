@@ -35,6 +35,14 @@ export default {
 	errorPasswordMismatch: "Las contraseñas no coinciden",
 	registerSuccess: "¡Cuenta creada correctamente!",
 	registerFailed: "No se pudo crear la cuenta. Intenta de nuevo.",
+	termsTitle: "Términos del servicio",
+	termsText:
+		"Al crear una cuenta, aceptas usar este servicio de manera responsable y respetar sus reglas.",
+	termsButton: "Leer y aceptar los términos del servicio",
+	termsAccept: "Aceptar",
+	termsRefuse: "Rechazar",
+	termsAccepted: "Términos del servicio aceptados.",
+	termsRequired: "Debes aceptar los términos del servicio para registrarte.",
 	/* register end */
 
 	/* login */
@@ -197,4 +205,32 @@ export default {
 	navPrivacy: "Política de privacidad",
 	navTerms: "Términos de servicio",
 	/*Footer ends*/
+	policyTitle: "FT Transcendence - Elemental: Política de privacidad",
+	policyUpdated: "Última actualización: 2026-10-28",
+	policySections: [
+		{
+			title: "1. Datos que recopilamos",
+			text: "Recopilamos tu nombre de usuario, correo electrónico, avatar y estadísticas del juego, incluidas partidas, victorias y derrotas.",
+		},
+		{
+			title: "2. Cómo usamos tus datos",
+			text: "Usamos tus datos para ofrecer autenticación, emparejamiento, clasificaciones y funciones del juego.",
+		},
+		{
+			title: "3. Compartición de datos",
+			text: "No vendemos ni compartimos tus datos personales con terceros.",
+		},
+		{
+			title: "4. Cookies",
+			text: "Solo usamos cookies esenciales para gestionar las sesiones.",
+		},
+		{
+			title: "5. Tus derechos",
+			text: "Puedes solicitar acceso, rectificación o eliminación de tus datos en cualquier momento.",
+		},
+		{
+			title: "6. Contacto",
+			text: "Si tienes preguntas sobre privacidad, escribe a contact@your-email.com.",
+		},
+	],
 };

@@ -77,15 +77,10 @@ export default function App() {
 			<Route
 				path="/"
 				element={
-					// <ProtectedRoute
-					// 	isAllowed={isAuthenticated}
-					// 	isLoading={isLoadingAuth}
-					// 	redirectTo="/login"
-					// >
+
 						<HomePage
 							selectedLanguage={selectedLanguage}
 						/>
-					// </ProtectedRoute>
 				}
 			/>
 
@@ -159,12 +154,17 @@ export default function App() {
 				<Route
 					path="/leaderboard"
 					element={
-						<Leaderboard
-							selectedLanguage={selectedLanguage}
-						/>
+						<ProtectedRoute
+							isAllowed={isAuthenticated}
+							isLoading={isLoadingAuth}
+							redirectTo="/login"
+						>
+							<Leaderboard
+								selectedLanguage={selectedLanguage}
+							/>
+						</ProtectedRoute>
 					}
 				/>
-
 				<Route
 					path="*"
 					element={

@@ -118,27 +118,33 @@ export class PlayerNetwork {
     else this.sock.io.on(item.event as any, item.bound);
   }
 
-  private getPlayerToken(): string
-  {
-    const params = new URLSearchParams(window.location.search);
-    const nicknameFromQuery: string | null = params.get("nickname");
-    if (nicknameFromQuery)
-    {
-      window.localStorage.setItem(PlayerNetwork.playerTokenKey, nicknameFromQuery);
+  private getPlayerToken(): string {
+    const nicknameFromQuery = new URLSearchParams(window.location.search)
+      .get("nickname")
+      ?.trim();
+    if (nicknameFromQuery) {
+      window.localStorage.setItem(
+        PlayerNetwork.playerTokenKey,
+        nicknameFromQuery,
+      );
       return nicknameFromQuery;
     }
 
-    const frontendUsername = window.localStorage.getItem(PlayerNetwork.frontendUsernameKey);
-    if (frontendUsername)
-    {
-      window.localStorage.setItem(PlayerNetwork.playerTokenKey, frontendUsername);
+    const frontendUsername = window.localStorage
+      .getItem(PlayerNetwork.frontendUsernameKey)
+      ?.trim();
+    if (frontendUsername) {
+      window.localStorage.setItem(
+        PlayerNetwork.playerTokenKey,
+        frontendUsername,
+      );
       return frontendUsername;
     }
 
-    const storedToken = window.localStorage.getItem(PlayerNetwork.playerTokenKey);
-    if (storedToken)
-      return storedToken;
-
+    const storedToken = window.localStorage.getItem(
+      PlayerNetwork.playerTokenKey,
+    );
+    if (storedToken) return storedToken;
     console.log("unauthorized player, generating id");
     const token = this.generateUUID();
     window.localStorage.setItem(PlayerNetwork.playerTokenKey, token);

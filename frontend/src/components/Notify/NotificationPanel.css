@@ -4,10 +4,7 @@
 
 .NotificationPanel
 {
-	@apply fixed
-		right-0
-		py-12
-		top-72 /* below the FriendPanel tab; tune so the tabs don't overlap */
+	@apply relative
 		flex
 		items-start
 		duration-500;
@@ -52,9 +49,9 @@
 
 .NotificationBody
 {
-	@apply flex-1
-		overflow-y-auto
-		p-2;
+	@apply	flex-1
+			overflow-y-auto
+			p-2;
 }
 
 .NotificationList

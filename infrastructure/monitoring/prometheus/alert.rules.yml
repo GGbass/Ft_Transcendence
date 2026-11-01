@@ -1,0 +1,29 @@
+groups:
+  - name: transcendence_alerts
+    rules:
+      - alert: TargetDown
+        expr: up == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Target {{ $labels.instance }} is down"
+          description: "Scrape target {{ $labels.instance }} has been unreachable for more than 30 seconds."
+
+      - alert: ContainerHighCpu
+        expr: sum(rate(container_cpu_usage_seconds_total{id!=""}[1m])) by (id) * 100 > 80
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage on {{ $labels.id }}"
+          description: "Container {{ $labels.id }} CPU usage is above 80%."
+
+      - alert: ContainerHighMemory
+        expr: container_memory_usage_bytes{id!=""} > 314572800
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Memory usage on {{ $labels.id }}"
+          description: "Container {{ $labels.id }} is using more than 300MB of RAM."

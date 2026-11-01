@@ -43,6 +43,8 @@ dist-ssr
 .env
 .env.backup
 .env.production
+/backups/*
+!/backups/.gitkeep
 .phpactor.json
 .phpunit.result.cache
 Homestead.json

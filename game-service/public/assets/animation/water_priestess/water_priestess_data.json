@@ -1,0 +1,35 @@
+{
+  "label": "water_priestess",
+  "fileName": "./assets/animation/water_priestess/water_priestess_data.json",
+  "frames": [
+    { "label": "water_idle", "type": "idle", "prefix": "water_idle_", "numberFrames": 8, "duration": 40 },
+    { "label": "water_run", "type": "walk", "prefix": "water_run_", "numberFrames": 10, "duration": 80 },
+    { "label": "water_jump", "type": "jump", "prefix": "water_jump_", "numberFrames": 3, "duration": 18 },
+    { "label": "water_fall", "type": "fall", "prefix": "water_fall_", "numberFrames": 3, "duration": 18 },
+    { "label": "water_roll", "type": "dodge", "prefix": "water_roll_", "numberFrames": 6, "duration": 30 },
+    { "label": "water_atk", "type": "attack1", "prefix": "water_atk_", "numberFrames": 7, "duration": 28 },
+    { "label": "water_special", "type": "special", "prefix": "water_special_", "numberFrames": 32, "duration": 128 },
+    { "label": "water_hit", "type": "hit", "prefix": "water_hit_", "numberFrames": 7, "duration": 42 },
+    { "label": "water_death", "type": "dead", "prefix": "water_death_", "numberFrames": 16, "duration": 32 },
+    { "label": "water_atk2", "type": "attack2", "prefix": "water_atk2_", "numberFrames": 8, "duration": 32 }
+  ],
+  "gameplay": {
+    "hitbox": {
+      "height": 86,
+      "width": 57,
+      "xOffset": -4,
+      "yOffset": 10,
+      "feetHeight": 10,
+      "options": { "friction": 0, "restitution": 0, "inertia": "Infinity" }
+    },
+    "params": {
+      "speedBase": 6,
+      "maxHP": 100,
+      "jumpForce": 20,
+      "airDamping": 0.7,
+      "meleeDamage": 20,
+      "poise": 0.5
+    }
+  },
+  "meta": { "atlas": "water_priestess_atlas.json" }
+}

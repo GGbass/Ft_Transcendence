@@ -184,4 +184,14 @@ export default {
 		decline: "Decline",
 		dismiss: "Dismiss",
 	},
+	/* Footer*/
+	school: "42 School",
+	footerTagline: "Elementals",
+	footerNavLabel: "Footer navigation",
+	footerRights: "All rights reserved.",
+	navHome: "Home",
+	navLeaderboard: "Leaderboard",
+	navPrivacy: "Privacy Policy",
+	navTerms: "Terms of Service",
+	/*Footer ends*/
 };

@@ -1,19 +1,39 @@
-import { Scene } from 'phaser';
-import { DF_USERNAME, GameConstructData, GameMap } from '../../game_common/utility/SharedConfig';
-import { PlayerNetwork } from '../player/PlayerNetwork';
-import { PlayerConfig } from '@/game_common/gameobjects/Player';
-import { ObjectConstructData } from '@/game_common/utility/Constructors';
-import { IFrameData } from '@/game_common/animation/Animator';
-import { DF_GAME_HEIGHT, DF_GAME_WIDTH, EScenes } from '@/game_common/main/main';
-import { UI } from './Preloader';
-import { TextBoard } from '../ui/TextBoard';
-import { DF_TEXT_PARAMS, TextWindow } from './UIOverlay';
-import { MenuGrid } from '../ui/MenuGrid';
-import { MenuButton } from '../ui/Button';
-import { EPlayerGameStatus, IPlayerGameParams } from '@/game_common/network/Interfaces';
-import { IDialogue, IDictionaries } from '../ui/Dictionary';
-import * as Parsers from '@/game_common/utility/Parsers';
-import { requestProfileFromParent } from '../player/ProfileBridge';
+import { Scene } from "phaser";
+import {
+  GameConstructData,
+  GameMap,
+} from "../../game_common/utility/SharedConfig";
+import { PlayerNetwork } from "../player/PlayerNetwork";
+import {
+  EPlayerActionTypes,
+  G_AnimActionMap,
+  PlayerConfig,
+} from "@/game_common/gameobjects/Player";
+import { ObjectConstructData } from "@/game_common/utility/Constructors";
+import { IPlayerParams } from "@/game_common/gameobjects/Player";
+import { IAttackProfile } from "@/game_common/gameobjects/PlayerActions";
+import {
+  IAnimationData,
+  IAnimationModes,
+  IFrameData,
+} from "@/game_common/animation/Animator";
+import {
+  DF_GAME_HEIGHT,
+  DF_GAME_WIDTH,
+  EScenes,
+} from "@/game_common/main/main";
+import { UI } from "./Preloader";
+import { TextBoard } from "../ui/TextBoard";
+import { DF_TEXT_PARAMS, TextWindow } from "./UIOverlay";
+import { MenuGrid } from "../ui/MenuGrid";
+import { MenuButton } from "../ui/Button";
+import {
+  EPlayerGameStatus,
+  IPlayerGameParams,
+} from "@/game_common/network/Interfaces";
+import { IDialogue, IDialogueEnglish, IDictionaries } from "../ui/Dictionary";
+import * as Parsers from "@/game_common/utility/Parsers";
+import { requestProfileFromParent } from "../player/ProfileBridge";
 
 const MM_MAX_MSGS = 7;
 const MM_MAX_MSG_LENGTH = 50;
@@ -22,20 +42,25 @@ const MM_MSG_POS_Y = 0.27;
 const MM_MSGB_SIZE = 0.25;
 const MM_HERO_WIDTH = 0.1;
 const MM_HERO_POS_X = 0.6;
-const MM_EDGE_GAP = 20;
+const MM_EDGE_GAP = 10;
 const MM_FINDG_SIZE = 0.3;
-const serverURL = `${window.location.protocol}//${window.location.hostname}:3000`;
+const serverURL = import.meta.env.DEV
+	? "http://localhost:3000"
+	: window.location.origin;
+const username = "Master Kenobi"
 
-interface IMenuOptions {
-  hero: number;
-  map: number;
-  heroPos: { x: number; y: number };
-  mapPos: { x: number; y: number };
-  menu: EActiveMenu;
-  status: IPlayerGameParams;
+interface IMenuOptions
+{
+  hero: number,
+  map: number,
+  heroPos: {x: number, y: number},
+  mapPos: {x: number, y: number},
+  menu: EActiveMenu,
+  status: IPlayerGameParams
 }
 
-enum EActiveMenu {
+enum EActiveMenu
+{
   hero,
   map,
   start,
@@ -91,9 +116,15 @@ export class MainMenu extends Scene {
     this.parseConfig();
     this.registry.set("g_config", this.config);
     this.registry.set("g_language", this.language);
-    const background = this.add.image(0, 0, this.config.maps[0].background.label).setOrigin(0,0);
-    background.setScale(this.window.w / background.width, this.window.h / background.height);
-    const offlineMode = new URLSearchParams(window.location.search).get("mode") === "offline";
+    const background = this.add
+      .image(0, 0, this.config.maps[0].background.label)
+      .setOrigin(0, 0);
+    background.setScale(
+      this.window.w / background.width,
+      this.window.h / background.height,
+    );
+    const offlineMode =
+      new URLSearchParams(window.location.search).get("mode") === "offline";
     this.placeMessageBoard();
     this.createMenus();
     if (offlineMode) {
@@ -106,7 +137,7 @@ export class MainMenu extends Scene {
     requestProfileFromParent().then((profile) => {
       this.network.setProfile(profile);
       this.log(
-        `${this.dialogue.MSG_WELCOME}, ${profile?.username ?? DF_USERNAME}!`,
+        `${this.dialogue.MSG_WELCOME}, ${profile?.username ?? this.playerName}!`,
       );
       this.connectToServer();
     });
@@ -183,27 +214,26 @@ export class MainMenu extends Scene {
     }
   }
 
-  private resolveLanguage(): string
-  {
+  private resolveLanguage(): string {
     const params = new URLSearchParams(window.location.search);
     const fromQuery = params.get("lang")?.trim().toLowerCase();
-    const validLanguages = Array.from(IDictionaries.keys());
-    const fallback = window.localStorage.getItem("site-language") || IDictionaries.keys().next().value;
-    const selected = (validLanguages.includes(fromQuery ?? "") ? fromQuery : fallback) as string;
-    return selected;
+    const fallback =
+      window.localStorage.getItem("site-language")?.trim().toLowerCase() ||
+      "en";
+    const validLanguages = ["en", "es", "pt"];
+    const selected = validLanguages.includes(fromQuery ?? "")
+      ? fromQuery
+      : fallback;
+    return validLanguages.includes(selected) ? selected : "en";
   }
 
-  private resolvePlayerName(): string
-  {
+  private resolvePlayerName(): string {
     const params = new URLSearchParams(window.location.search);
-    const fromQuery = params.get("nickname");
-    if (fromQuery)
-      return fromQuery.trim();
+    const fromQuery = params.get("nickname")?.trim();
+    if (fromQuery) return fromQuery;
 
-    const cachedName = window.localStorage.getItem("site-username");
-    if (cachedName)
-      return cachedName.trim();
-    return "Player";
+    const cachedName = window.localStorage.getItem("site-username")?.trim();
+    return cachedName || "Player";
   }
 
   private createMenus()

@@ -135,6 +135,7 @@ function RegistrationForm({ currentTranslations }) {
 				);
 			}
 
+			window.localStorage.setItem(SITE_USERNAME_STORAGE_KEY, data.username);
 			setSubmitStatus("success");
 
 			// Redirect to login after successful registration
@@ -163,7 +164,7 @@ function RegistrationForm({ currentTranslations }) {
 			onSubmit={handleSubmit(onSubmit)}
 			noValidate
 		>
-			<label className="FormField">
+			<label className="FormField mt-4">
 				{currentTranslations.registerUsernameLabel}
 
 				<input
@@ -182,7 +183,7 @@ function RegistrationForm({ currentTranslations }) {
 				)}
 			</label>
 
-			<label className="FormField">
+			<label className="FormField mt-4">
 				{currentTranslations.registerEmailLabel}
 
 				<input
@@ -209,7 +210,7 @@ function RegistrationForm({ currentTranslations }) {
 				)}
 			</label>
 
-			<label className="FormField">
+			<label className="FormField mt-4">
 				{currentTranslations.registerPasswordLabel}
 
 				<input

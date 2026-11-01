@@ -12,7 +12,7 @@ import { sendMatchResult } from "../../api/Match/SendMatch.js";
 
 import PageBackground from "../../components/imgs/PageBackground/HomeBackground.jsx";
 import FriendPanel from "../../components/Friends/FriendPanel.jsx";
-import config from "../../../../game_module/public/config/config.json";
+import config from "../../../../game-service/public/config/config.json";
 
 const GAME_WIDTH = config.server.windowWidth + 300;
 const GAME_HEIGHT = config.server.windowHeight;

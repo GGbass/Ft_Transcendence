@@ -24,7 +24,6 @@ export class PlayerSimulation extends Simulation
   private lastInput: PlayerInput;
   private eventsScene?: Phaser.Events.EventEmitter;
   private snaps: SnapState;
-  private nickList: Map<number, string>;
 
   constructor(mapConfig: GameMap, config: GameConstructData, events?: Phaser.Events.EventEmitter)
   {
@@ -33,7 +32,6 @@ export class PlayerSimulation extends Simulation
     this.lastInput = {id:0};
     const size = config.server.lookback;
     this.snaps = {isApplied: true, lookahead: this.config.server.lookahead / 2, snap: {tick:0, snaps: [], idLast: 0}, tickTimes: new RetroQueue<number>(size), lastCorrected: 0, speedFactor: 1};
-    this.nickList = new Map<number, string>();
     this.setAudioEventsListener();
   }
 

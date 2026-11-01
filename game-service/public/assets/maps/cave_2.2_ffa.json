@@ -1,6 +1,8 @@
 {
   "label": "cave_chaos",
-  "title": "CHAOS CAVE",
+  "title": [{ "lang": "en", "title": "CHAOS CAVE\n4 FFA" },
+            { "lang": "es", "title": "CUEVA\nDEL CAOS\n4 FFA" },
+            { "lang": "pt", "title": "CAVERNA\nDO CAOS\n4 FFA" }],
   "physics": {"gravity": 0.003},
   "numPlayers": 4,
   "duration": 120,

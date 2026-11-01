@@ -10,9 +10,10 @@ import { UICounter } from "../ui/Counter";
 import { GameConstructData } from "@/game_common/utility/SharedConfig";
 import { ObjectConstructData } from "@/game_common/utility/Constructors";
 import { ListBoard } from "../ui/ListBoard";
-import { AudioSystem, ISoundProfile } from "../player/AudioSystem";
 import { IDialogue, IDictionaries } from "../ui/Dictionary";
 import { AnnounceEvent } from "@/game_common/network/Interfaces";
+import { GameModes } from "@/game_common/gameplay/Simulation";
+import { ButtonCross } from "../ui/ButtonCross";
 
 const R_BAR_SIZE = {width: 0.125, height: 0.020};
 const R_BAR_POSX_HP = 0.3930;
@@ -20,14 +21,18 @@ const R_BAR_POSX_END = 0.6040;
 const R_EDGE_OFFSET = 15;
 const R_ICON_POS = {x: 0.045, y: 0.057};
 const R_ICON_SIZE = 0.031;
-const R_TIMER_POS = 0.002;
-const R_TIMER_SIZE = 0.046;
+const R_TIMER_POS = 0.011;
+const R_TIMER_SIZE = 0.030;
 const R_TEXT_OFFSETX = 0.71;
 const R_TEXT_OFFSETY = 0.03;
-const R_BUTTON_SIZE = 0.15;
+const R_BUTTON_SIZE = 0.10;
+const R_BUTTON_POS = 0.20;
 const R_CHARGE_SIZE = 0.06;
 const R_SCORE_SIZE = 0.3;
 const R_SCORE_ALPHA = 0.8;
+const R_CONTROL_SIZE = 0.08;
+const R_CONTROL_OFFSET_Y = 0.1;
+const R_CONTROL_OFFSET_X = 0.15;
 const F_MAX_LINES = 5;
 const F_LINE_LENGTH = 41;
 const COLOR_HEALTH = 0xc41d00;
@@ -86,10 +91,14 @@ export class UIScene extends Phaser.Scene
   energy: IBar;
   timer: ITimer;
   chargeCounter:  UICounter;
-  leaderBoard:  ListBoard;
+  leaderBoard:  ListBoard[];
+  controls?: ButtonCross[];
+  isTouch: boolean;
+  moveDown: boolean[];
   messages: TextWindow;
   buttonMenu: MenuButton;
   buttonMusic: MenuButton;
+  buttonScreen: MenuButton;
   music: Phaser.Sound.BaseSound;
   dialogue: IDialogue;
   nickList: Map<number, string>;
@@ -104,34 +113,46 @@ export class UIScene extends Phaser.Scene
     this.player = input[0];
     this.sim = input[1];
     this.eventsScene = input[2].events;
-    this.eventsScene.once("nickList", (nickList: Map<number, string>) => this.nickList = nickList);
     this.window = {w: DF_GAME_WIDTH, h: DF_GAME_HEIGHT};
     this.network = this.registry.get("g_network");
     this.config = this.registry.get("g_config");
-    // get language setting
-    const language = "ENGLISH";
-    this.dialogue = IDictionaries[language];
+    const language = this.registry.get("g_language") ?? this.resolveLanguage();
+    this.dialogue = IDictionaries.get(language)!;
   }
 
   create()
   {
+    console.log("ui create called");
+    this.isTouch = (navigator.maxTouchPoints > 0);
+    if (this.isTouch)
+      this.placeControlButtons();
     this.placeBars();
     this.placeIcons();
     this.placeTimer();
     this.placeMessageBoard();
     this.placeMenuButtons();
     this.placeCharges();
-    this.placeLeaderBoard();
+    this.placeScores();
     this.createAudio();
     if (this.network)
-      this.network.sock.on("announce", (msg: AnnounceEvent) => this.announceCallback(msg));
-    this.eventsScene.emit("UISceneConstructed");
+      this.addNetworkListeners();
     this.events.once("shutdown", this.callbackOnShutdown, this);
     this.events.on("wake", () =>
     {
       this.scene.bringToTop();
       this.music.play();
     });
+    this.eventsScene.emit("UISceneConstructed");
+  }
+
+  private resolveLanguage(): string
+  {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = params.get("lang")?.trim().toLowerCase();
+    const fallback = window.localStorage.getItem("site-language")?.trim().toLowerCase() || "en";
+    const validLanguages = ["en", "es", "pt"];
+    const selected = validLanguages.includes(fromQuery ?? "") ? fromQuery : fallback;
+    return validLanguages.includes(selected) ? selected : "en";
   }
 
   update()
@@ -146,18 +167,28 @@ export class UIScene extends Phaser.Scene
 
   private placeMenuButtons()
   {
-    this.buttonMenu = new MenuButton(this, UI.find_game, UI.font, UI.color_aux, this.window.w * R_BUTTON_SIZE);
-    this.buttonMusic = new MenuButton(this, UI.find_game, UI.font, UI.color_aux, this.window.w * R_BUTTON_SIZE);
-    const posX = this.window.w - R_EDGE_OFFSET - this.buttonMenu.image.width / 2;
-    const posY = this.window.h - R_EDGE_OFFSET - this.buttonMenu.image.height / 2;
+    this.buttonMenu = new MenuButton(this, UI.find_game, this.window.w * R_BUTTON_SIZE, UI.font, UI.color_aux);
+    this.buttonMusic = new MenuButton(this, UI.find_game, this.window.w * R_BUTTON_SIZE, UI.font, UI.color_aux);
+    this.buttonScreen = new MenuButton(this, UI.find_game, this.window.w * R_BUTTON_SIZE, UI.font, UI.color_aux);
+    let posX = this.window.w - R_EDGE_OFFSET - this.buttonMenu.image.width / 2;
+    let posY = this.window.h - R_EDGE_OFFSET - this.buttonMenu.image.height / 2;
+    if (this.isTouch)
+    {
+      posX = this.window.w * R_BUTTON_POS + this.buttonMenu.image.width / 2;
+      posY = R_EDGE_OFFSET + this.buttonMenu.image.height * 2.3 + 10;
+    }
     this.buttonMenu.setPosition(posX, posY);
     this.buttonMusic.setPosition(posX, posY - 5 - this.buttonMusic.image.height);
+    this.buttonScreen.setPosition(posX, posY - 10 - this.buttonMusic.image.height * 2);
     this.buttonMenu.setText(this.dialogue.LEAVE);
     this.buttonMusic.setText(this.dialogue.MUSIC + ": " + this.dialogue.ON);
+    this.buttonScreen.setText(this.dialogue.FULLSCREEN + ": " + this.dialogue.OFF);
     this.buttonMenu.setVisible(true);
     this.buttonMusic.setVisible(true);
+    this.buttonScreen.setVisible(true);
     this.buttonMenu.setCallback(this.callbackMenu, this);
     this.buttonMusic.setCallback(this.callbackMusicToggle, this);
+    this.buttonScreen.setCallback(this.callbackFullscreen, this);
   }
 
   private placeHUDElement(label: string): Phaser.GameObjects.Image
@@ -174,7 +205,7 @@ export class UIScene extends Phaser.Scene
     this.placeHUDElement(UI.hud_timer);
     const pos = {x: this.window.w / 2, y: R_EDGE_OFFSET + R_TIMER_POS * this.window.h};
     const text = this.add.bitmapText(pos.x, pos.y, UI.font, "10:10", this.window.h * R_TIMER_SIZE).setTint(0x060845);
-    text.setPosition(text.x - text.width / 1.7, text.y);
+    text.setPosition(text.x - text.width / 2.2, text.y);
     this.timer = {x: text.x, y: text.y, width: text.width, height: text.height, text: text, time: 0, min: 0, sec: 0};
   }
 
@@ -204,7 +235,7 @@ export class UIScene extends Phaser.Scene
   private placeIcons()
   {
     this.placeHUDElement(UI.hud_icons);
-    const size = R_ICON_SIZE * this.window.h;
+    let size = R_ICON_SIZE * this.window.h;
     let pos = {x: R_EDGE_OFFSET + R_ICON_POS.x * this.window.w, y: R_EDGE_OFFSET + R_ICON_POS.y * this.window.h};
     let iconList = ["sword", "special", "shield", "dash"];
     const keys = this.cache.json.get('keymap');
@@ -216,14 +247,15 @@ export class UIScene extends Phaser.Scene
     image.setScale(scale);
     image = this.add.image(pos.x + size * 3, pos.y - size, "icons_atlas", "energy_cost");
     image.setScale(scale);
+    let textSize = size * 0.8;
     for (let i = 0; i < 4; i++)
     {
       let image = this.add.image(pos.x, pos.y, "icons_atlas", iconList[i]);
-      const text = `${(keys[keyNames[i]] as string).slice(0, 2)}:`
-      let textPosY = pos.y - size / 2;
-      this.add.bitmapText(pos.x - size * 2, textPosY, UI.font, text, size).setTint(COLOR_FONT);
-      this.add.bitmapText(pos.x + size, textPosY, UI.font, this.player.config.moves[i].damage.toString(), size).setTint(COLOR_FONT);
-      this.add.bitmapText(pos.x + size * 2.5, textPosY, UI.font, this.player.config.moves[i].cost.toString(), size).setTint(COLOR_FONT);
+      const text = `${(keys[keyNames[i]] as string).slice(0, 2)}:`;
+      let textPosY = pos.y - textSize / 2;
+      this.add.bitmapText(pos.x - textSize * 2.5, textPosY, UI.font, text, textSize).setTint(COLOR_FONT);
+      this.add.bitmapText(pos.x + textSize * 1.3, textPosY, UI.font, this.player.config.moves[i].damage.toString(), textSize).setTint(COLOR_FONT);
+      this.add.bitmapText(pos.x + textSize * 3.1, textPosY, UI.font, this.player.config.moves[i].cost.toString(), textSize).setTint(COLOR_FONT);
       image.setScale(scale);
       pos.y += size;
     }
@@ -276,26 +308,108 @@ export class UIScene extends Phaser.Scene
     this.chargeCounter.setItemImages("icons_atlas", "sword");
     const flameConfig = this.config.gameObjects.find((item) => item.label === "flame") as ObjectConstructData;
     this.chargeCounter.setAnims(flameConfig);
-    const pos = {x: this.window.w / 2, y: this.window.h - R_EDGE_OFFSET - this.chargeCounter.getImageHeight() / 2};
+    const pos = {x: this.window.w / 2, y: this.window.h - R_EDGE_OFFSET};
     this.chargeCounter.setPosition(pos);
-    this.chargeCounter.setCount(this.player.state.charges);
   }
 
-  private placeLeaderBoard()
+  private placeScores()
   {
-    const pos = {x: this.window.w / 2, y: this.window.h / 2};
-    this.leaderBoard = new ListBoard(this, UI.board, this.window.w * R_SCORE_SIZE, pos, 38);
-    this.leaderBoard.setHeader("NAME", "K", "D", {x: 0.13, y: 0.25}, UI.color_aux);
-    this.leaderBoard.setAlpha(R_SCORE_ALPHA);
-    this.leaderBoard.setVisible(false);
-    this.eventsScene.on("scoresVisible", (isVisible: boolean) => this.leaderBoard.setVisible(isVisible));
-    this.eventsScene.on("scores", (scores: [string, number, number][]) =>
-      this.leaderBoard.setScores(scores));
-    this.eventsScene.once("endGame", () =>
+    this.leaderBoard = [];
+    const mode = this.sim.mapConfig.worldConfig.mode as GameModes;
+    if (mode === "ffa")
+      this.leaderBoard.push(this.placeLeaderBoard(this.window.w / 2, this.window.h / 2, UI.color_aux));
+    else if (mode === "teams")
+    {
+      const gap = 0.5 * this.window.w * R_SCORE_SIZE;
+      this.leaderBoard.push(this.placeLeaderBoard(this.window.w / 2 - gap, this.window.h / 2, UI.color_team_red));
+      this.leaderBoard.push(this.placeLeaderBoard(this.window.w / 2 + gap, this.window.h / 2, UI.color_team_blue));
+    }
+    this.eventsScene.on("scores", (scores: [string, number, number][], index: number) =>
+    {
+      const mode = this.sim.mapConfig.worldConfig.mode;
+      if (mode === GameModes.teams)
       {
-        this.leaderBoard.setVisible(true);
-        this.eventsScene.off("scoresVisible");
-      });
+        if (index === 0)
+          scores[0][0] = this.dialogue.TEAM_RED;
+        if (index === 1)
+          scores[0][0] = this.dialogue.TEAM_BLUE;
+        this.leaderBoard[index].setScores(scores, true);
+      }
+      else
+        this.leaderBoard[0].setScores(scores, false);
+    });
+  }
+
+  private placeLeaderBoard(x: number, y: number, color: number): ListBoard
+  {
+    const pos = {x: x, y: y};
+    const leaderBoard = new ListBoard(this, UI.board, this.window.w * R_SCORE_SIZE, pos, 24);
+    leaderBoard.setHeader(`${this.dialogue.NAME}\n`, this.dialogue.KILLS, this.dialogue.DEATHS, {x: 0.13, y: 0.26}, color);
+    leaderBoard.setAlpha(R_SCORE_ALPHA);
+    leaderBoard.setVisible(false);
+    this.eventsScene.on("scoresVisible", (isVisible: boolean) => leaderBoard.setVisible(isVisible));
+    this.eventsScene.once("endGame", () =>
+    {
+      leaderBoard.setVisible(true);
+      this.eventsScene.off("scoresVisible");
+    });
+    return leaderBoard;
+  }
+
+  private placeControlButtons()
+  {
+    this.controls = [];
+    this.moveDown = Array(2).fill(false);
+    const actions = new ButtonCross(this, UI.control, R_CONTROL_SIZE * this.window.w);
+    const moves = new ButtonCross(this, UI.control, R_CONTROL_SIZE * this.window.w);
+
+    const callbacks =
+    {
+      move_left_down: () => move_input(-1, true),
+      move_left_up: () => move_input(-1, false),
+      move_right_down: () => move_input(1, true),
+      move_right_up: () => move_input(1, false),
+      jump: () => this.sim.addInput({id: this.player.localId, jump: true}),
+      dodge: () => this.sim.addInput({id: this.player.localId, action: EPlayerActionTypes.dodge}),
+      attack: () => this.sim.addInput({id: this.player.localId, action: EPlayerActionTypes.melee}),
+      second: () => this.sim.addInput({id: this.player.localId, action: EPlayerActionTypes.secondary}),
+      special: () => this.sim.addInput({id: this.player.localId, action: EPlayerActionTypes.special})
+    }
+
+    const move_input: (dir: number, down: boolean) => void = (dir: number, down: boolean) =>
+    {
+      const index = (dir + 1) / 2;
+      if (down)
+      {
+        this.sim.addInput({id: this.player.localId, x: dir});
+        this.moveDown[index] = true;
+      }
+      else
+      {
+        this.moveDown[index] = false;
+        let vector = 0;
+        if (this.moveDown[0])
+          vector += -1;
+        if (this.moveDown[1])
+          vector += 1;
+        this.sim.addInput({id: this.player.localId, x: vector});
+      }
+    }
+
+    let secondary = "shield";
+    if (this.player.config.moves[2].type === EPlayerActionTypes.ranged)
+      secondary = "bow";
+    actions.setItem(2, "icons_atlas", "jump", callbacks.jump, this);
+    actions.setItem(0, "icons_atlas", "sword", callbacks.attack, this);
+    actions.setItem(3, "icons_atlas", secondary, callbacks.second, this);
+    actions.setItem(1, "icons_atlas", "special", callbacks.special, this);
+    moves.setItem(1, "icons_atlas", "right", callbacks.move_right_down, this, callbacks.move_right_up);
+    moves.setItem(3, "icons_atlas", "left", callbacks.move_left_down, this, callbacks.move_left_up);
+    moves.setItem(0, "icons_atlas", "dash", callbacks.dodge, this);
+    const gaps = {x: R_CONTROL_OFFSET_X * this.window.w, y: (1 - R_CONTROL_OFFSET_Y) * this.window.h};
+    actions.setPosition({x: gaps.x, y: gaps.y});
+    moves.setPosition({x: this.window.w - gaps.x, y: gaps.y});
+    this.input.addPointer();
   }
 
   private callbackMenu()
@@ -319,8 +433,21 @@ export class UIScene extends Phaser.Scene
       this.network.sock.emit("leaveMatch");
   }
 
+  callbackFullscreen()
+  {
+    const isOn = !this.scale.isFullscreen;
+    this.scale.toggleFullscreen();
+    let text = this.dialogue.FULLSCREEN + ": ";
+    if (isOn)
+      text += this.dialogue.ON;
+    else
+      text += this.dialogue.OFF;
+    this.buttonScreen.setText(text);
+  }
+
   callbackOnShutdown()
   {
+    console.log("ui shutdown called");
     if (this.network?.sock)
       this.network.sock.off("announce");
     if (this.eventsScene)
@@ -336,16 +463,19 @@ export class UIScene extends Phaser.Scene
       this.music.destroy();
       this.music = undefined as any;
     }
-    this.leaderBoard?.destroy();
+    this.leaderBoard?.forEach((board) => board.destroy());
     this.leaderBoard = undefined as any;
     this.buttonMenu?.destroy();
     this.buttonMenu = undefined as any;
     this.buttonMusic?.destroy();
     this.buttonMusic = undefined as any;
+    this.buttonScreen?.destroy();
+    this.buttonScreen = undefined as any;
     this.chargeCounter?.destroy();
     this.chargeCounter = undefined as any;
     this.messages?.board?.destroy();
     this.messages = undefined as any;
+    this.controls?.forEach((buttons) => buttons.destroy());
     if (this.health)
     {
       this.health.bar?.destroy();
@@ -363,6 +493,7 @@ export class UIScene extends Phaser.Scene
       this.timer.text.destroy();
       this.timer = undefined as any;
     }
+    this.children.removeAll(true);
   }
 
   private callbackMusicToggle()
@@ -388,6 +519,8 @@ export class UIScene extends Phaser.Scene
 
   private announceCallback(msg: AnnounceEvent)
   {
+    if (this.messages.board === undefined)
+      return ;
     let player = "";
     let author = "";
     const data = "data" in msg ? msg.data as any: undefined;
@@ -420,5 +553,14 @@ export class UIScene extends Phaser.Scene
         this.messages.board.push(player + this.dialogue.MSG_RECONNECTED);
         break ;
     }
+  }
+
+  private addNetworkListeners()
+  {
+    this.eventsScene.once("nickList", (nickList: Map<number, string>) =>
+    {
+      this.nickList = nickList;
+      this.network.sock.on("announce", (msg: AnnounceEvent) => this.announceCallback(msg));
+    });
   }
 }

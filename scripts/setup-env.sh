@@ -6,14 +6,14 @@ ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 ENV_FILE="$ROOT_DIR/.env"
 
 if [[ -e "$ENV_FILE" ]]; then
-  printf 'Error: %s ya existe. No se sobrescribirá.\n' "$ENV_FILE" >&2
-  printf 'Si quieres regenerarlo, elimina el archivo manualmente y vuelve a ejecutar el script.\n' >&2
+  printf 'Error: %s already exists. It will not be overwritten.\n' "$ENV_FILE" >&2
+  printf 'To regenerate it, remove the file manually and run the script again.\n' >&2
   exit 1
 fi
 
 require_command() {
   if ! command -v "$1" >/dev/null 2>&1; then
-    printf 'Error: falta el comando requerido: %s\n' "$1" >&2
+    printf 'Error: required command is missing: %s\n' "$1" >&2
     exit 1
   fi
 }
@@ -53,5 +53,5 @@ GITHUB_CLIENT_SECRET=
 GITHUB_REDIRECT_URI=https://localhost:8443/auth/github/callback
 EOF
 
-printf 'Creado %s con permisos privados.\n' "$ENV_FILE"
-printf 'Si usas GitHub OAuth, completa GITHUB_CLIENT_ID y GITHUB_CLIENT_SECRET.\n'
+printf 'Created %s with private permissions.\n' "$ENV_FILE"
+printf 'If you use GitHub OAuth, fill in GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET.\n'

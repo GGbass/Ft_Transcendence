@@ -112,9 +112,9 @@ export function apiUrl(path) {
   return `${BACKEND_ORIGIN}${normalizePath(path)}`;
 }
 
-export function gameFrontendUrl(path = "/") {
+export function gameFrontendUrl(path = "/", nickname = "") {
   const url = new URL(`${GAME_FRONTEND_BASE}${normalizePath(path)}`);
   url.searchParams.set("lang", getStoredLanguageCode());
-  url.searchParams.set("nickname", getStoredUsername());
+  url.searchParams.set("nickname", nickname?.trim() || getStoredUsername());
   return url.toString();
 }

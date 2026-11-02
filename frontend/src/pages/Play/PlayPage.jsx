@@ -97,7 +97,10 @@ export default function PlayPage({ selectedLanguage }) {
 		try {
 			await checkGameReachable();
 			setGameSrc(
-				gameFrontendUrl(mode === "offline" ? "/?mode=offline" : "/"),
+				gameFrontendUrl(
+					mode === "offline" ? "/?mode=offline" : "/",
+					user?.username ?? user?.name,
+				),
 			);
 		} catch {
 			setGameError(

@@ -416,8 +416,7 @@ function renderAvatarGrid({
 	return (
 		<div className="AvatarGrid">
 			{DEFAULT_AVATARS.map((avatar) => {
-				const url =
-					`http://localhost:8000/images/avatars/${avatar}`;
+				const url = apiUrl(`/images/avatars/${avatar}`);
 
 				return (
 					<button
@@ -791,14 +790,14 @@ function renderMatchDebugPanel({
 
 function getAvatarUrl(avatar) {
 	if (!avatar) {
-		return "http://localhost:8000/images/avatars/crystal_mouler.png";
+		return apiUrl("/images/avatars/crystal_mouler.png");
 	}
 
 	if (avatar.startsWith("avatars/")) {
-		return `http://localhost:8000/storage/${avatar}`;
+		return apiUrl(`/storage/${avatar}`);
 	}
 
-	return `http://localhost:8000/images/avatars/${avatar}`;
+	return apiUrl(`/images/avatars/${avatar}`);
 }
 
 function renderProfileContent({

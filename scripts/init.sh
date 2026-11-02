@@ -11,7 +11,7 @@ if ! command -v docker >/dev/null 2>&1; then
   exit 1
 fi
 
-if ! docker compose version >/dev/null 2>&1; then
+if ! docker-compose version >/dev/null 2>&1; then
   printf 'Error: Docker Compose no está disponible.\n' >&2
   exit 1
 fi
@@ -23,7 +23,7 @@ else
 fi
 
 cd "$ROOT_DIR"
-docker compose config --quiet
-docker compose up -d --build
+docker-compose config --quiet
+docker-compose up -d --build
 
 printf 'Servicios iniciados. Accede a https://localhost:8443\n'

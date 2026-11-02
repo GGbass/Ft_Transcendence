@@ -1,4 +1,4 @@
-.PHONY: init build up down restart reset clean-reset logs ps network imgs zombie
+.PHONY: init build up down restart reset clean-reset backup restore logs ps network imgs zombie
 
 init:
 	./scripts/init.sh
@@ -25,6 +25,13 @@ clean-reset:
 	@printf "Continue? [y/N] " && read answer && [ "$$answer" = "y" ]
 	docker compose down --rmi all --volumes --remove-orphans
 	docker compose up -d --build
+
+backup:
+	./infrastructure/scripts/backup.sh
+
+restore:
+	@test -n "$(FILE)" || { echo "Usage: make restore FILE=backups/<backup_file>.sql.gz"; exit 1; }
+	./infrastructure/scripts/restore.sh "$(FILE)"
 
 logs:
 	docker compose logs -f

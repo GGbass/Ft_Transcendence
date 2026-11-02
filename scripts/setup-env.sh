@@ -48,7 +48,6 @@ SANCTUM_STATEFUL_DOMAINS=localhost,127.0.0.1
 GF_SECURITY_ADMIN_USER=admin
 GF_SECURITY_ADMIN_PASSWORD=$grafana_password
 
-# Optional GitHub OAuth configuration.
 GITHUB_CLIENT_ID=
 GITHUB_CLIENT_SECRET=
 GITHUB_REDIRECT_URI=https://localhost:8443/auth/github/callback

@@ -1,79 +1,50 @@
-# **************************************************************************** #
-#                                                                              #
-#                                                         :::      ::::::::    #
-#    Makefile                                           :+:      :+:    :+:    #
-#                                                     +:+ +:+         +:+      #
-#    By: gongarci <gongarci@student.42madrid.com    +#+  +:+       +#+         #
-#                                                 +#+#+#+#+#+   +#+            #
-#    Created: 2026/10/30 19:51:14 by gongarci          #+#    #+#              #
-#    Updated: 2026/11/01 23:16:41 by gongarci         ###   ########.fr        #
-#                                                                              #
-# **************************************************************************** #
+.PHONY: init build up down restart reset clean-reset logs ps network imgs zombie
 
-all:
-	@echo "Building and starting containers"
-	$(MAKE) build && $(MAKE) up
+init:
+	./scripts/init.sh
 
 build:
-	docker-compose build --no-cache
+	docker compose build
 
 up:
-	docker-compose up -d
+	docker compose up -d
 
 down:
-	docker-compose down
+	docker compose down
 
-restart: down up
+restart:
+	docker compose down
+	docker compose up -d
 
-ifeq (rebuild,$(firstword $(MAKECMDGOALS)))
-REBUILD_SERVICES := $(wordlist 2,$(words $(MAKECMDGOALS)),$(MAKECMDGOALS))
-$(eval $(REBUILD_SERVICES):;@:)
-endif
+reset:
+	docker compose down --remove-orphans
+	docker compose up -d --force-recreate
 
-rebuild:
-	@test -n "$(REBUILD_SERVICES)" || { echo "Usage: make rebuild <service> [service...]"; exit 1; }
-	docker-compose build --no-cache $(REBUILD_SERVICES)
-	docker-compose rm -sf $(REBUILD_SERVICES)
-	docker-compose up -d $(REBUILD_SERVICES)
-	
-rebuild-frontend:
-	@echo "Rebuilding frontend container"
-	docker-compose build --no-cache frontend
-	docker-compose rm -sf frontend
-	docker-compose up -d frontend
+clean-reset:
+	@echo "This removes the project's containers, images, and volumes."
+	@printf "Continue? [y/N] " && read answer && [ "$$answer" = "y" ]
+	docker compose down --rmi all --volumes --remove-orphans
+	docker compose up -d --build
 
+logs:
+	docker compose logs -f
 
-cleannet:
-	@echo "Docker networks pruned"
-##docker-network prune -f
-	docker-network rm $$(docker network ls -q)
-	@echo "All Docker networks removed"
+ps:
+	docker compose ps
+
 network:
 	docker network ls
 
 imgs:
 	docker images
 
-clean: cleanimgs cleannet
-
-cleanimgs:
-	docker rmi -f $$(docker images -q)
-	@echo "All Docker images removed"
-
-zombie: ## Check for non-Docker processes squatting on your ports
+zombie:
 	@echo "--- Docker mapped ports ---"
 	@docker ps --format "table {{.Names}}\t{{.Ports}}"
 	@echo ""
 	@echo "--- Host OS listening ports ---"
-
-git:
-	@/bin/bash -c 'read -p "Commit message: " msg; \
-	git add . ; \
-	if ! git diff --cached --quiet ; then \
-		git commit -m "$$msg" ; \
-		git push ; \
+	@if command -v ss >/dev/null 2>&1; then \
+		ss -ltn; \
 	else \
-		echo "No changes to commit." ; \
-	fi'
-
-.PHONY: all build up down restart rebuild cleannet network imgs cleanimgs git clean cleanimgs zombie
+		echo "ss is not installed"; \
+	fi

@@ -83,7 +83,8 @@ export class MatchManager {
       this.playerMatch.delete(key);
       const status = this.getPlayerStatus(key);
       const socket = this.playerSocket.get(key);
-      if (socket) this.network.ioSock.to(socket).emit("playerStatus", status);
+      if (socket)
+        this.network.ioSock.to(socket).emit("playerStatus", status);
     });
     match.destroy();
     this.matches.delete(matchId);
@@ -178,21 +179,11 @@ export class MatchManager {
     return state;
   }
 
-  private addPlayerToMatch(
-    playerId: string,
-    socketId: string,
-    match: Match,
-    heroLabel: string,
-  ) {
-    console.log(
-      `${playerId} joining match ${(match.mapConfig.label, match.id)}`,
-    );
-    match.addPlayer(
-      playerId,
-      socketId,
-      heroLabel,
-      this.playerProfiles.get(playerId) ?? parsePlayerProfile(undefined),
-    );
+  private addPlayerToMatch(playerId: string, socketId: string, match: Match, heroLabel: string)
+  {
+    console.log(`${playerId} joining match ${(match.mapConfig.label, match.id)}`);
+    match.addPlayer(playerId, socketId, heroLabel,
+      this.playerProfiles.get(playerId) ?? parsePlayerProfile(undefined));
     this.playerMatch.set(playerId, match.id);
     this.playerSocket.set(playerId, socketId);
     this.network.joinRoom(socketId, match.id);
@@ -224,37 +215,49 @@ export class MatchManager {
     });
   }
 
-  private addListeners() {
-    this.network.ioSock.on("connection", (socket: ServerSocket) => {
-      const playerToken = socket.handshake.auth?.playerToken;
-      if (typeof playerToken !== "string" || playerToken.length === 0)
-        return socket.disconnect(true);
-      socket.data.playerToken = playerToken;
-      this.playerProfiles.set(playerToken, parsePlayerProfile(socket.handshake.auth));
-      socket.on("requestMatches", () =>
-        socket.emit("matchList", this.mapLabelList),
-      );
-      socket.on("requestStatus", () =>
-        socket.emit("playerStatus", this.getPlayerStatus(playerToken)),
-      );
-      socket.on("joinMatch", (matchId: string, hero: string) =>
-        this.joinMatch(playerToken, socket, matchId, hero),
-      );
-      socket.on("leaveMatch", () => this.leaveMatch(playerToken));
-      socket.on("abandonMatch", () => this.abandonMatch(playerToken));
-      socket.on("disconnect", () =>
-        this.scheduleDisconnect(playerToken, socket.id),
-      );
-    });
-    this.events.on("worldConstructed", (id: string) => {
+  private addListeners()
+  {
+    this.addMiddleware();
+    this.events.on("worldConstructed", (id: string) =>
+    {
       const match = this.matches.get(id) as Match;
       match.state.isConstructed = true;
       this.fillMatchFromQueue(match);
     });
-    this.events.on("matchEnded", (id: string, result: GameResult) => {
+    this.events.on("matchEnded", (id: string, result: GameResult) =>
+    {
       this.sendResultToPlayers(id, result);
       this.destroyMatch(id);
       console.log("match ended", id, "result", result);
+    });
+  }
+
+  private addMiddleware()
+  {
+    this.network.ioSock.use((socket, next) =>
+    {
+      const playerToken = socket.handshake.auth?.playerToken;
+      if (typeof playerToken !== "string" || playerToken.length === 0)
+        return next(new Error("BAD_TOKEN"));
+      const socketId = this.playerSocket.get(playerToken);
+      let connected = false;
+      if (socketId)
+        connected = this.network.getSock(socketId)?.connected ?? false;
+      if (this.playerProfiles.has(playerToken) && connected)
+        return next(new Error("USER_EXISTS"));
+      if (!this.playerProfiles.has(playerToken))
+        this.playerSocket.set(playerToken, socket.id);
+      socket.data.playerToken = playerToken;
+      this.playerProfiles.set(playerToken, parsePlayerProfile(socket.handshake.auth));
+      socket.on("requestMatches", () => socket.emit("matchList", this.mapLabelList));
+      socket.on("requestStatus", () =>
+        socket.emit("playerStatus", this.getPlayerStatus(playerToken)));
+      socket.on("joinMatch", (matchId: string, hero: string) =>
+        this.joinMatch(playerToken, socket, matchId, hero));
+      socket.on("leaveMatch", () => this.leaveMatch(playerToken));
+      socket.on("abandonMatch", () => this.abandonMatch(playerToken));
+      socket.on("disconnect", () => this.scheduleDisconnect(playerToken, socket.id));
+      next();
     });
   }
 
@@ -277,15 +280,14 @@ export class MatchManager {
   }
 
   private fillMatchFromQueue(match: Match) {
-    const queue = this.queueJoin.get(match.mapConfig.label) as Map<
-      string,
-      string
-    >;
-    while (queue.size > 0 && match.hasSlots()) {
+    const queue = this.queueJoin.get(match.mapConfig.label) as Map<string, string>;
+    while (queue.size > 0 && match.hasSlots())
+    {
       const hero = queue.values().next().value as string;
       const playerId = queue.keys().next().value as string;
       const socketId = this.playerSocket.get(playerId);
-      if (socketId) this.addPlayerToMatch(playerId, socketId, match, hero);
+      if (socketId)
+        this.addPlayerToMatch(playerId, socketId, match, hero);
       queue.delete(playerId);
     }
   }
@@ -293,19 +295,18 @@ export class MatchManager {
   private scheduleDisconnect(playerId: string, socketId: string) {
     this.leaveMatch(playerId);
     this.clearDisconnectTimer(playerId);
-    this.disconnectTimers.set(
-      playerId,
-      setTimeout(() => {
-        if (this.playerSocket.get(playerId) === socketId)
-          this.disconnect(playerId);
-        this.disconnectTimers.delete(playerId);
-      }, this.config.server.timeout),
-    );
+    this.disconnectTimers.set(playerId, setTimeout(() =>
+    {
+      if (this.playerSocket.get(playerId) === socketId)
+        this.disconnect(playerId);
+      this.disconnectTimers.delete(playerId);
+    }, this.config.server.timeout));
   }
 
   private clearDisconnectTimer(playerId: string) {
     const timer = this.disconnectTimers.get(playerId);
-    if (timer) clearTimeout(timer);
+    if (timer)
+      clearTimeout(timer);
     this.disconnectTimers.delete(playerId);
   }
 

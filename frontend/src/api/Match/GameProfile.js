@@ -13,8 +13,6 @@ export function listenForGameProfileRequest(getUser) {
 			user?.id != null && username
 				? { id: String(user.id), username }
 				: null;
-
-		console.log("Profile sent to game:", profile);
 		event.source?.postMessage(
 			{ type: "profile", profile },
 			GAME_FRONTEND_ORIGIN,

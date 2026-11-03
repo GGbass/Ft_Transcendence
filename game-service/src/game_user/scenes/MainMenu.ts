@@ -1,37 +1,17 @@
 import { Scene } from "phaser";
-import {
-  GameConstructData,
-  GameMap,
-} from "../../game_common/utility/SharedConfig";
+import { GameConstructData, GameMap } from "../../game_common/utility/SharedConfig";
 import { PlayerNetwork } from "../player/PlayerNetwork";
-import {
-  EPlayerActionTypes,
-  G_AnimActionMap,
-  PlayerConfig,
-} from "@/game_common/gameobjects/Player";
+import { PlayerConfig } from "@/game_common/gameobjects/Player";
 import { ObjectConstructData } from "@/game_common/utility/Constructors";
-import { IPlayerParams } from "@/game_common/gameobjects/Player";
-import { IAttackProfile } from "@/game_common/gameobjects/PlayerActions";
-import {
-  IAnimationData,
-  IAnimationModes,
-  IFrameData,
-} from "@/game_common/animation/Animator";
-import {
-  DF_GAME_HEIGHT,
-  DF_GAME_WIDTH,
-  EScenes,
-} from "@/game_common/main/main";
+import {IFrameData} from "@/game_common/animation/Animator";
+import { DF_GAME_HEIGHT, DF_GAME_WIDTH, EScenes} from "@/game_common/main/main";
 import { UI } from "./Preloader";
 import { TextBoard } from "../ui/TextBoard";
 import { DF_TEXT_PARAMS, TextWindow } from "./UIOverlay";
 import { MenuGrid } from "../ui/MenuGrid";
 import { MenuButton } from "../ui/Button";
-import {
-  EPlayerGameStatus,
-  IPlayerGameParams,
-} from "@/game_common/network/Interfaces";
-import { IDialogue, IDialogueEnglish, IDictionaries } from "../ui/Dictionary";
+import {EPlayerGameStatus,IPlayerGameParams} from "@/game_common/network/Interfaces";
+import { IDialogue,  IDictionaries } from "../ui/Dictionary";
 import * as Parsers from "@/game_common/utility/Parsers";
 import { requestProfileFromParent } from "../player/ProfileBridge";
 
@@ -44,10 +24,7 @@ const MM_HERO_WIDTH = 0.1;
 const MM_HERO_POS_X = 0.6;
 const MM_EDGE_GAP = 10;
 const MM_FINDG_SIZE = 0.3;
-const serverURL = import.meta.env.DEV
-	? "http://localhost:3000"
-	: window.location.origin;
-const username = "Master Kenobi"
+const serverURL = import.meta.env.DEV ? "http://localhost:3000" : window.location.origin;
 
 interface IMenuOptions
 {
@@ -68,7 +45,8 @@ enum EActiveMenu
   none,
 }
 
-export class MainMenu extends Scene {
+export class MainMenu extends Scene
+{
   config: GameConstructData;
   network: PlayerNetwork;
   messages: TextWindow;
@@ -83,62 +61,44 @@ export class MainMenu extends Scene {
   window: {w: number, h: number, halfW: number, halfH: number};
   connectionAttempts: number;
 
-  constructor() {
+  constructor()
+  {
     super(EScenes.mainMenu);
-    this.window = {
-      w: DF_GAME_WIDTH,
-      h: DF_GAME_HEIGHT,
-      halfW: DF_GAME_WIDTH / 2,
-      halfH: DF_GAME_HEIGHT / 2,
-    };
+    this.window = {w: DF_GAME_WIDTH, h: DF_GAME_HEIGHT, halfW: DF_GAME_WIDTH / 2, halfH: DF_GAME_HEIGHT / 2};
     this.connectionAttempts = 1;
     this.language = this.resolveLanguage();
     this.playerName = this.resolvePlayerName();
     this.dialogue = IDictionaries.get(this.language)!;
-    this.network = new PlayerNetwork();
-    this.options = {
-      hero: -1,
-      map: -1,
-      heroPos: { x: -1000, y: -1000 },
-      mapPos: { x: -1000, y: -1000 },
-      menu: EActiveMenu.none,
-      status: { state: EPlayerGameStatus.offline },
-    };
+    this.options = {hero: -1, map: -1, heroPos: { x: -1000, y: -1000 },
+      mapPos: { x: -1000, y: -1000 }, menu: EActiveMenu.none, status: { state: EPlayerGameStatus.offline }};
   }
 
-  preload() {
+  preload()
+  {
     this.config = this.cache.json.get("config");
     this.preloadTextures();
     this.preloadAudio();
   }
 
-  create() {
+  create()
+  {
     this.parseConfig();
     this.registry.set("g_config", this.config);
     this.registry.set("g_language", this.language);
-    const background = this.add
-      .image(0, 0, this.config.maps[0].background.label)
-      .setOrigin(0, 0);
-    background.setScale(
-      this.window.w / background.width,
-      this.window.h / background.height,
-    );
-    const offlineMode =
-      new URLSearchParams(window.location.search).get("mode") === "offline";
+    const background = this.add.image(0, 0, this.config.maps[0].background.label).setOrigin(0, 0);
+    background.setScale(this.window.w / background.width, this.window.h / background.height);
+    const offlineMode = new URLSearchParams(window.location.search).get("mode") === "offline";
     this.placeMessageBoard();
     this.createMenus();
-    if (offlineMode) {
-      this.scene.launch(EScenes.offline);
-      this.scene.sleep();
-      return;
-    }
+    if (offlineMode)
+      return this.scene.start(EScenes.offline);
+    this.network = new PlayerNetwork();
     this.registry.set("g_network", this.network);
     this.setStatus(EPlayerGameStatus.connectingServer);
-    requestProfileFromParent().then((profile) => {
+    requestProfileFromParent().then((profile) =>
+    {
       this.network.setProfile(profile);
-      this.log(
-        `${this.dialogue.MSG_WELCOME}, ${profile?.username ?? this.playerName}!`,
-      );
+      this.log(`${this.dialogue.MSG_WELCOME}, ${profile?.username ?? this.playerName}!`);
       this.connectToServer();
     });
     this.events.on("wake", (_sys: Phaser.Scenes.Systems, data?: { gameEnded: boolean }) =>
@@ -149,22 +109,40 @@ export class MainMenu extends Scene {
         this.setStatus(EPlayerGameStatus.ready);
         this.log(this.dialogue.MSG_GAME_END);
       }
-    },
-      this,
-    );
+    }, this);
   }
 
-  update(time: number, delta: number): void {
+  update(time: number, delta: number): void
+  {
     let menu = EActiveMenu.start;
-    if (this.options.hero < 0) menu = EActiveMenu.hero;
-    else if (this.options.map < 0) menu = EActiveMenu.map;
+    if (this.options.hero < 0)
+      menu = EActiveMenu.hero;
+    else if (this.options.map < 0)
+      menu = EActiveMenu.map;
     if (this.options.status.state === EPlayerGameStatus.game)
       menu = EActiveMenu.reconnect;
     this.setMenu(menu);
   }
 
-  startGame() {
-    if (this.scene.isSleeping(EScenes.game)) {
+  private connectToServer()
+  {
+    this.connectionAttempts = 1;
+    this.network.setCallback("reconnect_failed", this.callbackServerOffline, this);
+    this.network.setCallback("reconnect", this.callbackConnectionSuccess, this);
+    this.network.setCallback("open", this.callbackConnectionSuccess, this);
+    this.network.setCallback("close", this.callbackConnectionLost, this);
+    this.network.setCallback("error", this.callbackConnectionFail, this);
+    this.network.setCallback("reconnect_attempt", this.callbackReconnectFail, this);
+    this.log(this.dialogue.MSG_CONNECTING);
+    this.setStatus(EPlayerGameStatus.connectingServer);
+    this.network.connect(serverURL); //should be replaced in settings
+    this.network.sock.on("connect_error", this.callbackConnectionError.bind(this));
+  }
+
+  startGame()
+  {
+    if (this.scene.isSleeping(EScenes.game))
+    {
       this.scene.wake(EScenes.game);
       this.scene.wake(EScenes.UI);
     }
@@ -182,17 +160,21 @@ export class MainMenu extends Scene {
     });
   }
 
-  stopGame() {
+  stopGame()
+  {
     this.scene.stop(EScenes.game);
     this.scene.stop(EScenes.UI);
   }
 
-  log(msg: string) {
+  log(msg: string)
+  {
     this.messages?.board.push(msg);
   }
 
-  setMenu(menu: EActiveMenu) {
-    if (this.options.menu === menu) return;
+  setMenu(menu: EActiveMenu)
+  {
+    if (this.options.menu === menu)
+      return;
     this.options.menu = menu;
     this.gridHero.setVisible(false);
     this.gridMap.setVisible(false);
@@ -214,24 +196,22 @@ export class MainMenu extends Scene {
     }
   }
 
-  private resolveLanguage(): string {
+  private resolveLanguage(): string
+  {
     const params = new URLSearchParams(window.location.search);
     const fromQuery = params.get("lang")?.trim().toLowerCase();
-    const fallback =
-      window.localStorage.getItem("site-language")?.trim().toLowerCase() ||
-      "en";
-    const validLanguages = ["en", "es", "pt"];
-    const selected = validLanguages.includes(fromQuery ?? "")
-      ? fromQuery
-      : fallback;
-    return validLanguages.includes(selected) ? selected : "en";
+    const fallback = window.localStorage.getItem("site-language")?.trim().toLowerCase()
+      || IDictionaries.keys().next().value;
+    const selected = IDictionaries.has(fromQuery ?? "") ? fromQuery : fallback;
+    return selected as string;
   }
 
-  private resolvePlayerName(): string {
+  private resolvePlayerName(): string
+  {
     const params = new URLSearchParams(window.location.search);
     const fromQuery = params.get("nickname")?.trim();
-    if (fromQuery) return fromQuery;
-
+    if (fromQuery)
+      return fromQuery;
     const cachedName = window.localStorage.getItem("site-username")?.trim();
     return cachedName || "Player";
   }
@@ -279,7 +259,8 @@ export class MainMenu extends Scene {
     this.buttonLeave.setCallback(this.callbackLeaveButton, this);
   }
 
-  private callbackHeroSelect(index: number) {
+  private callbackHeroSelect(index: number)
+  {
     if (this.options.hero === index) this.options.hero = -1;
     else this.options.hero = index;
     this.gridHero.toggle();
@@ -287,7 +268,8 @@ export class MainMenu extends Scene {
     this.setMenu(EActiveMenu.none);
   }
 
-  private callbackMapSelect(index: number) {
+  private callbackMapSelect(index: number)
+  {
     if (this.options.map === index) this.options.map = -1;
     else this.options.map = index;
     this.gridMap.toggle();
@@ -295,7 +277,8 @@ export class MainMenu extends Scene {
     this.setMenu(EActiveMenu.none);
   }
 
-  private callbackFindButton() {
+  private callbackFindButton()
+  {
     switch (this.options.status.state) {
       case EPlayerGameStatus.connectingServer:
         return;
@@ -315,7 +298,8 @@ export class MainMenu extends Scene {
     }
   }
 
-  private callbackLeaveButton() {
+  private callbackLeaveButton()
+  {
     this.network.sock.emit("abandonMatch");
     this.setStatus(EPlayerGameStatus.ready);
     this.setMenu(EActiveMenu.start);
@@ -323,25 +307,10 @@ export class MainMenu extends Scene {
     this.log(this.dialogue.MSG_GAME_ABANDONDED);
   }
 
-  private connectToServer() {
-    this.connectionAttempts = 1;
-    this.network.setCallback(
-      "reconnect_failed",
-      this.callbackServerOffline,
-      this,
-    );
-    this.network.setCallback("reconnect", this.callbackConnectionSuccess, this);
-    this.network.setCallback("open", this.callbackConnectionSuccess, this);
-    this.network.setCallback("close", this.callbackConnectionLost, this);
-    this.network.setCallback("error", this.callbackConnectionFail, this);
-    this.network.setCallback("reconnect_attempt", this.callbackReconnectFail, this);
-    this.log(this.dialogue.MSG_CONNECTING);
-    this.setStatus(EPlayerGameStatus.connectingServer);
-    this.network.connect(serverURL); //should be replaced in settings
-  }
-
-  private updateStatus(): boolean {
-    if (!this.network.sock || this.network.sock.disconnected) {
+  private updateStatus(): boolean
+  {
+    if (!this.network.sock || this.network.sock.disconnected)
+    {
       this.setStatus(EPlayerGameStatus.connectingServer);
       return false;
     }
@@ -349,8 +318,10 @@ export class MainMenu extends Scene {
     return true;
   }
 
-  private sendRequestStatus() {
-    if (!this.network.sock) return;
+  private sendRequestStatus()
+  {
+    if (!this.network.sock)
+      return;
     this.network.sock.emit("requestStatus");
   }
 
@@ -360,7 +331,8 @@ export class MainMenu extends Scene {
                         hero: this.config.characters[this.options.hero].label};
 
     const checkJoinStatus = (status: number) => {
-      if (status === 0) {
+      if (status === 0)
+      {
         this.log(this.dialogue.MSG_MATCH_FOUND);
         this.log(this.dialogue.MSG_AWAITING_PLAYERS);
         this.setStatus(EPlayerGameStatus.queue);
@@ -380,7 +352,8 @@ export class MainMenu extends Scene {
     });
   }
 
-  private setStatus(status: EPlayerGameStatus) {
+  private setStatus(status: EPlayerGameStatus)
+  {
     this.options.status.state = status;
     switch (status) {
       case EPlayerGameStatus.offline:
@@ -405,25 +378,35 @@ export class MainMenu extends Scene {
     }
   }
 
-  private setMenusInteractive(isInteractive: boolean) {
+  private setMenusInteractive(isInteractive: boolean)
+  {
     this.gridHero.setInteractive(isInteractive);
     this.gridMap.setInteractive(isInteractive);
   }
 
-  private callbackConnectionFail() {
+  private callbackConnectionFail()
+  {
     if (this.options.status.state === EPlayerGameStatus.connectingServer)
       return;
     this.log(this.dialogue.MSG_CONNECTION_FAILED);
   }
 
-  private callbackReconnectFail() {
+  private callbackConnectionError(error: Error)
+  {
+    this.log(this.dialogue.MSG_CONNECTION_DENIED + ": " + error.message);
+    this.setStatus(EPlayerGameStatus.offline);
+  }
+
+  private callbackReconnectFail()
+  {
     this.connectionAttempts++;
     this.log(
       `${this.dialogue.MSG_CONNECTION_ATTMT}: ${this.connectionAttempts}`,
     );
   }
 
-  private callbackConnectionSuccess() {
+  private callbackConnectionSuccess()
+  {
     this.connectionAttempts = 1;
     this.network.sock.on("playerStatus", (status) => {
       if (
@@ -438,7 +421,10 @@ export class MainMenu extends Scene {
     this.log(this.dialogue.MSG_CONNECTION_SUCCESS);
   }
 
-  private callbackConnectionLost() {
+  private callbackConnectionLost(reason: string)
+  {
+    if (reason === "forced close")
+      return;
     this.log(this.dialogue.MSG_CONNECTION_FAILED);
     this.log(this.dialogue.MSG_CONNECTING);
     this.setStatus(EPlayerGameStatus.connectingServer);

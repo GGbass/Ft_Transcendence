@@ -7,6 +7,7 @@ interface TransportEvents {
   open: () => void;
   close: (reason: string) => void;
   error: (error: Error) => void;
+  connect_error: (error: Error) => void;
   reconnect_attempt: (attempt: number) => void;
   reconnect_error: (error: Error) => void;
   reconnect_failed: () => void;
@@ -29,7 +30,8 @@ export class PlayerNetwork {
   private profile: ParentProfile | null = null;
   sock: PlayerSocket;
 
-  constructor() {
+  constructor()
+  {
     this.playerToken = this.getPlayerToken();
     this.callbacks = new Array<CallbackItem>();
   }
@@ -45,16 +47,17 @@ export class PlayerNetwork {
         playerToken: this.playerToken,
         ...(this.profile && {
           userId: this.profile.id,
-          username: this.profile.username,
-        }),
-      },
-      reconnectionAttempts: 3,
+          username: this.profile.username})},
+      reconnectionAttempts: 3
     });
+    this.sock.io.reconnection(true);
+    this.sock.on("connect_error", () => this.sock.io.reconnection(false));
     this.sock.on("matchResult", sendMatchResultToParent);
     this.callbacks.forEach((item: CallbackItem) => this.applyCallback(item));
   }
 
-  disconnect() {
+  disconnect()
+  {
     if (this.sock) {
       this.sock.removeAllListeners();
       this.sock.io.removeAllListeners();
@@ -63,89 +66,61 @@ export class PlayerNetwork {
     }
   }
 
-  setCallback(
-    event: keyof TransportEvents,
-    callback: (...args: any[]) => void,
-    context?: any,
-    once?: boolean,
-  ) {
-    if (
-      this.callbacks.some(
-        (item) =>
-          item.event === event &&
-          item.callback === callback &&
-          item.context === context,
-      )
-    )
-      return;
-    const bound = context ? callback.bind(context) : callback;
-    const item: CallbackItem = {
-      event,
-      callback,
-      bound,
-      context,
-      once: once ?? false,
-    };
-    this.callbacks.push(item);
-    if (this.sock) this.applyCallback(item);
-  }
-
-  removeCallback(
-    event: keyof TransportEvents,
-    callback: (...args: any[]) => void,
-    context?: any,
-  ) {
-    const matches = this.callbacks.filter(
-      (item) =>
+  setCallback(event: keyof TransportEvents, callback: (...args: any[]) => void, context?: any, once?: boolean)
+  {
+    if (this.callbacks.some((item) =>
         item.event === event &&
         item.callback === callback &&
-        item.context === context,
-    );
+        item.context === context))
+      return;
+    const bound = context ? callback.bind(context) : callback;
+    const item: CallbackItem = {event, callback, bound, context, once: once ?? false};
+    this.callbacks.push(item);
     if (this.sock)
-      matches.forEach((item) => this.sock.io.off(event as any, item.bound));
-    this.callbacks = this.callbacks.filter(
-      (item) =>
-        !(
-          item.event === event &&
-          item.callback === callback &&
-          item.context === context
-        ),
-    );
+      this.applyCallback(item);
   }
 
-  private applyCallback(item: CallbackItem) {
-    if (item.once) this.sock.io.once(item.event as any, item.bound);
-    else this.sock.io.on(item.event as any, item.bound);
+  removeCallback(event: keyof TransportEvents, callback: (...args: any[]) => void, context?: any)
+  {
+    const matches = this.callbacks.filter((item) =>
+      item.event === event &&
+      item.callback === callback &&
+      item.context === context);
+    if (this.sock)
+      matches.forEach((item) => this.sock.io.off(event as any, item.bound));
+    this.callbacks = this.callbacks.filter((item) =>
+      !(item.event === event &&
+        item.callback === callback &&
+        item.context === context
+      ));
+  }
+
+  private applyCallback(item: CallbackItem)
+  {
+    if (item.once)
+      this.sock.io.once(item.event as any, item.bound);
+    else
+      this.sock.io.on(item.event as any, item.bound);
   }
 
   private getPlayerToken(): string {
-    const nicknameFromQuery = new URLSearchParams(window.location.search)
-      .get("nickname")
-      ?.trim();
-    if (nicknameFromQuery) {
-      window.localStorage.setItem(
-        PlayerNetwork.playerTokenKey,
-        nicknameFromQuery,
-      );
+    const nicknameFromQuery = new URLSearchParams(window.location.search).get("nickname")?.trim();
+    if (nicknameFromQuery)
+    {
+      window.localStorage.setItem(PlayerNetwork.playerTokenKey, nicknameFromQuery);
       return nicknameFromQuery;
     }
 
-    const frontendUsername = window.localStorage
-      .getItem(PlayerNetwork.frontendUsernameKey)
-      ?.trim();
-    if (frontendUsername) {
-      window.localStorage.setItem(
-        PlayerNetwork.playerTokenKey,
-        frontendUsername,
-      );
+    const frontendUsername = window.localStorage.getItem(PlayerNetwork.frontendUsernameKey)?.trim();
+    if (frontendUsername)
+    {
+      window.localStorage.setItem(PlayerNetwork.playerTokenKey, frontendUsername);
       return frontendUsername;
     }
 
-    const storedToken = window.localStorage.getItem(
-      PlayerNetwork.playerTokenKey,
-    );
-    if (storedToken) return storedToken;
-    console.log("unauthorized player, generating id");
+    const storedToken = window.localStorage.getItem(PlayerNetwork.playerTokenKey);
+    if (storedToken)
+      return storedToken;
     const token = this.generateUUID();
     window.localStorage.setItem(PlayerNetwork.playerTokenKey, token);
     return token;
@@ -154,9 +129,7 @@ export class PlayerNetwork {
   private generateUUID(): string
   {
     if (typeof globalThis.crypto?.randomUUID === "function")
-    {
       return globalThis.crypto.randomUUID();
-    }
     if (typeof globalThis.crypto?.getRandomValues === "function")
     {
       return ("" + 1e7 + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, (c: any) =>

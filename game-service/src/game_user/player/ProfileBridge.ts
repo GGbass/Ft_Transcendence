@@ -25,14 +25,16 @@ export function requestProfileFromParent(
   const parentOrigin = new URL(document.referrer).origin;
 
   return new Promise((resolve) => {
-    function finish(profile: ParentProfile | null) {
+    function finish(profile: ParentProfile | null)
+    {
       clearTimeout(timer);
       window.removeEventListener("message", onMessage);
       resolve(profile);
     }
-    function onMessage(event: MessageEvent) {
+    function onMessage(event: MessageEvent)
+    {
       if (event.origin !== parentOrigin || event.data?.type !== "profile")
-        return;
+        return ;
       finish(parseProfile(event.data.profile));
     }
     const timer = setTimeout(() => finish(null), timeoutMs);

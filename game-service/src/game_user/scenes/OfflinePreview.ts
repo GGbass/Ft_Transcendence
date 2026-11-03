@@ -35,7 +35,8 @@ export class OfflinePreview extends Scene
   init()
   {
     this.config = this.registry.get("g_config");
-    this.mapConfig = this.config.maps[0];
+    const mapIndex = Math.trunc(Math.random() * 3);
+    this.mapConfig = this.config.maps[mapIndex];
     this.spriteFactory = new SpriteFactory(this, this.config);
   }
 
@@ -44,7 +45,8 @@ export class OfflinePreview extends Scene
     this.sim = new PlayerSimulation(this.mapConfig, this.config, this.events);
     this.constructTilemap(this.mapConfig);
     this.events.once("worldConstructed", () => {
-      const id = this.sim.offlineAddPlayer("water_priestess")!.id;
+      const heroIndex = Math.trunc(Math.random() * 6);
+      const id = this.sim.offlineAddPlayer(this.config.characters[heroIndex].label)!.id;
       this.reconcileSprites();
       this.debugTiles();
       this.constructPlayerClient(id);
@@ -93,27 +95,31 @@ export class OfflinePreview extends Scene
   {
     const pos = mapConfig.worldConfig.offset as Matter.Vector;
     const overlayScale = mapConfig.worldConfig.scale;
-    let walls =  [];
-
-    this.back = this.add.tileSprite(0, 0, DF_GAME_WIDTH, DF_GAME_HEIGHT, mapConfig.background.label).setOrigin(0,0);
+    let walls = [];
+    const back = this.add.tileSprite(0, 0, DF_GAME_WIDTH, DF_GAME_HEIGHT, mapConfig.background.label).setOrigin(0, 0);
     if (mapConfig.backLayers)
     {
       for (const layer of mapConfig.backLayers)
         walls.push(this.add.image(0, 0, layer.label).setOrigin(0, 0));
     }
     this.overlay = this.add.image(pos.x * overlayScale, pos.y * overlayScale, this.mapConfig.mapImage.label);
-    this.overlay.setScale(overlayScale).setOrigin(0,0);
+    this.overlay.setScale(overlayScale).setOrigin(0, 0);
     this.overlay.setSize(this.overlay.width * overlayScale, this.overlay.height * overlayScale);
-    walls.forEach((layer) => this.addLayer(layer, pos, 1));
-    this.addLayer(this.back, pos, 0.8);
-    this.back.setTileScale(this.overlay.height / this.back.height)
+    if (walls) walls.forEach((layer) => this.addLayer(layer, pos, 1));
+    this.addLayer(back, pos, 0.8);
     const decorObjects = this.mapConfig.worldConfig.decor;
-    decorObjects.forEach((item: any) => this.placeDecorItem(item, this.mapConfig.worldConfig.scale));
+    decorObjects.forEach((item: any) =>
+      this.placeDecorItem(item, mapConfig.worldConfig.scale),
+    );
   }
 
-  private addLayer(image: Phaser.GameObjects.Image | Phaser.GameObjects.TileSprite, pos: Matter.Vector, scrollFactor: number)
+  private addLayer(
+    image: Phaser.GameObjects.Image | Phaser.GameObjects.TileSprite,
+    pos: Matter.Vector,
+    scrollFactor: number,
+  )
   {
-    const scale = this.overlay.height / image.height;
+    const scale = this.overlay.width / image.width;
     image.setScale(scale);
     image.setSize(this.overlay.width, this.overlay.height);
     image.setPosition(pos.x, pos.y);
@@ -125,6 +131,8 @@ export class OfflinePreview extends Scene
     this.events.on("move", (dir: number) => this.sim.addInput({id: this.player.localId, x: dir}));
     this.events.on("jump", () => this.sim.addInput({id: this.player.localId, jump: true}));
     this.events.on("action", (type: EPlayerActionTypes) => this.sim.addInput({id: this.player.localId, action: type}));
+    this.sim.eventsGame.on("despawn", (id: number) => this.spriteFactory.getSprite(id)?.setVisible(false));
+    this.sim.eventsGame.on("spawn", (id: number) => this.spriteFactory.getSprite(id)?.setVisible(true));
   }
 
   private addAudioEventListeners()
@@ -146,18 +154,13 @@ export class OfflinePreview extends Scene
     this.player.player = this.sim.getObjectMap().get(id) as Player;
   }
 
-  private placeDecorItem(item: any, scale: number)
-  {
-    item.x *= scale;
-    item.y *= scale;
-    if (item.type === 'anim')
-    {
+  private placeDecorItem(item: any, scale: number) {
+    if (item.type === "anim") {
       const sprite = this.add.sprite(item.x, item.y, "");
       this.anims.play(item.label, sprite);
       sprite.setScale(scale);
     }
-    if (item.type === "image")
-    {
+    if (item.type === "image") {
       this.add.image(item.x, item.y, item.label).setScale(scale);
     }
   }

@@ -35,7 +35,8 @@ export class PlayerSimulation extends Simulation
     this.setAudioEventsListener();
   }
 
-  override onConstructed(): void {
+  override onConstructed(): void
+  {
     this.eventsScene?.emit("worldConstructed");
   }
 
@@ -102,6 +103,7 @@ export class PlayerSimulation extends Simulation
 
   importSnapshot(snapshot: Snapshot)
   {
+    //adding missing items
     for (const item of snapshot.snaps)
     {
       let gameObject = this.matter.dynamics.get(item.id);
@@ -111,13 +113,16 @@ export class PlayerSimulation extends Simulation
         gameObject = undefined;
       }
       if (!gameObject)
+      {
         gameObject = this.factory.insert(item.id, item.type, item.label);
+        this.eventsGame.emit("spawn", item.id);
+      }
       if (!gameObject)
         continue ;
       this.applySnap(gameObject, item);
       gameObject.lastTick = snapshot.tick;
     }
-
+    //removing items that weren't in the snapshot
     for (const obj of this.matter.dynamics.values())
     {
       if (obj.lastTick !== snapshot.tick)
@@ -166,6 +171,7 @@ export class PlayerSimulation extends Simulation
   {
     this.matter.timer.refresh();
   }
+
   debugMatter()
   {
     return this.matter;
@@ -181,9 +187,4 @@ export class PlayerSimulation extends Simulation
     this.matter.isActive = false;
     this.eventsScene?.emit("endGame");
   }
-
-  // getInputCurrent(): PlayerInput | undefined
-  // {
-  //   return this.input.get(this.matter.tick);
-  // }
 }

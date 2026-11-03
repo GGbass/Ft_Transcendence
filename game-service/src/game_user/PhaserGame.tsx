@@ -54,14 +54,12 @@ export const PhaserGame = forwardRef<IRefPhaserGame, IProps>(function PhaserGame
           if (!currentScene)
               return;
           currentScene.scene.pause();
-          console.log("scene paused");
       };
       const resumeScene = () =>
       {
           if (!currentScene)
               return;
           currentScene.scene.resume();
-          console.log("scene resumed");
       };
       const handleVisibilityChange = () =>
       {

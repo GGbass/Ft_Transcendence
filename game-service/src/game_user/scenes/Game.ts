@@ -149,10 +149,7 @@ export class GameScene extends Scene
     {
       const parent = gameObjects.get(key);
       if (!parent || parent.sprite !== entity)
-      {
-        console.log("removing sprite", entity.id);
         this.spriteFactory.remove(key);
-      }
     });
   }
 

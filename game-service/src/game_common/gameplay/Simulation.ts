@@ -263,7 +263,7 @@ export class Simulation
     else
       spawnerId = this.matter.tick + player.id;
     spawnerId = spawnerId % this.spawners.length;
-    console.log("player, team, spawner", player.id, player.team, spawnerId);
+    // console.log("player, team, spawner", player.id, player.team, spawnerId);
     return this.spawners[spawnerId];
   }
 

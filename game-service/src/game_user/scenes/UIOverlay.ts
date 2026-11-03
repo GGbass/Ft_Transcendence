@@ -122,8 +122,8 @@ export class UIScene extends Phaser.Scene
 
   create()
   {
-    console.log("ui create called");
     this.isTouch = (navigator.maxTouchPoints > 0);
+    //ui elements
     if (this.isTouch)
       this.placeControlButtons();
     this.placeBars();
@@ -134,6 +134,7 @@ export class UIScene extends Phaser.Scene
     this.placeCharges();
     this.placeScores();
     this.createAudio();
+    //listeners and other stuff
     if (this.network)
       this.addNetworkListeners();
     this.events.once("shutdown", this.callbackOnShutdown, this);
@@ -149,10 +150,9 @@ export class UIScene extends Phaser.Scene
   {
     const params = new URLSearchParams(window.location.search);
     const fromQuery = params.get("lang")?.trim().toLowerCase();
-    const fallback = window.localStorage.getItem("site-language")?.trim().toLowerCase() || "en";
-    const validLanguages = ["en", "es", "pt"];
-    const selected = validLanguages.includes(fromQuery ?? "") ? fromQuery : fallback;
-    return validLanguages.includes(selected) ? selected : "en";
+    const fallback = window.localStorage.getItem("site-language")?.trim().toLowerCase() || IDictionaries.keys().next().value;
+    const selected = IDictionaries.has(fromQuery ?? "") ? fromQuery : fallback;
+    return selected as string;
   }
 
   update()
@@ -161,7 +161,7 @@ export class UIScene extends Phaser.Scene
       return;
     this.fillBar(this.health, this.player.state.hp);
     this.fillBar(this.energy, this.player.state.energy);
-    this.chargeCounter.setCount(this.player.state.charges);
+    this.chargeCounter.setCount(this.player.state.charges, this.sim.getTick());
     this.updateTimer();
   }
 
@@ -448,6 +448,7 @@ export class UIScene extends Phaser.Scene
   callbackOnShutdown()
   {
     console.log("ui shutdown called");
+    this.events.off("wake");
     if (this.network?.sock)
       this.network.sock.off("announce");
     if (this.eventsScene)
@@ -545,12 +546,15 @@ export class UIScene extends Phaser.Scene
         break ;
       case "abandoned":
         this.messages.board.push(player + this.dialogue.MSG_ABANDONED);
+        this.sim.eventsGame.emit("despawn", data.id);
         break ;
       case "left":
         this.messages.board.push(player + this.dialogue.MSG_LEFT);
+        this.sim.eventsGame.emit("despawn", data.id);
         break ;
       case "recon":
         this.messages.board.push(player + this.dialogue.MSG_RECONNECTED);
+        this.sim.eventsGame.emit("spawn", data.id);
         break ;
     }
   }

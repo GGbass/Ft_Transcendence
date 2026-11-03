@@ -4,7 +4,7 @@
             {"lang": "es", "title": "FORTALEZA\n2 VS 2"},
             {"lang": "pt", "title": "FORTALEZA\n2 VS 2"}],
   "physics": {"gravity": 0.003},
-  "numPlayers": 2,
+  "numPlayers": 4,
   "duration": 600,
   "mode": "teams",
   "scale": 1,

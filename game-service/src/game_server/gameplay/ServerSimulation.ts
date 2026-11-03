@@ -1,22 +1,16 @@
 import { GameModes, Simulation } from "../../game_common/gameplay/Simulation";
 import EventEmitter from "eventemitter3";
-import { ManagerEvents, PlayerInput } from "@/game_common/network/Interfaces";
-import {
-  GameConstructData,
-  GameMap,
-} from "../../game_common/utility/SharedConfig";
-import {
-  GameObject,
-  GameObjectType,
-} from "@/game_common/gameobjects/GameObject";
+import { ManagerEvents} from "@/game_common/network/Interfaces";
+import {GameConstructData,GameMap} from "../../game_common/utility/SharedConfig";
+import {GameObjectType} from "@/game_common/gameobjects/GameObject";
 import path from "path";
 import { Player } from "@/game_common/gameobjects/Player";
 import { ScoreMap } from "./ScoreMap";
-import { Body } from "matter-js";
 
 export const PUBLIC_FOLDER = path.resolve("./public");
 
-export interface PlayerResult {
+export interface PlayerResult
+{
   id: string;
   kills: number;
   deaths: number;
@@ -25,7 +19,8 @@ export interface PlayerResult {
   won: boolean;
 }
 
-export interface GameResult {
+export interface GameResult
+{
   start: number;
   map: string;
   numPlayers: number;
@@ -33,7 +28,8 @@ export interface GameResult {
   players: PlayerResult[];
 }
 
-export class ServerSimulation extends Simulation {
+export class ServerSimulation extends Simulation
+{
   readonly id: string;
   private players: Set<Player>;
   private playerIds: Map<number, string>;
@@ -41,12 +37,9 @@ export class ServerSimulation extends Simulation {
   private score: ScoreMap;
   eventsManager: EventEmitter<ManagerEvents>;
 
-  constructor(
-    id: string,
-    mapConfig: GameMap,
-    config: GameConstructData,
-    events: EventEmitter<ManagerEvents>,
-  ) {
+  constructor(id: string, mapConfig: GameMap, config: GameConstructData,
+    events: EventEmitter<ManagerEvents>)
+  {
     super(mapConfig, config);
     this.eventsManager = events;
     this.id = id;
@@ -56,7 +49,8 @@ export class ServerSimulation extends Simulation {
     this.score = new ScoreMap();
   }
 
-  override onConstructed(): void {
+  override onConstructed(): void
+  {
     this.eventsManager.emit("worldConstructed", this.id);
   }
 
@@ -67,16 +61,19 @@ export class ServerSimulation extends Simulation {
     this.eventsGame.on("frag", (id: number, author: number) => this.updateScore(id, author));
   }
 
-  addPlayer(hero: string, id: string): number {
+  addPlayer(hero: string, id: string): number
+  {
     const player = this.factory.create(GameObjectType.player, hero) as Player;
-    if (!player) return -1;
+    if (!player)
+      return -1;
     this.players.add(player as Player);
     this.playerIds.set(player.id, id);
     this.score.set(player.id, [0, 0]);
     return player.id;
   }
 
-  removePlayer(id: number) {
+  removePlayer(id: number)
+  {
     const player = this.matter.dynamics.get(id) as Player;
     if (!player)
       return ;
@@ -86,22 +83,28 @@ export class ServerSimulation extends Simulation {
     this.factory.remove(id);
   }
 
-  countReadyPlayers() {
+  countReadyPlayers()
+  {
     let result = 0;
-    this.players.forEach((player: Player) => {
-      if (player.state.isReady) result++;
+    this.players.forEach((player: Player) =>
+    {
+      if (player.state.isReady)
+        result++;
     });
     return result;
   }
 
-  getPlayerHero(playerId: number): string | undefined {
+  getPlayerHero(playerId: number): string | undefined
+  {
     const player = this.matter.dynamics.get(playerId);
     return player?.label;
   }
 
-  setPlayerReady(id: number, isReady: boolean) {
+  setPlayerReady(id: number, isReady: boolean)
+  {
     const player = this.matter.dynamics.get(id);
-    if (!player) return;
+    if (!player)
+      return;
     (player as Player).state.isReady = isReady;
   }
 
@@ -112,11 +115,13 @@ export class ServerSimulation extends Simulation {
     this.players.forEach((player: Player) => this.removePlayer(player.id));
   }
 
-  exportScore(): Array<[number, number, number]> {
+  exportScore(): Array<[number, number, number]>
+  {
     return this.score.getValues();
   }
 
-  exportResult(): GameResult {
+  exportResult(): GameResult
+  {
     let result: GameResult = {
       start: this.startTime,
       mode: this.params.mode,
@@ -125,48 +130,63 @@ export class ServerSimulation extends Simulation {
       players: new Array<PlayerResult>(this.params.numPlayers),
     };
     let index = 0;
-    this.players.forEach((player: Player) => {
-      let score = this.score.get(player.id) as [number, number];
-      result.players[index++] = {
-        id: this.playerIds.get(player.id) as string,
-        kills: score[0],
-        deaths: score[1],
-        hero: player.label,
-        team: this.params.mode === GameModes.teams ? player.team : undefined,
-        won: false,
-      };
-    });
+    this.players.forEach((player: Player) =>
+      {
+        let score = this.score.get(player.id) as [number, number];
+        result.players[index++] =
+        {
+          id: this.playerIds.get(player.id) as string,
+          kills: score[0],
+          deaths: score[1],
+          hero: player.label,
+          team: this.params.mode === GameModes.teams ? player.team : undefined,
+          won: false,
+        };
+      });
     this.assignWinner(result);
     return result;
   }
 
-  private updateScore(id: number, author: number) {
+  private updateScore(id: number, author: number)
+  {
     let oldScoreSubject = this.score.get(id) as [number, number];
     this.score.set(id, [oldScoreSubject[0], oldScoreSubject[1] + 1]);
-    if (author !== 0) {
+    if (author !== 0)
+    {
       let oldScoreAuthor = this.score.get(author) as [number, number];
       this.score.set(author, [oldScoreAuthor[0] + 1, oldScoreAuthor[1]]);
-      if (this.params.mode === GameModes.teams) {
+      if (this.params.mode === GameModes.teams)
+      {
         let teamId = (this.matter.dynamics.get(author) as Player).team;
-        if (teamId > -1) this.params.teamScores![teamId]++;
+        if (teamId > -1)
+          this.params.teamScores![teamId]++;
       }
     }
     this.eventsManager.emit("frag", id, author);
   }
 
-  private assignWinner(result: GameResult) {
-    if (this.score.getValues().length === 0) return;
-    if (this.params.mode === GameModes.teams) {
+  private assignWinner(result: GameResult)
+  {
+    if (this.score.getValues().length === 0)
+      return;
+    if (this.params.mode === GameModes.teams)
+    {
       let winningTeam = 0;
       if (this.params.teamScores![1] > this.params.teamScores![0])
         winningTeam = 1;
-      result.players.forEach((player: PlayerResult) => {
-        if (player.team === winningTeam) player.won = true;
+      result.players.forEach((player: PlayerResult) =>
+      {
+        if (player.team === winningTeam)
+          player.won = true;
       });
-    } else {
+    }
+    else
+    {
       let winnerId = this.score.getValues()[0][0];
-      result.players.forEach((player: PlayerResult) => {
-        if (this.playerIds.get(winnerId) === player.id) player.won = true;
+      result.players.forEach((player: PlayerResult) =>
+      {
+        if (this.playerIds.get(winnerId) === player.id)
+          player.won = true;
       });
     }
   }

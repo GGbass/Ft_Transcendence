@@ -72,17 +72,17 @@ export class UICounter
       this.updateVisible();
   }
 
-  setCount(count: number)
+  setCount(count: number, tick: number /*debug*/)
   {
     if (count < 0 || count > this.params.max || this.params.count === count)
       return ;
-    console.log("counter", count, this.params.count, this.params.max);
+    // console.log("counter", count, tick);
     this.params.count = count;
     if (count === 0 && this.anim)
       this.anim.play(this.animModes["idle"].label).setVisible(true);
     else if (count === this.params.max && this.anim)
     {
-      console.log("playing dead", count, this.params.max);
+      // console.log("playing dead", count, this.params.max);
       this.setVisible(false);
       this.anim.play(this.animModes["dead"]!.label).setVisible(true).once("animationrepeat", () =>
         {

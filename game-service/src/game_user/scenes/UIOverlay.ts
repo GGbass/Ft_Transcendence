@@ -447,7 +447,6 @@ export class UIScene extends Phaser.Scene
 
   callbackOnShutdown()
   {
-    console.log("ui shutdown called");
     this.events.off("wake");
     if (this.network?.sock)
       this.network.sock.off("announce");

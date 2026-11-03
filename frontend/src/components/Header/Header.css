@@ -66,6 +66,16 @@
 	background-color: rgba(248, 252, 250, 0.12);
 }
 
+.LogoutButton {
+	@apply inline-flex items-center px-3 py-2 border-0 rounded-lg text-sm leading-5 font-medium cursor-pointer transition-colors duration-150;
+	color: var(--header-text-color, #f8fafc);
+	background-color: rgba(243, 241, 241, 0.103);
+}
+
+.LogoutButton:hover {
+	background-color: var(--nav-hover-color, rgb(181, 38, 38));
+}
+
 .LanguageButton__icon {
 	@apply w-5 h-5 flex-none;
 	stroke: currentColor;

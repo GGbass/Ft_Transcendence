@@ -6,6 +6,7 @@ import { translations } from "../../lib/translations";
 import LoginPageBackground from "../../components/imgs/LoginBackground/LoginBG.jsx";
 import { useContext } from "react";
 import { AuthContext } from "../../context/AuthProvider";
+import { apiUrl } from "../../lib/serviceOrigins";
 export default function LoginPage({ selectedLanguage }) {
 	const currentTranslations = translations[selectedLanguage.code];
 	const navigate = useNavigate();
@@ -16,7 +17,7 @@ export default function LoginPage({ selectedLanguage }) {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 
 	function handleGithubLogin() {
-		window.location.href = "http://localhost:8000/auth/github/redirect";
+		window.location.href = apiUrl("/auth/github/redirect");
 	}
 	async function handleSubmit(event) {
 		event.preventDefault();

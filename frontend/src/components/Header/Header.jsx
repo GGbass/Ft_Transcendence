@@ -16,7 +16,6 @@ const navLinksOff = [
 	{ href: "/", key: "navHome" },
 	{ href: "/login", key: "navLogin" },
 	{ href: "/register", key: "navRegister" },
-	{ href: "/leaderboard", key: "navLeaderboard" },
 ];
 
 const dropDownLinksOn = [
@@ -215,6 +214,23 @@ function LanguageSwitcher({ selectedLanguage, onSelect }) {
 	);
 }
 
+function LogoutButton({ selectedLanguage, onLogout })
+{
+	const navigate = useNavigate();
+	const currentTranslations = translations[selectedLanguage.code];
+
+	async function handleLogout() {
+		await onLogout();
+		navigate("/login");
+	}
+
+	return (
+		<button type="button" className="LogoutButton" onClick={handleLogout}>
+			{currentTranslations.navLogout}
+		</button>
+	);
+}
+
 export default function Header({ selectedLanguage, onSelectLanguage }) {
 	const location = useLocation();
 	const currentPath = `${location.pathname}${location.search}${location.hash}`;
@@ -270,6 +286,12 @@ export default function Header({ selectedLanguage, onSelectLanguage }) {
 					)}
 					</div>
 				}
+				{isLogIn && (
+					<LogoutButton
+						selectedLanguage={selectedLanguage}
+						onLogout={logout}
+					/>
+				)}
 			</div>
 		</header>
 	);

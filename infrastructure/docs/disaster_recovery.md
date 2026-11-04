@@ -15,8 +15,9 @@
 ### Scenario A: Database Corruption or Accidental Data Deletion
 1. List available backups:
    ls -lt backups/
-2. Execute the restore script:
-   ./infrastructure/scripts/restore.sh backups/<backup_file>.sql.gz
+2. Restore the latest backup automatically:
+   make restore
+   To restore a specific backup instead, use `make restore FILE=backups/<backup_file>.sql.gz`.
 3. Verify database health:
    curl -k -i https://localhost/up
 
@@ -24,4 +25,4 @@
 1. Re-deploy containers:
    docker compose up -d --build
 2. Restore database state:
-   ./infrastructure/scripts/restore.sh backups/<latest_backup>.sql.gz
+   make restore

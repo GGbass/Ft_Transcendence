@@ -30,8 +30,11 @@ backup:
 	./infrastructure/scripts/backup.sh
 
 restore:
-	@test -n "$(FILE)" || { echo "Usage: make restore FILE=backups/<backup_file>.sql.gz"; exit 1; }
-	./infrastructure/scripts/restore.sh "$(FILE)"
+	@if [ -n "$(FILE)" ]; then \
+		./infrastructure/scripts/restore.sh "$(FILE)"; \
+	else \
+		./infrastructure/scripts/restore.sh; \
+	fi
 
 logs:
 	docker compose logs -f

@@ -1,13 +1,17 @@
 #!/bin/bash
 set -eo pipefail
 
-if [ -z "$1" ]; then
-    echo "Usage: $0 <path_to_backup_file.sql.gz>"
-    ls -lh backups/*.sql.gz 2>/dev/null || true
-    exit 1
+if [ -n "${1:-}" ]; then
+    BACKUP_FILE="$1"
+else
+    BACKUP_FILE="$(find backups -maxdepth 1 -type f -name 'transcendence_backup_*.sql.gz' -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -1 | cut -d' ' -f2-)"
+    if [ -z "${BACKUP_FILE}" ]; then
+        echo "Error: No backup files found in backups/" >&2
+        echo "Usage: $0 [path_to_backup_file.sql.gz]" >&2
+        exit 1
+    fi
+    echo "No backup specified. Using latest backup: ${BACKUP_FILE}"
 fi
-
-BACKUP_FILE="$1"
 
 if [ ! -f "${BACKUP_FILE}" ]; then
     echo "Error: File not found: ${BACKUP_FILE}"

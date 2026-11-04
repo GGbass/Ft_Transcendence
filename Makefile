@@ -1,4 +1,4 @@
-.PHONY: init build up down restart reset clean-reset backup restore logs ps network imgs zombie
+.PHONY: init build up down restart reset clean-reset backup restore drop-db logs ps network imgs zombie
 
 init:
 	./scripts/init.sh
@@ -35,6 +35,11 @@ restore:
 	else \
 		./infrastructure/scripts/restore.sh; \
 	fi
+
+delete-db:
+	@printf "This permanently deletes the 'transcendence' database. Continue? [y/N] " && read answer && [ "$$answer" = "y" ]
+	docker compose exec -T mysql sh -c \
+		'MYSQL_PWD="$$MYSQL_ROOT_PASSWORD" mysql -u root -e "DROP DATABASE IF EXISTS \`$$MYSQL_DATABASE\`;"'
 
 logs:
 	docker compose logs -f

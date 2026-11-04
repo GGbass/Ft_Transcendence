@@ -42,7 +42,7 @@ enum EActiveMenu
   map,
   start,
   reconnect,
-  none,
+  none
 }
 
 export class MainMenu extends Scene
@@ -180,7 +180,8 @@ export class MainMenu extends Scene
     this.gridMap.setVisible(false);
     this.buttonFind.setVisible(false);
     this.buttonLeave.setVisible(false);
-    switch (menu) {
+    switch (menu)
+    {
       case EActiveMenu.hero:
         this.gridHero.setVisible(true);
         break;
@@ -227,8 +228,7 @@ export class MainMenu extends Scene
     const anims = this.config.characters.map((hero) => this.anims.get(hero.animModes["idle"].label));
     const mapThumbs = this.config.maps.map((map) => map.thumb.label);
     const offsets: { x: number; y: number }[] = this.config.characters.map(
-      (hero) => ({ x: hero.hitbox.xOffset, y: hero.hitbox.yOffset }),
-    );
+      (hero) => ({ x: hero.hitbox.xOffset, y: hero.hitbox.yOffset }));
     this.gridHero.setSprites(anims, 2, offsets);
     this.gridMap.setImages(mapThumbs);
     this.gridHero.setCallbackOnClick(this.callbackHeroSelect, this);
@@ -237,14 +237,8 @@ export class MainMenu extends Scene
     this.gridMap.toggle();
     const heroSize = this.gridHero.getSize();
     const mapSize = this.gridMap.getSize();
-    const heroPos = {
-      x: this.window.w - heroSize.x / 2 - MM_EDGE_GAP,
-      y: MM_EDGE_GAP + heroSize.y / 2,
-    };
-    const mapPos = {
-      x: mapSize.x / 2 + MM_EDGE_GAP,
-      y: MM_EDGE_GAP + mapSize.y / 2,
-    };
+    const heroPos = {x: this.window.w - heroSize.x / 2 - MM_EDGE_GAP, y: MM_EDGE_GAP + heroSize.y / 2};
+    const mapPos = {x: mapSize.x / 2 + MM_EDGE_GAP, y: MM_EDGE_GAP + mapSize.y / 2};
     this.options.heroPos = heroPos;
     this.options.mapPos = mapPos;
     this.buttonFind = new MenuButton(this, UI.find_game, this.window.w * MM_FINDG_SIZE, UI.font, UI.color_aux);
@@ -261,8 +255,10 @@ export class MainMenu extends Scene
 
   private callbackHeroSelect(index: number)
   {
-    if (this.options.hero === index) this.options.hero = -1;
-    else this.options.hero = index;
+    if (this.options.hero === index)
+      this.options.hero = -1;
+    else
+      this.options.hero = index;
     this.gridHero.toggle();
     this.gridHero.stealItem(index, this.options.heroPos);
     this.setMenu(EActiveMenu.none);
@@ -270,8 +266,10 @@ export class MainMenu extends Scene
 
   private callbackMapSelect(index: number)
   {
-    if (this.options.map === index) this.options.map = -1;
-    else this.options.map = index;
+    if (this.options.map === index)
+      this.options.map = -1;
+    else
+      this.options.map = index;
     this.gridMap.toggle();
     this.gridMap.stealItem(index, this.options.mapPos);
     this.setMenu(EActiveMenu.none);
@@ -279,7 +277,8 @@ export class MainMenu extends Scene
 
   private callbackFindButton()
   {
-    switch (this.options.status.state) {
+    switch (this.options.status.state)
+    {
       case EPlayerGameStatus.connectingServer:
         return;
       case EPlayerGameStatus.offline:
@@ -311,7 +310,7 @@ export class MainMenu extends Scene
   {
     if (!this.network.sock || this.network.sock.disconnected)
     {
-      this.setStatus(EPlayerGameStatus.connectingServer);
+      this.setStatus(EPlayerGameStatus.offline);
       return false;
     }
     this.sendRequestStatus();
@@ -329,8 +328,8 @@ export class MainMenu extends Scene
   {
     const gameParams = {map: this.config.maps[this.options.map].label,
                         hero: this.config.characters[this.options.hero].label};
-
-    const checkJoinStatus = (status: number) => {
+    const checkJoinStatus = (status: number) =>
+    {
       if (status === 0)
       {
         this.log(this.dialogue.MSG_MATCH_FOUND);
@@ -355,7 +354,8 @@ export class MainMenu extends Scene
   private setStatus(status: EPlayerGameStatus)
   {
     this.options.status.state = status;
-    switch (status) {
+    switch (status)
+    {
       case EPlayerGameStatus.offline:
         this.buttonFind.setText(this.dialogue.CONNECT);
         this.setMenusInteractive(true);
@@ -400,9 +400,7 @@ export class MainMenu extends Scene
   private callbackReconnectFail()
   {
     this.connectionAttempts++;
-    this.log(
-      `${this.dialogue.MSG_CONNECTION_ATTMT}: ${this.connectionAttempts}`,
-    );
+    this.log(`${this.dialogue.MSG_CONNECTION_ATTMT}: ${this.connectionAttempts}`);
   }
 
   private callbackConnectionSuccess()
@@ -426,40 +424,38 @@ export class MainMenu extends Scene
     if (reason === "forced close")
       return;
     this.log(this.dialogue.MSG_CONNECTION_FAILED);
-    this.log(this.dialogue.MSG_CONNECTING);
-    this.setStatus(EPlayerGameStatus.connectingServer);
+    this.network.sock?.io.reconnection(false);
+    this.setStatus(EPlayerGameStatus.offline);
     this.stopGame();
-    this.network.connect(serverURL);
   }
 
-  private callbackServerOffline() {
+  private callbackServerOffline()
+  {
     this.log(this.dialogue.MSG_CONNECTION_FAILED);
     this.setStatus(EPlayerGameStatus.offline);
     this.stopGame();
   }
 
-  private setSelectedItems(mapLabel?: string, heroLabel?: string) {
+  private setSelectedItems(mapLabel?: string, heroLabel?: string)
+  {
     let heroIndex: number = this.options.hero;
     let mapIndex: number = this.options.map;
     if (heroLabel !== undefined)
-      heroIndex = this.config.characters.findIndex(
-        (hero) => hero.label === heroLabel,
-      );
+      heroIndex = this.config.characters.findIndex((hero) => hero.label === heroLabel);
     if (mapLabel !== undefined)
       mapIndex = this.config.maps.findIndex((map) => map.label === mapLabel);
     this.options.hero = heroIndex;
     this.options.map = mapIndex;
     if (heroIndex > -1)
       this.gridHero.stealItem(heroIndex, this.options.heroPos);
-    if (heroIndex > -1) this.gridMap.stealItem(mapIndex, this.options.mapPos);
+    if (heroIndex > -1)
+      this.gridMap.stealItem(mapIndex, this.options.mapPos);
   }
 
-  private placeMessageBoard() {
-    const image = this.add.image(
-      this.window.halfW,
-      this.window.h * MM_MSG_POS_Y,
-      UI.message_board,
-    );
+  private placeMessageBoard()
+  {
+    const image = this.add.image(this.window.halfW, this.window.h * MM_MSG_POS_Y,
+      UI.message_board);
     const scale = (this.window.w * MM_MSGB_SIZE) / image.width;
     image.setScale(scale);
     image.setSize(image.width * scale, image.height * scale);
@@ -469,64 +465,63 @@ export class MainMenu extends Scene
     this.messages = {board: board, image: image, x: offset.x, y: offset.y, width: image.width, height: image.height};
   }
 
-  private preloadTextures() {
-    this.config.maps.forEach((map: GameMap) => {
+  private preloadTextures()
+  {
+    this.config.maps.forEach((map: GameMap) =>
+    {
       this.load.json(map.data.label, map.data.fileName);
       this.load.image(map.mapImage.label, map.mapImage.fileName);
       this.load.image(map.background.label, map.background.fileName);
       this.load.image(map.thumb.label, map.thumb.fileName);
       if (map.backLayers)
         map.backLayers.forEach((file) =>
-          this.load.image(file.label, file.fileName),
-        );
+          this.load.image(file.label, file.fileName));
     });
     this.events.emit("progress", 0.5);
-    this.config.characters.forEach((player: PlayerConfig) => {
+    this.config.characters.forEach((player: PlayerConfig) =>
+    {
       this.load.json(player.data.label, player.data.fileName);
-      this.load.atlas(
-        player.atlas.label,
-        player.image.fileName,
-        player.atlas.fileName,
-      );
+      this.load.atlas(player.atlas.label, player.image.fileName, player.atlas.fileName);
     });
     this.events.emit("progress", 0.7);
-    this.config.gameObjects.forEach((obj: ObjectConstructData) => {
-      if (obj.data) this.load.json(obj.data.label, obj.data.fileName);
+    this.config.gameObjects.forEach((obj: ObjectConstructData) =>
+    {
+      if (obj.data)
+        this.load.json(obj.data.label, obj.data.fileName);
       if (obj.atlas && !this.cache.atlas.has(obj.atlas.label))
-        this.load.atlas(
-          obj.atlas.label,
-          obj.image.fileName,
-          obj.atlas.fileName,
-        );
-      else if (obj.image) this.load.image(obj.image.label, obj.image.fileName);
+        this.load.atlas(obj.atlas.label, obj.image.fileName, obj.atlas.fileName);
+      else if (obj.image)
+        this.load.image(obj.image.label, obj.image.fileName);
     });
     this.events.emit("progress", 1);
     this.load.start();
   }
 
-  private preloadAudio() {
+  private preloadAudio()
+  {
     this.config.audio.forEach((file) =>
-      this.load.audio(file.label, file.fileName),
-    );
+      this.load.audio(file.label, file.fileName));
   }
 
-  private parseConfig() {
-    this.config.characters.forEach((playerConfig: PlayerConfig) => {
+  private parseConfig()
+  {
+    this.config.characters.forEach((playerConfig: PlayerConfig) =>
+    {
       const playerData = this.cache.json.get(playerConfig.data.label);
       Parsers.parseCharacter(playerConfig, playerData);
       playerConfig.frames.forEach((frame: IFrameData) =>
-        Parsers.cutFrames(this, playerConfig.atlas.label, frame),
-      );
+        Parsers.cutFrames(this, playerConfig.atlas.label, frame));
     });
-    this.config.gameObjects.forEach((obj: ObjectConstructData) => {
+    this.config.gameObjects.forEach((obj: ObjectConstructData) =>
+    {
       const objConfig = this.cache.json.get(obj.data?.label);
       Parsers.parseGameObject(obj, objConfig);
       obj.frames?.forEach((frame: IFrameData) =>
-        Parsers.cutFrames(this, obj.atlas.label, frame),
-      );
+        Parsers.cutFrames(this, obj.atlas.label, frame));
     });
     //parse the maps last
-    this.config.maps.forEach((map: GameMap) => {
+    this.config.maps.forEach((map: GameMap) =>
+    {
       const mapfound = this.cache.json.get(map.data.label);
       Parsers.parseMap(this.config, map, mapfound);
     });

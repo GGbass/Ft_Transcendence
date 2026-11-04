@@ -51,6 +51,7 @@ export class Match {
 
   startMatch()
   {
+    console.log("match started label:", this.mapConfig.label, "id:", this.id)
     this.state.isStarted = true;
     this.game.start();
     this.nickList = Array.from(this.playersMap.entries()).map(

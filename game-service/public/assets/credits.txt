@@ -1,2 +1,0 @@
-tilesets https://ansimuz.itch.io/gothicvania-patreon-collection
-font https://www.fontspace.com/chequered-ink

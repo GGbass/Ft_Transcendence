@@ -12,15 +12,15 @@
     { "label": "crystal_fall"   , "type": "fall"   , "prefix": "crystal_fall_"   , "numberFrames": 3 , "duration": 18 },
     { "label": "crystal_jump"   , "type": "jump"   , "prefix": "crystal_jump_"   , "numberFrames": 3 , "duration": 18 },
     { "label": "crystal_roll"   , "type": "dodge"  , "prefix": "crystal_roll_"   , "numberFrames": 8 , "duration": 32 },
-    { "label": "crystal_run"    , "type": "walk"   , "prefix": "crystal_run_"    , "numberFrames": 8 , "duration": 64 },
-    { "label": "crystal_special", "type": "special", "prefix": "crystal_special_", "numberFrames": 15, "duration": 60 },
+    { "label": "crystal_run"    , "type": "walk"   , "prefix": "crystal_run_"    , "numberFrames": 8 , "duration": 40 },
+    { "label": "crystal_special", "type": "special", "prefix": "crystal_special_", "numberFrames": 15, "duration": 61 },
     { "label": "crystal_hit"    , "type": "hit"    , "prefix": "crystal_hit_"    , "numberFrames": 6 , "duration": 36 }
   ],
   "hitbox": {
     "height": 80,
     "width": 50,
     "xOffset": 0,
-    "yOffset": -87,
+    "yOffset": -90,
     "feetHeight": 10,
     "scale": 2,
     "options": {
@@ -36,11 +36,12 @@
     "jumpForce": 20,
     "airDamping": 0.7,
     "meleeDamage": 20,
-    "poise": 0.1,
+    "poise": 0.25,
     "gravity": 0.015,
     "regen": 0.5,
     "cooldown": 60,
-    "charges": 3
+    "charges": 3,
+    "mass": 100
   },
   "moves": [
     {
@@ -50,16 +51,16 @@
       "end": 24,
       "damage": 30,
       "cost": 30,
-      "box": { "x": 50, "y": -20, "height": 70, "width": 50 }
+      "box": { "x": 37, "y": -20, "height": 70, "width": 75 }
     },
     {
       "type": 1,
       "duration": 60,
       "start": 30,
-      "end": 60,
+      "end": 52,
       "damage": 40,
       "cost": 35,
-      "box": { "x": 170, "y": -10, "height": 100, "width": 170 }
+      "box": { "x": 128, "y": -10, "height": 100, "width": 255 }
     },
     {
       "type": 3,

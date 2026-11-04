@@ -12,7 +12,7 @@
     { "label": "ground_fall"   , "type": "fall"   , "prefix": "ground_fall_"   , "numberFrames": 3 , "duration": 18 },
     { "label": "ground_jump"   , "type": "jump"   , "prefix": "ground_jump_"   , "numberFrames": 3 , "duration": 18 },
     { "label": "ground_roll"   , "type": "dodge"  , "prefix": "ground_roll_"   , "numberFrames": 6 , "duration": 30 },
-    { "label": "ground_run"    , "type": "walk"   , "prefix": "ground_run_"    , "numberFrames": 8 , "duration": 64 },
+    { "label": "ground_run"    , "type": "walk"   , "prefix": "ground_run_"    , "numberFrames": 8 , "duration": 36 },
     { "label": "ground_special", "type": "special", "prefix": "ground_special_", "numberFrames": 25, "duration": 75 },
     { "label": "ground_hit"    , "type": "hit"    , "prefix": "ground_hit_"    , "numberFrames": 6 , "duration": 36 }
   ],
@@ -20,7 +20,7 @@
     "height": 75,
     "width": 30,
     "xOffset": 0,
-    "yOffset": -80,
+    "yOffset": -78,
     "feetHeight": 10,
     "scale": 2,
     "options": {
@@ -33,13 +33,14 @@
     "speedBase": 6.5,
     "maxHP": 90,
     "maxEnergy": 120,
-    "jumpForce": 20,
+    "jumpForce": 23,
     "airDamping": 0.7,
-    "poise": 0.2,
+    "poise": 0.28,
     "gravity": 0.015,
     "regen": 0.5,
     "cooldown": 60,
-    "charges": 3
+    "charges": 3,
+    "mass": 5000
   },
   "moves": [
     {
@@ -49,7 +50,7 @@
       "end": 20,
       "damage": 25,
       "cost": 25,
-      "box": { "x": 42, "y": -13, "height": 30, "width": 47 }
+      "box": { "x": 33, "y": -13, "height": 30, "width": 65 }
     },
     {
       "type": 1,
@@ -58,13 +59,13 @@
       "end": 69,
       "damage": 45,
       "cost": 35,
-      "box": { "x": 80, "y": -10, "height": 80, "width": 100 }
+      "box": { "x": 65, "y": -5, "height": 80, "width": 130 }
     },
     {
       "type": 3,
-      "duration": 20,
+      "duration": 40,
       "start": 0,
-      "end": 15,
+      "end": 32,
       "damage": 0,
       "cost": 20,
       "box": { "x": 20, "y": -10, "height": 0, "width": 0 }

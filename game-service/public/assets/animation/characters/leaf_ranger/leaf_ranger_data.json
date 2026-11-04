@@ -13,14 +13,14 @@
     { "label": "leaf_jump"   , "type": "jump"   , "prefix": "leaf_jump_"   , "numberFrames": 3 , "duration": 18 },
     { "label": "leaf_roll"   , "type": "dodge"  , "prefix": "leaf_roll_"   , "numberFrames": 8 , "duration": 32 },
     { "label": "leaf_run"    , "type": "walk"   , "prefix": "leaf_run_"    , "numberFrames": 10, "duration": 80 },
-    { "label": "leaf_special", "type": "special", "prefix": "leaf_special_", "numberFrames": 17, "duration": 68 },
+    { "label": "leaf_special", "type": "special", "prefix": "leaf_special_", "numberFrames": 17, "duration": 61 },
     { "label": "leaf_hit"    , "type": "hit"    , "prefix": "leaf_hit_"    , "numberFrames": 6 , "duration": 36 }
   ],
   "hitbox": {
     "height": 90,
     "width": 40,
     "xOffset": 0,
-    "yOffset": -82,
+    "yOffset": -84,
     "feetHeight": 10,
     "scale": 2,
     "options": {
@@ -35,11 +35,12 @@
     "maxEnergy": 100,
     "jumpForce": 20,
     "airDamping": 0.7,
-    "poise": 0.2,
+    "poise": 0.28,
     "gravity": 0.015,
     "regen": 0.5,
     "cooldown": 60,
-    "charges": 3
+    "charges": 3,
+    "mass": 5000
   },
   "moves": [
     {
@@ -49,7 +50,7 @@
       "end": 36,
       "damage": 20,
       "cost": 20,
-      "box": { "x": 90, "y": -17, "height": 30, "width": 135 }
+      "box": { "x": 78, "y": -17, "height": 30, "width": 158 }
     },
     {
       "type": 1,
@@ -58,7 +59,7 @@
       "end": 60,
       "damage": 50,
       "cost": 35,
-      "box": { "x": 155, "y": -10, "height": 40, "width": 268 }
+      "box": { "x": 146, "y": -10, "height": 40, "width": 285 }
     },
     {
       "type": 2,
@@ -66,7 +67,7 @@
       "start": 0,
       "end": 24,
       "damage": 20,
-      "cost": 25,
+      "cost": 35,
       "box": {"x": 40, "y": -20, "height": 0, "width": 0},
       "label": "arrow"
     },

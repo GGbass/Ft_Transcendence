@@ -107,5 +107,9 @@ export async function getProfileApi() {
 
 	const payload = await response.json();
 
+	if (!payload.user) {
+		throw new Error("Not authenticated");
+	}
+
 	return payload.user;
 }

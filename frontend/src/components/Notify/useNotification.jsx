@@ -6,10 +6,14 @@ import {
 	requestDismissNotification,
 } from "../../api/notificationsApi";
 
+// The backend has no /api/notifications endpoints yet; flip to true once it does.
+const NOTIFICATIONS_ENABLED = false;
+
 export default function useNotifications(onFriendAccepted) {
 	const [notifications, setNotifications] = useState([]);
 
 	useEffect(() => {
+		if (!NOTIFICATIONS_ENABLED) return;
 		let ignore = false;
 
 		async function load() {

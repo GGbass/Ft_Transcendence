@@ -825,8 +825,8 @@ function renderProfileContent({
 	lastMatchJson,
 	cachedMatchHistoryJson,
 	backendMatchHistoryJson,
-	debugError,
-	onRefreshDebug,
+/* 	debugError,
+	onRefreshDebug, */
 
 	twoFactorEnabled,
 	twoFactorQr,
@@ -875,13 +875,13 @@ function renderProfileContent({
 			matchHistory,
 			currentTranslations
 		)}
-		{renderMatchDebugPanel({
+		{/* renderMatchDebugPanel({
 			lastMatchJson,
 			cachedMatchHistoryJson,
 			backendMatchHistoryJson,
 			debugError,
 			onRefresh: onRefreshDebug,
-		})}
+		})} */}
 
 			{isEditing &&
 				renderEditModal({
@@ -1187,8 +1187,8 @@ useEffect(() => {
 			lastMatchJson,
 			cachedMatchHistoryJson,
 			backendMatchHistoryJson,
-			debugError,
-			onRefreshDebug: refreshDebugData,
+			/* debugError,
+			onRefreshDebug: refreshDebugData, */
 
 			twoFactorEnabled,
 			twoFactorQr,

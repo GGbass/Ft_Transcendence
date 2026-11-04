@@ -18,6 +18,9 @@ Route::middleware('web')->group(function () {
         [TwoFactorController::class, 'challenge']
     );
 });
+
+/* by Gongarci
+before it was
 Route::middleware(['last.seen', 'auth:sanctum'
 ])->group(function () {
 
@@ -25,7 +28,15 @@ Route::middleware(['last.seen', 'auth:sanctum'
         return response()->json([
             'user' => $request->user(),
         ]);
-    });
+    }); */
+Route::get('/user', function (Request $request) {
+    return response()->json([
+        'user' => $request->user('sanctum'),
+    ]);
+});
+
+Route::middleware(['last.seen', 'auth:sanctum'
+])->group(function () {
 
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/profile', [ProfileController::class, 'show']);

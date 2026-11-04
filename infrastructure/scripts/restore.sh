@@ -25,9 +25,9 @@ if [[ "${CONFIRM}" != "y" && "${CONFIRM}" != "Y" ]]; then
 fi
 
 docker compose exec -T mysql sh -c \
-    'mysql -u root -p"$MYSQL_ROOT_PASSWORD" -e "DROP DATABASE IF EXISTS \`$MYSQL_DATABASE\`; CREATE DATABASE \`$MYSQL_DATABASE\`;"'
+    'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -u root -e "DROP DATABASE IF EXISTS \`$MYSQL_DATABASE\`; CREATE DATABASE \`$MYSQL_DATABASE\`;"'
 
 gunzip -c "${BACKUP_FILE}" | docker compose exec -T mysql sh -c \
-    'mysql -u root -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' > /dev/null
+    'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -u root "$MYSQL_DATABASE"' > /dev/null
 
 echo "Database restored from ${BACKUP_FILE}"

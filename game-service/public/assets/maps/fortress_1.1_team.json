@@ -5,7 +5,7 @@
             {"lang": "pt", "title": "FORTALEZA\n2 VS 2"}],
   "physics": {"gravity": 0.003},
   "numPlayers": 4,
-  "duration": 600,
+  "duration": 300,
   "mode": "teams",
   "scale": 1,
   "playerRespawnTime": 120,

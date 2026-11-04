@@ -5,7 +5,7 @@
             { "lang": "pt", "title": "CAVERNA\nDO CAOS\n4 FFA" }],
   "physics": {"gravity": 0.003},
   "numPlayers": 4,
-  "duration": 120,
+  "duration": 180,
   "mode": "ffa",
   "scale": 1.2,
   "playerRespawnTime": 120,

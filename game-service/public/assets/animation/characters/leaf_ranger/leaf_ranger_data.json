@@ -12,7 +12,7 @@
     { "label": "leaf_fall"   , "type": "fall"   , "prefix": "leaf_fall_"   , "numberFrames": 3 , "duration": 18 },
     { "label": "leaf_jump"   , "type": "jump"   , "prefix": "leaf_jump_"   , "numberFrames": 3 , "duration": 18 },
     { "label": "leaf_roll"   , "type": "dodge"  , "prefix": "leaf_roll_"   , "numberFrames": 8 , "duration": 32 },
-    { "label": "leaf_run"    , "type": "walk"   , "prefix": "leaf_run_"    , "numberFrames": 10, "duration": 80 },
+    { "label": "leaf_run"    , "type": "walk"   , "prefix": "leaf_run_"    , "numberFrames": 10, "duration": 45 },
     { "label": "leaf_special", "type": "special", "prefix": "leaf_special_", "numberFrames": 17, "duration": 61 },
     { "label": "leaf_hit"    , "type": "hit"    , "prefix": "leaf_hit_"    , "numberFrames": 6 , "duration": 36 }
   ],

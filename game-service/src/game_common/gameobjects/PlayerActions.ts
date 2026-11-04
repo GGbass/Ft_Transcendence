@@ -23,7 +23,6 @@ export interface IAttackState
 {
   now: number,
   type: EPlayerActionTypes,
-  playersHit: Set<number>,
   isBoxHere: boolean,
   shift: Matter.Vector
 }
@@ -49,7 +48,7 @@ export class PlayerAttacks
     this.bodies.push(Bodies.rectangle(-1000, -1000, this.attacks[0].box!.width, this.attacks[0].box!.height, {isSensor: true, isStatic: true, collisionFilter: {category: CollisionTypes.attack, mask: CollisionMasks.attack}}));
     this.bodies.push(Bodies.rectangle(-1000, -1000, this.attacks[1].box!.width, this.attacks[1].box!.height, {isSensor: true, isStatic: true, collisionFilter: {category: CollisionTypes.attack, mask: CollisionMasks.attack}}));
     Composite.add(matter.world, this.bodies);
-    this.state = {now: 0, type: EPlayerActionTypes.melee, isBoxHere:false, shift: {x: 0, y: 0},playersHit: new Set<number>()};
+    this.state = {now: 0, type: EPlayerActionTypes.melee, isBoxHere:false, shift: {x: 0, y: 0}};
     this.boxCurrent = this.bodies[0];
   }
 
@@ -84,7 +83,7 @@ export class PlayerAttacks
 
   private refresh()
   {
-    this.state.playersHit.clear();
+    this.player.state.playersHit.length = 0;
     Body.setPosition(this.boxCurrent, {x: -1000, y: -1000});
     this.state.isBoxHere = false;
   }
@@ -125,12 +124,12 @@ export class PlayerAttacks
       const otherObject = otherBody.parent.plugin.gameObject as GameObject | undefined;
       if (!otherObject)
         return ;
-      if (otherObject.type === GameObjectType.player && !this.state.playersHit.has(otherObject.id) && this.player.team !== otherObject.team)
+      if (otherObject.type === GameObjectType.player && !this.player.state.playersHit.includes(otherObject.id) && this.player.team !== otherObject.team)
       {
         const result = (otherObject as Player).beHit(this.attacks[index].damage, this.player.body.position, this.player.id);
         if (result)
           this.player.gainCharge(1);
-        this.state.playersHit.add(otherObject.id);
+        this.player.state.playersHit.push(otherObject.id);
       }
     })
   }

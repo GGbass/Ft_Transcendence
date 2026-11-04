@@ -61,12 +61,14 @@ export enum CollisionMasks
 
 export namespace Constructors
 {
-  export function constructBodyWithFeet(hitbox: Hitbox): Body
+  export function constructBodyWithFeet(hitbox: Hitbox, mass: number): Body
   {
     const collisionOpts = hitbox.options?.collisionFilter ?? {category: CollisionTypes.player, mask: CollisionMasks.player};
     const body = Bodies.rectangle(0, 0, hitbox.width, hitbox.height, {...hitbox.options, render:{fillStyle: "#c2bd30",strokeStyle: "#211cb7"}, collisionFilter: collisionOpts, label: 'torso'});
     const feet = Bodies.rectangle(0, hitbox.height / 2 + hitbox.feetHeight / 2 + 2, hitbox.width - 14, hitbox.feetHeight, {...hitbox.options, isSensor: true, label: 'feet', render:{fillStyle: "#E53935",strokeStyle: "#1cb748"}, collisionFilter: collisionOpts});
     const compound = Body.create({ parts: [body, feet], ...hitbox.options, collisionFilter: collisionOpts });
+    compound.mass = mass;
+    compound.inverseMass = 1 / mass;
     return compound;
   }
 

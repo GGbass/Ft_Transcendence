@@ -112,7 +112,7 @@ export class Zone extends GameObject
     if (target.type === GameObjectType.player)
     {
       const player = target as Player;
-      player.die(player.state.lastHit);
+      player.die(player.state.lastHit[0]);
     }
     else
       this.events.emit("destroy", target.id);

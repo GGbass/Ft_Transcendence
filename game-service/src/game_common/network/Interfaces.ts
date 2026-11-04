@@ -2,10 +2,7 @@ import { Server, Socket } from "socket.io";
 import { Socket as ClientSocket } from "socket.io-client";
 import { Snapshot } from "../gameplay/Simulation";
 import { EPlayerActionTypes } from "../gameobjects/Player";
-import {
-  GameResult,
-  PlayerResult,
-} from "@/game_server/gameplay/ServerSimulation";
+import { GameResult, PlayerResult } from "@/game_server/gameplay/ServerSimulation";
 
 export interface PlayerInput {
   id: number;

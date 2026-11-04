@@ -17,7 +17,6 @@ export class OfflinePreview extends Scene
   map:        Phaser.Tilemaps.Tilemap;
   sim:        PlayerSimulation;
   spriteFactory:    SpriteFactory;
-  private back:       Phaser.GameObjects.TileSprite;
   private overlay:    Phaser.GameObjects.Image;
   private config:     GameConstructData;
   private mapConfig:  GameMap;
@@ -25,11 +24,6 @@ export class OfflinePreview extends Scene
   constructor()
   {
     super(EScenes.offline);
-  }
-
-
-  preload()
-  {
   }
 
   init()
@@ -44,8 +38,10 @@ export class OfflinePreview extends Scene
   {
     this.sim = new PlayerSimulation(this.mapConfig, this.config, this.events);
     this.constructTilemap(this.mapConfig);
-    this.events.once("worldConstructed", () => {
-      const heroIndex = Math.trunc(Math.random() * 6);
+    this.events.once("worldConstructed", () =>
+    {
+      // const heroIndex = Math.trunc(Math.random() * 6);
+      const heroIndex = 3;
       const id = this.sim.offlineAddPlayer(this.config.characters[heroIndex].label)!.id;
       this.reconcileSprites();
       this.debugTiles();
@@ -66,6 +62,7 @@ export class OfflinePreview extends Scene
     {
       if (this.sim.update())
       {
+        this.player.player.state.charges = 0;
         const input = this.sim.getInput();
         if (input)
           this.sim.addEvent(this.sim.getTick(), {type:"input", input: input});
@@ -77,18 +74,20 @@ export class OfflinePreview extends Scene
   reconcileSprites()
   {
     const gameObjects = this.sim.getObjectMap();
-    gameObjects.forEach((obj:GameObject) => {
+    gameObjects.forEach((obj:GameObject) =>
+    {
       let sprite: EntitySprite | undefined = obj.sprite;
       if (!sprite)
         sprite = this.spriteFactory.insert(obj);
       sprite.update();
     })
     const objectMap = this.sim.getObjectMap();
-    this.spriteFactory.getSpriteMap().forEach((entity: EntitySprite, key: number) => {
+    this.spriteFactory.getSpriteMap().forEach((entity: EntitySprite, key: number) =>
+    {
       const current = objectMap.get(key);
       if (!current || current.sprite !== entity)
         this.spriteFactory.remove(key);
-    })
+    });
   }
 
   private constructTilemap(mapConfig: GameMap)
@@ -105,19 +104,16 @@ export class OfflinePreview extends Scene
     this.overlay = this.add.image(pos.x * overlayScale, pos.y * overlayScale, this.mapConfig.mapImage.label);
     this.overlay.setScale(overlayScale).setOrigin(0, 0);
     this.overlay.setSize(this.overlay.width * overlayScale, this.overlay.height * overlayScale);
-    if (walls) walls.forEach((layer) => this.addLayer(layer, pos, 1));
+    if (walls)
+      walls.forEach((layer) => this.addLayer(layer, pos, 1));
     this.addLayer(back, pos, 0.8);
     const decorObjects = this.mapConfig.worldConfig.decor;
     decorObjects.forEach((item: any) =>
-      this.placeDecorItem(item, mapConfig.worldConfig.scale),
-    );
+      this.placeDecorItem(item, mapConfig.worldConfig.scale));
   }
 
-  private addLayer(
-    image: Phaser.GameObjects.Image | Phaser.GameObjects.TileSprite,
-    pos: Matter.Vector,
-    scrollFactor: number,
-  )
+  private addLayer(image: Phaser.GameObjects.Image | Phaser.GameObjects.TileSprite,
+    pos: Matter.Vector, scrollFactor: number)
   {
     const scale = this.overlay.width / image.width;
     image.setScale(scale);
@@ -154,15 +150,16 @@ export class OfflinePreview extends Scene
     this.player.player = this.sim.getObjectMap().get(id) as Player;
   }
 
-  private placeDecorItem(item: any, scale: number) {
-    if (item.type === "anim") {
+  private placeDecorItem(item: any, scale: number)
+  {
+    if (item.type === "anim")
+    {
       const sprite = this.add.sprite(item.x, item.y, "");
       this.anims.play(item.label, sprite);
       sprite.setScale(scale);
     }
-    if (item.type === "image") {
+    if (item.type === "image")
       this.add.image(item.x, item.y, item.label).setScale(scale);
-    }
   }
 
   private debugTiles()

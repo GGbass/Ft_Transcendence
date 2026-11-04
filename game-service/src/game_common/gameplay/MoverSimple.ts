@@ -1,11 +1,10 @@
-import Matter, { Body } from "matter-js";
-import * as Colliders from "../utility/Collision";
+import { Body, Query } from "matter-js";
 import { EPlayerActionTypes, IPlayerParams, IPlayerState, Player } from "../gameobjects/Player";
 import { IsZero, SetNonZeroComponents } from "../utility/Maths";
 import { PlayerAttacks } from "../gameobjects/PlayerActions";
 import { GameObjectFactory } from "./Factory";
 import { MovingPlatform } from "../gameobjects/Platform";
-import { GameObjectType } from "../gameobjects/GameObject";
+import { GameObject, GameObjectType } from "../gameobjects/GameObject";
 import { MatterData } from "../utility/Constructors";
 
 interface IActionCosts
@@ -20,6 +19,8 @@ export class MoverPlayer
 {
   player: Player;
   body: Body;
+  feet: Body;
+  torso: Body;
   contact?: MovingPlatform;
   state: IPlayerState;
   params: IPlayerParams;
@@ -42,16 +43,17 @@ export class MoverPlayer
       dash: moves[3].cost
     }
     this.attack = new PlayerAttacks(player, matter, factory);
-    this.setListeners();
+    this.setBodyParts();
   }
 
-  private setListeners()
+  private setBodyParts()
   {
     const feet = this.body.parts.filter((body: Body) => body.label === 'feet');
-    if (feet.length !== 1)
-      return ;
-    Colliders.onCollisionCallback('collisionStart', this.matter.engine, feet[0], this.feetHit.bind(this));
-    Colliders.onCollisionCallback('collisionEnd', this.matter.engine, feet[0], this.feetEndContact.bind(this));
+    if (feet.length === 1)
+      this.feet = feet[0];
+    const torso = this.body.parts.filter((body: Body) => body.label === 'torso');
+    if (torso.length === 1)
+      this.torso = torso[0];
   }
 
   movePlayer (velocityFactor: number)
@@ -87,7 +89,7 @@ export class MoverPlayer
       case EPlayerActionTypes.special:
         if (this.state.charges !== 0 || !this.payActionCost(this.costs.special))
           return false;
-        this.state.isInvulnerable = true; //maybe too op, needs playtests
+        this.state.isInvulnerable = true;
         this.setState(EPlayerActionTypes.special);
         return true;
       case EPlayerActionTypes.dodge:
@@ -115,7 +117,8 @@ export class MoverPlayer
     }
     if (this.state.actionStep >= this.state.actionEnd)
       this.refresh();
-    this.checkOnGround();
+    this.checkIsOnGround();
+    this.applyOnGroundEffects();
     switch(this.state.action)
     {
       case EPlayerActionTypes.move:
@@ -132,7 +135,6 @@ export class MoverPlayer
   destroy()
   {
     this.attack.destroy();
-
   }
 
   private payActionCost(cost: number): boolean
@@ -157,11 +159,12 @@ export class MoverPlayer
       this.state.facing = input;
   }
 
-  private checkOnGround()
+  private applyOnGroundEffects()
   {
     if (!this.state.isOnGround)
       return ;
-    this.state.lastHit = 0;
+    if (this.state.lastHit[1] !== this.matter.tick)
+      this.state.lastHit = [0, this.matter.tick];
     if (this.state.action === EPlayerActionTypes.dodge) //very ugly, no other way for now
       return ;
     let velocity = this.body.velocity;
@@ -192,44 +195,27 @@ export class MoverPlayer
     this.state.isInvulnerable = true;
   }
 
-  private feetHit(body: Body)
+  private checkIsOnGround()
   {
-    //save who is in contact with, as a set
-    if (body.label === 'ground')
+    const feetCollisions = Query.collides(this.feet, this.matter.world.bodies).map((col) => col.bodyA);
+    const torsoCollisions = Query.collides(this.torso, this.matter.world.bodies).map((col) => col.bodyA);
+    const commonCollisions = feetCollisions.filter((collision) => torsoCollisions.includes(collision));
+    this.contact = undefined;
+    this.state.isOnGround = false;
+    commonCollisions.forEach((otherBody) =>
     {
-      this.state.groundContacts++;
-      this.state.isOnGround = true;
-      if (body.plugin.gameObject && body.plugin.gameObject.type === GameObjectType.movingObstacle)
-        this.registerPlatform(body);
-    }
-  }
-
-  private feetEndContact(body: Body)
-  {
-    if (body.label === 'ground')
+      if (otherBody.label === "ground")
+        this.state.isOnGround = true;
+    });
+    feetCollisions.forEach((otherBody) =>
     {
-      this.state.groundContacts--;
-      if (body.plugin.gameObject && body.plugin.gameObject.type === GameObjectType.movingObstacle)
-        this.unregisterPlatform(body);
-      if (this.state.groundContacts < 1)
-      {
-        this.state.isOnGround = false;
-        this.state.groundContacts = 0;
-      }
-    }
-  }
-
-  private registerPlatform(body: Body)
-  {
-    const platform = body.plugin.gameObject as MovingPlatform;
-    if (body.plugin.gameObject.type === GameObjectType.movingObstacle)
-      this.contact = platform;
-  }
-
-  private unregisterPlatform(body: Body)
-  {
-    if (body.plugin.gameObject.type === GameObjectType.movingObstacle)
-      this.contact = undefined;
+      const gameObject = otherBody.parent.plugin.gameObject as GameObject | undefined;
+      if (gameObject && gameObject.type === GameObjectType.movingObstacle)
+        this.contact = gameObject as MovingPlatform;
+    });
+    //plug for downward platforms
+    if (this.contact !== undefined && this.contact.state.velocity.y > 0)
+      this.player.state.isOnGround = true;
   }
 
   private setState(type: EPlayerActionTypes)

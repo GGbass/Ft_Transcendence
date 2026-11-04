@@ -38,6 +38,12 @@
       "image": { "label": "fire_knight_image", "fileName": "/assets/animation/characters/fire_knight/fire_knight.png" }
     },
     {
+      "label": "ground_monk",
+      "data": { "label": "ground_monk_data", "fileName": "/assets/animation/characters/ground_monk/ground_monk_data.json" },
+      "atlas": { "label": "ground_monk_atlas", "fileName": "/assets/animation/characters/ground_monk/ground_monk_atlas.json" },
+      "image": { "label": "ground_monk_image", "fileName": "/assets/animation/characters/ground_monk/ground_monk.png" }
+    },
+    {
       "label": "leaf_ranger",
       "data": { "label": "leaf_ranger_data", "fileName": "/assets/animation/characters/leaf_ranger/leaf_ranger_data.json" },
       "atlas": { "label": "leaf_ranger_atlas", "fileName": "/assets/animation/characters/leaf_ranger/leaf_ranger_atlas.json" },
@@ -54,12 +60,6 @@
       "data": { "label": "water_priestess_data", "fileName": "/assets/animation/characters/water_priestess/water_priestess_data.json" },
       "atlas": { "label": "water_priestess_atlas", "fileName": "/assets/animation/characters/water_priestess/water_priestess_atlas.json" },
       "image": { "label": "water_priestess_image", "fileName": "/assets/animation/characters/water_priestess/water_priestess.png" }
-    },
-    {
-      "label": "ground_monk",
-      "data": { "label": "ground_monk_data", "fileName": "/assets/animation/characters/ground_monk/ground_monk_data.json" },
-      "atlas": { "label": "ground_monk_atlas", "fileName": "/assets/animation/characters/ground_monk/ground_monk_atlas.json" },
-      "image": { "label": "ground_monk_image", "fileName": "/assets/animation/characters/ground_monk/ground_monk.png" }
     },
     {
       "label": "wizard",
@@ -187,6 +187,7 @@
     "windowHeight": 768,
     "windowWidth": 1024,
     "timeout": 300000,
-    "maxNickLenght": 8
+    "maxNickLenght": 8,
+    "maxMatches": 6
   }
 }

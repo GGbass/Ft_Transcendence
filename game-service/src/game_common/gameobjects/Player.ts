@@ -40,7 +40,8 @@ export interface IPlayerParams
   gravity: number,
   regen: number,
   cooldown: number,
-  charges: number
+  charges: number,
+  mass: number
 }
 
 export interface IPlayerState extends IObjectState
@@ -52,7 +53,8 @@ export interface IPlayerState extends IObjectState
   energy: number,
   cooldown: number,
   charges: number,
-  lastHit: number,
+  lastHit: [number, number],
+  playersHit: number[],
   action: EPlayerActionTypes,
   isOnGround: boolean,
   isReady: boolean,
@@ -101,7 +103,8 @@ export class Player extends GameObject
   animModes: IAnimationModes;
   gravity: Matter.Vector;
 
-  constructor(id:number, matter: MatterData, config: PlayerConfig, events: GameEvents, factory: GameObjectFactory)
+  constructor(id:number, matter: MatterData, config: PlayerConfig,
+    events: GameEvents, factory: GameObjectFactory)
   {
     super(id, GameObjectType.player, config.label);
     this.params = config.params;
@@ -110,8 +113,12 @@ export class Player extends GameObject
     this.events = events;
     this.team = -id;
     this.soundState = {isPlayed: false, action: EPlayerActionTypes.move};
-    this.state = {groundContacts: 0, InputVelocity: 0, actionStep: 0, actionEnd: 1, isOnGround: false, action: EPlayerActionTypes.move, isReady: false, isInvulnerable: false, facing: 1, hp: this.params.maxHP, energy: this.params.maxEnergy, cooldown: 0, charges: this.params.charges, lastHit: 0};
-    this.body = Constructors.constructBodyWithFeet(config.hitbox);
+    this.state = {groundContacts: 0, InputVelocity: 0, actionStep: 0, actionEnd: 1,
+      isOnGround: false, action: EPlayerActionTypes.move, isReady: false,
+      isInvulnerable: false, facing: 1, hp: this.params.maxHP,
+      energy: this.params.maxEnergy, cooldown: 0, charges: this.params.charges,
+      lastHit: [0, 0], playersHit: []};
+    this.body = Constructors.constructBodyWithFeet(config.hitbox, config.params.mass);
     this.gravity = {x: 0, y: matter.gravity * this.body.mass};
     this.body.plugin.gameObject = this;
     this.animModes = config.animModes;
@@ -129,11 +136,7 @@ export class Player extends GameObject
     if (input.jump)
       this.controller.jumpPlayer();
     if (input.action !== undefined)
-    {
-      const changedAction = this.controller.actionPlayer(input.action);
-      if (changedAction)
-        this.isSoundPlayed = false;
-    }
+      this.controller.actionPlayer(input.action);
   }
 
   update()
@@ -159,7 +162,7 @@ export class Player extends GameObject
       return false;
     }
     this.state.hp -= damage;
-    this.state.lastHit = id;
+    this.state.lastHit = [id, this.matter.tick];
     if (this.state.hp < 1)
     {
       this.die(id);
@@ -286,12 +289,14 @@ export class Player extends GameObject
 
   private bePushed(force: number, direction: number)
   {
-    const push = force * this.params.poise;
+    const forceCorrected = 5.5 * Math.sqrt(force);
+    const push = forceCorrected * this.params.poise;
     const velocity = {
       x: direction * push,
       y: -push
     }
     Body.setVelocity(this.body, velocity);
     this.state.facing = -direction;
+    this.state.isOnGround = false;
   }
 }

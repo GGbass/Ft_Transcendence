@@ -27,20 +27,17 @@ export class Preloader extends Scene {
     super(EScenes.preload);
   }
 
-  init() {
-    //  A simple progress bar. This is the outline of the bar.
+  init()
+  {
     this.add.rectangle(512, 384, 468, 32).setStrokeStyle(1, 0xffffff);
-
-    //  This is the progress bar itself. It will increase in size from the left based on the % of progress.
     const bar = this.add.rectangle(512 - 230, 384, 4, 28, 0xffffff);
-
-    //  Use the 'progress' event emitted by the LoaderPlugin to update the loading bar
     this.load.on('progress', (progress: number) => {
       bar.width = 4 + (460 * progress);
     });
   }
 
-  preload() {
+  preload()
+  {
     //  Load the config first, then queue the rest once config is available.
     this.load.json('keymap', 'config/keymap.json');
     this.load.json('config', 'config/config.json');
@@ -54,15 +51,13 @@ export class Preloader extends Scene {
     this.load.image(UI.compass, "assets/ui/compass.png");
     this.load.image(UI.message_board, "assets/ui/message_board.png");
     this.load.image(UI.portrait, "assets/ui/portrait_frame.png");
-    // this.load.image(UI.control, "assets/ui/control_key.png");
-    this.load.image(UI.control, "assets/ui/control_key_yellow.png");
+    this.load.image(UI.control, "assets/ui/control_key.png");
     this.load.atlas("icons_atlas", "assets/ui/icons.png",  "assets/ui/icons_atlas.json");
     this.load.bitmapFont(UI.font, "assets/ui/Eight_bit_dragon.png", "assets/ui/Eight_bit_dragon.xml");
   }
 
-  create() {
-    //  When all the assets have loaded, it's often worth creating global objects here that the rest of the game can use.
-    //  For example, you can define global animations here, so we can use them in other scenes.
+  create()
+  {
     this.scene.start(EScenes.mainMenu);
   }
 }

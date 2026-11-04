@@ -35,7 +35,7 @@ export interface IProjectileState extends IObjectState
 
 export class Projectile extends GameObject
 {
-  private matter: MatterData; //probably unnecessary, see checkHit()
+  private matter: MatterData;
   private animator: Animator;
   private animModes: IAnimationModes;
   private events: GameEvents;
@@ -103,7 +103,6 @@ export class Projectile extends GameObject
     return ["attack", this.matter.tick];
   }
 
-  //should be incorporated into the global collision event handler
   private checkHit()
   {
     const collisions = Query.collides(this.body, this.matter.world.bodies);

@@ -20,7 +20,7 @@ export default {
 	/* Home end */
 
 	/* register */
-	registerTitle: "Come to the dark side",
+	registerTitle: "Ascend the Arena",
 	registerDescription:
 		"This is your register page route. Add your signup form here.",
 	registerUsernameLabel: "Enter your username",
@@ -120,21 +120,21 @@ export default {
 			description: "A Magical ranged fighter using water element.",
 		},
 		{
-			name: "Monk",
+			name: "Ground Monk",
 			imageUrl:
 				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
 			description:
 				"A tanky fighter designed to absorb punishment and counterattack.",
 		},
 		{
-			name: "Leaf",
+			name: "Leaf Ranger",
 			imageUrl:
 				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
 			description:
 				"A nimble fighter who uses the power of nature to outmaneuver opponents.",
 		},
 		{
-			name: "Metal",
+			name: "Metal Blade",
 			imageUrl:
 				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
 			description:
@@ -144,7 +144,7 @@ export default {
 	ctaTitle: "Ready to begin?",
 	ctaButton: "Create account",
 	/* testing page end */
-	
+
 	/* home features */
 	featuresTitle: "Technologies",
 	features: [

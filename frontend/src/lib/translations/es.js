@@ -20,7 +20,7 @@ export default {
 	/* home end */
 
 	/* register */
-	registerTitle: "Se uno de los nuestros",
+	registerTitle: "Sube al Ruedo",
 	registerDescription:
 		"Esta es tu ruta de registro. Agrega aqui tu formulario de registro.",
 	registerUsernameLabel: "Ingresa tu nombre de usuario",
@@ -119,21 +119,21 @@ export default {
 				"Especialista defensivo que castiga la sobreextensión.",
 		},
 		{
-			name: "Monk",
+			name: "Ground Monk",
 			imageUrl:
 				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
 			description:
 				"Un peleador resistente diseñado para aguantar y contraatacar.",
 		},
 		{
-			name: "Leaf",
+			name: "Leaf Ranger",
 			imageUrl:
 				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
 			description:
 				"Un luchador ágil que utiliza el poder de la naturaleza para superar a sus oponentes.",
 		},
 		{
-			name: "Metal",
+			name: "Metal Blade",
 			imageUrl:
 				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
 			description:
@@ -143,7 +143,7 @@ export default {
 	ctaTitle: "¿Listo para empezar?",
 	ctaButton: "Crear cuenta",
 	/* testing page end */
-	
+
 	/* features */
 	featuresTitle: "Hecho en",
 	features: [

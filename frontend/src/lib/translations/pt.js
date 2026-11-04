@@ -22,7 +22,7 @@ export default {
 	/* register */
 	toolsButton: "Ferramentas que usamos",
 	toolsButtonOpen: "Ocultar ferramentas",
-	registerTitle: "Crie sua conta",
+	registerTitle: "Sobe à Arena",
 	registerDescription:
 		"Esta e a sua rota de cadastro. Adicione aqui seu formulario de cadastro.",
 	registerUsernameLabel: "Digite seu nome de usuário",
@@ -121,21 +121,21 @@ export default {
 				"Especialista defensivo que pune a sobreextensão com ataques aquáticos.",
 		},
 		{
-			name: "Monk",
+			name: "Ground Monk",
 			imageUrl:
 				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
 			description:
 				"Um lutador resistente, projetado para aguentar e contra-atacar.",
 		},
 		{
-			name: "Leaf",
+			name: "Leaf Ranger",
 			imageUrl:
 				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
 			description:
 				"Um lutador ágil que usa o poder da natureza para superar os oponentes.",
 		},
 		{
-			name: "Metal",
+			name: "Metal Blade",
 			imageUrl:
 				"https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=800&q=80",
 			description:
@@ -145,7 +145,7 @@ export default {
 	ctaTitle: "Pronto para começar?",
 	ctaButton: "Criar conta",
 	/* testing page end */
-	
+
 	/* home features */
 	featuresTitle: "Ferramentas que usamos",
 	features: [

@@ -50,13 +50,13 @@ function renderFighterCard(fighter) {
 		case "Water Priestess":
 			fighterGif = WaterPriestessGif;
 			break;
-		case "Monk":
+		case "Ground Monk":
 			fighterGif = WizardGif;
 			break;
-		case "Leaf":
+		case "Leaf Ranger":
 			fighterGif = LeafGif;
 			break;
-		case "Metal":
+		case "Metal Blade":
 			fighterGif = MetalGif;
 			break;
 		default:

@@ -238,14 +238,14 @@ export default function Header({ selectedLanguage, onSelectLanguage }) {
 	const { status, logout } = useContext(AuthContext);
 
 	const isLogIn = status === "authenticated";
- 
+
 	const navLinks = isLogIn ? navLinksOn : navLinksOff;
 	return (
 		<header className="header">
 			<div className="header__inner">
 				<div>
 					<Link to="/" className="ft_transcendence">
-						ft_transcendence
+						Elemental Arena
 					</Link>
 					<p className="mt-1 text-xs text-slate-500">
 						{""}

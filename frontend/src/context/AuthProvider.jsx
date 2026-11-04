@@ -28,12 +28,12 @@ export function AuthProvider({ children }) {
 	}, []);
 
 	async function login(credentials) {
-		console.log("3. AUTH PROVIDER LOGIN:", credentials.email);
+		// console.log("3. AUTH PROVIDER LOGIN:", credentials.email);
 
 		try {
 			const data = await loginApi(credentials);
 
-			console.log("4. LOGIN API RESPONSE:", data);
+			// console.log("4. LOGIN API RESPONSE:", data);
 
 			if (data.two_factor_required) {
 				return {

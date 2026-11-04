@@ -6,6 +6,13 @@ import { useNavigate } from "react-router-dom";
 
 import { translations } from "../../lib/translations";
 import { apiUrl } from "../../lib/serviceOrigins";
+import {
+	USERNAME_MAX_LENGTH,
+	checkUsername,
+	checkEmail,
+	checkPassword,
+	checkPasswordMatch,
+} from "./RegisterCheck";
 
 import RegisterPageBackground from "../../components/imgs/RegisterPage/Register.jsx";
 import Terms from "../../components/TermsOfService/Terms.jsx";
@@ -62,7 +69,7 @@ function RegistrationForm({ currentTranslations }) {
 			return;
 		}
 
-		console.log("REGISTER FORM DATA:", data);
+		// console.log("REGISTER FORM DATA:", data);
 
 		try {
 			// 1. Get Laravel CSRF cookie
@@ -121,15 +128,15 @@ function RegistrationForm({ currentTranslations }) {
 				.json()
 				.catch(() => null);
 
-			console.log(
-				"REGISTER STATUS:",
-				response.status
-			);
+			// console.log(
+			// 	"REGISTER STATUS:",
+			// 	response.status
+			// );
 
-			console.log(
-				"REGISTER RESPONSE:",
-				payload
-			);
+			// console.log(
+			// 	"REGISTER RESPONSE:",
+			// 	payload
+			// );
 
 			if (!response.ok) {
 				throw Object.assign(
@@ -178,9 +185,13 @@ function RegistrationForm({ currentTranslations }) {
 				<input
 					className="FormInput"
 					type="text"
+					maxLength={USERNAME_MAX_LENGTH}
+					autoComplete="username"
 					{...register("username", {
 						required:
 							currentTranslations.errorRequired,
+						validate: (value) =>
+							checkUsername(value, currentTranslations),
 					})}
 				/>
 
@@ -200,14 +211,8 @@ function RegistrationForm({ currentTranslations }) {
 					{...register("email", {
 						required:
 							currentTranslations.errorRequired,
-
-						pattern: {
-							value:
-								/^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-
-							message:
-								currentTranslations.errorEmailInvalid,
-						},
+						validate: (value) =>
+							checkEmail(value, currentTranslations),
 					})}
 				/>
 
@@ -228,11 +233,8 @@ function RegistrationForm({ currentTranslations }) {
 						required:
 							currentTranslations.errorRequired,
 
-						minLength: {
-							value: 8,
-							message:
-								currentTranslations.errorPasswordMinLength,
-						},
+						validate: (value) =>
+							checkPassword(value, currentTranslations),
 					})}
 				/>
 
@@ -258,8 +260,11 @@ function RegistrationForm({ currentTranslations }) {
 								currentTranslations.errorRequired,
 
 							validate: (value) =>
-								value === watch("password") ||
-								currentTranslations.errorPasswordMismatch,
+								checkPasswordMatch(
+									value,
+									watch("password"),
+									currentTranslations,
+								),
 						}
 					)}
 				/>

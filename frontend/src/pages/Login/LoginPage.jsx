@@ -22,21 +22,21 @@ export default function LoginPage({ selectedLanguage }) {
 	async function handleSubmit(event) {
 		event.preventDefault();
 
-		console.log("1. FORM SUBMITTED");
-		console.log("EMAIL:", email);
+		// console.log("1. FORM SUBMITTED");
+		// console.log("EMAIL:", email);
 
 		setIsSubmitting(true);
 		setErrorMessage(null);
 
 		try {
-			console.log("2. CALLING AUTH CONTEXT LOGIN");
+			// console.log("2. CALLING AUTH CONTEXT LOGIN");
 
 			const result = await login({
 				email,
 				password,
 			});
 
-			console.log("5. LOGIN RESULT:", result);
+			// console.log("5. LOGIN RESULT:", result);
 
 			if (!result.ok) {
 				throw new Error(

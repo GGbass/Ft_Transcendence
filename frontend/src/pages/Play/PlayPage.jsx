@@ -81,11 +81,11 @@ export default function PlayPage({ selectedLanguage }) {
 
 	useEffect(() => {
 		return listenForLastMatch(async (result) => {
-			console.log("Last match result received from game:", result);
+			// console.log("Last match result received from game:", result);
 
 			try {
-				const response = await sendMatchResult(result);
-				console.log("Match result sent to backend:", response);
+				await sendMatchResult(result);
+				// console.log("Match result sent to backend:", response);
 			} catch (error) {
 				console.error("Could not send match result to backend:", error);
 			}

@@ -149,10 +149,10 @@ export default function FriendPanel({ selectedLanguage,})
 				const data =
 					await response.json();
 
-				console.log(
-					"FRIENDS FROM LARAVEL:",
-					data
-				);
+				// console.log(
+				// 	"FRIENDS FROM LARAVEL:",
+				// 	data
+				// );
 
 				if (!cancelled) {
 					setFriends(

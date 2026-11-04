@@ -111,7 +111,7 @@ async function fetchProfileData({
 
 		const profileData = await profileRes.json();
 
-		console.log("PROFILE FROM LARAVEL:", profileData);
+		// console.log("PROFILE FROM LARAVEL:", profileData);
 
 		if (!ignore()) {
 			setProfile(profileData);
@@ -172,8 +172,8 @@ async function saveProfile({
 			.json()
 			.catch(() => null);
 
-		console.log("PROFILE UPDATE STATUS:", res.status);
-		console.log("PROFILE UPDATE RESPONSE:", data);
+		// console.log("PROFILE UPDATE STATUS:", res.status);
+		// console.log("PROFILE UPDATE RESPONSE:", data);
 
 		if (!res.ok) {
 			throw new Error(
@@ -256,15 +256,15 @@ async function enableTwoFactor() {
 		.json()
 		.catch(() => null);
 
-	console.log(
-		"ENABLE 2FA STATUS:",
-		response.status
-	);
+	// console.log(
+	// 	"ENABLE 2FA STATUS:",
+	// 	response.status
+	// );
 
-	console.log(
-		"ENABLE 2FA RESPONSE:",
-		data
-	);
+	// console.log(
+	// 	"ENABLE 2FA RESPONSE:",
+	// 	data
+	// );
 
 	if (!response.ok) {
 		throw new Error(
@@ -321,15 +321,15 @@ async function disableTwoFactor() {
         .json()
         .catch(() => null);
 
-    console.log(
-        "DISABLE 2FA STATUS:",
-        response.status
-    );
+    // console.log(
+    //     "DISABLE 2FA STATUS:",
+    //     response.status
+    // );
 
-    console.log(
-        "DISABLE 2FA RESPONSE:",
-        data
-    );
+    // console.log(
+    //     "DISABLE 2FA RESPONSE:",
+    //     data
+    // );
 
     if (!response.ok) {
         throw new Error(

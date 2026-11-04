@@ -73,14 +73,16 @@ class AuthController extends Controller
             'username' => [
                 'required',
                 'string',
-                'max:255',
+                'min:3',
+                'max:12',
+                'regex:/^[A-Za-z0-9_-]+$/',
                 'unique:users,username',
             ],
 
             'email' => [
                 'required',
                 'email',
-                'max:255',
+                'max:48',
                 'unique:users,email',
             ],
 
@@ -88,6 +90,8 @@ class AuthController extends Controller
                 'required',
                 'string',
                 'min:8',
+                'max:48',
+                'regex:/^[A-Za-z0-9@,.\-?¿=]+$/u',
                 'confirmed',
             ],
         ]);

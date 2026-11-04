@@ -9,7 +9,7 @@ RETENTION_DAYS=7
 mkdir -p "${BACKUP_DIR}"
 
 docker compose exec -T mysql sh -c \
-    'mysqldump --single-transaction --routines --triggers -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' \
+    'mysqldump --no-tablespaces --single-transaction --routines --triggers -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' \
     | gzip > "${BACKUP_FILE}"
 
 if [ -s "${BACKUP_FILE}" ]; then

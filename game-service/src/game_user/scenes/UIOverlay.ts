@@ -167,6 +167,7 @@ export class UIScene extends Phaser.Scene
 
   private placeMenuButtons()
   {
+    const offlineMode = new URLSearchParams(window.location.search).get("mode") === "offline";
     this.buttonMenu = new MenuButton(this, UI.find_game, this.window.w * R_BUTTON_SIZE, UI.font, UI.color_aux);
     this.buttonMusic = new MenuButton(this, UI.find_game, this.window.w * R_BUTTON_SIZE, UI.font, UI.color_aux);
     this.buttonScreen = new MenuButton(this, UI.find_game, this.window.w * R_BUTTON_SIZE, UI.font, UI.color_aux);
@@ -186,7 +187,8 @@ export class UIScene extends Phaser.Scene
     this.buttonMenu.setVisible(true);
     this.buttonMusic.setVisible(true);
     this.buttonScreen.setVisible(true);
-    this.buttonMenu.setCallback(this.callbackMenu, this);
+    if (!offlineMode)
+      this.buttonMenu.setCallback(this.callbackMenu, this);
     this.buttonMusic.setCallback(this.callbackMusicToggle, this);
     this.buttonScreen.setCallback(this.callbackFullscreen, this);
   }

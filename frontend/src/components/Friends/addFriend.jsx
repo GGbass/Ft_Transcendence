@@ -69,10 +69,10 @@ export default function useAddFriend(
 					.json()
 					.catch(() => null);
 
-			console.log(
-				"ADD FRIEND:",
-				data
-			);
+			// console.log(
+			// 	"ADD FRIEND:",
+			// 	data
+			// );
 
 			if (!response.ok) {
 				throw new Error(

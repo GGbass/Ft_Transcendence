@@ -26,20 +26,20 @@ export async function sendMatchResult(matchResult) {
 		.json()
 		.catch(() => null);
 
-	console.log(
-		"MATCH POST STATUS:",
-		response.status
-	);
+	// console.log(
+	// 	"MATCH POST STATUS:",
+	// 	response.status
+	// );
 
-	console.log(
-		"MATCH POST RESPONSE:",
-		payload
-	);
+	// console.log(
+	// 	"MATCH POST RESPONSE:",
+	// 	payload
+	// );
 
-	console.log(
-		"MATCH POST BODY:",
-		payloadToSend
-	);
+	// console.log(
+	// 	"MATCH POST BODY:",
+	// 	payloadToSend
+	// );
 
 	if (!response.ok) {
 		throw Object.assign(

@@ -64,7 +64,7 @@ export default function TwoFactorPage() {
 				);
 			}
 
-			console.log("2FA SUCCESS:", data);
+			// console.log("2FA SUCCESS:", data);
 
 			await refreshUser();
 			navigate("/profile");

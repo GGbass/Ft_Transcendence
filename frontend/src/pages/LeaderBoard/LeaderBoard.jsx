@@ -113,7 +113,7 @@ export default function LeaderBoard({ selectedLanguage })
 			{
 				const data = await getLeaderboard();
 
-				console.log("LEADERBOARD FROM LARAVEL:", data);
+				// console.log("LEADERBOARD FROM LARAVEL:", data);
 
 				setPlayers(data);
 				setError("");

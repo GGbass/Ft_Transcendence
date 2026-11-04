@@ -29,7 +29,7 @@ export async function getCsrfToken() {
 	// 2. Leer XSRF-TOKEN creado por Laravel
 	const xsrfToken = getCookie("XSRF-TOKEN");
 
-	console.log("XSRF TOKEN:", xsrfToken);
+	// console.log("XSRF TOKEN:", xsrfToken);
 
 	if (!xsrfToken) {
 		throw new Error("XSRF-TOKEN cookie was not created");
@@ -39,7 +39,7 @@ export async function getCsrfToken() {
 }
 
 export async function loginApi({ email, password }) {
-	console.log("LOGIN API START");
+	// console.log("LOGIN API START");
 
 	const xsrfToken = await getCsrfToken();
 
@@ -62,8 +62,8 @@ export async function loginApi({ email, password }) {
 
 	const payload = await response.json().catch(() => null);
 
-	console.log("LOGIN HTTP STATUS:", response.status);
-	console.log("LOGIN PAYLOAD:", payload);
+	// console.log("LOGIN HTTP STATUS:", response.status);
+	// console.log("LOGIN PAYLOAD:", payload);
 
 	if (!response.ok) {
 		throw Object.assign(new Error(payload?.message || "Login failed"), {

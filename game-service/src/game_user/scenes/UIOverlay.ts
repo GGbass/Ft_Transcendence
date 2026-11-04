@@ -161,7 +161,7 @@ export class UIScene extends Phaser.Scene
       return;
     this.fillBar(this.health, this.player.state.hp);
     this.fillBar(this.energy, this.player.state.energy);
-    this.chargeCounter.setCount(this.player.state.charges, this.sim.getTick());
+    this.chargeCounter.setCount(this.player.state.charges);
     this.updateTimer();
   }
 

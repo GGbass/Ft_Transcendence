@@ -263,7 +263,6 @@ export class Simulation
     else
       spawnerId = this.matter.tick + player.id;
     spawnerId = spawnerId % this.spawners.length;
-    // console.log("player, team, spawner", player.id, player.team, spawnerId);
     return this.spawners[spawnerId];
   }
 
@@ -315,7 +314,8 @@ export class Simulation
 
   private playerDead(id: number)
   {
-    this.eventQueue.add(this.matter.tick + this.mapConfig.worldConfig.playerRespawnTime, {type:"spawnPlayer", id: id}); //time should be in config
+    this.eventQueue.add(this.matter.tick + this.mapConfig.worldConfig.playerRespawnTime,
+      {type:"spawnPlayer", id: id});
     const heal = this.factory.create(GameObjectType.pickup, "potion_hp") as Pickup;
     const player = this.matter.dynamics.get(id) as Player;
     heal.setParams(player.body.position, false);
@@ -351,8 +351,6 @@ export class Simulation
   debugPlayerState()
   {
     const player = this.matter.dynamics.get(6) as Player;
-    // if (!player.stats.isOnGround)
-    // console.log("state at tick, pos, vel:", this.matter.tick, player.body.position, player.body.velocity);
     console.log("player", player.state, player.body.position, player.body.velocity);
   }
 

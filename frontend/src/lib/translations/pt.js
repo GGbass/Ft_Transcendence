@@ -40,11 +40,40 @@ export default {
 	termsTitle: "Termos de Serviço",
 	termsText:
 		"Ao criar uma conta, você concorda em usar este serviço com responsabilidade e seguir suas regras.",
+	termsUpdated: "Última atualização: 2026-11-04",
+	termsIntro:
+		"Bem-vindo ao FT Transcendence - Elemental. Estes Termos de Serviço regem o seu acesso e uso da plataforma, incluindo criação de conta, partidas, interação na comunidade e serviços relacionados.",
 	termsButton: "Ler e aceitar os Termos de Serviço",
 	termsAccept: "Aceitar",
 	termsRefuse: "Recusar",
 	termsAccepted: "Termos de Serviço aceitos.",
 	termsRequired: "Você precisa aceitar os Termos de Serviço para se registrar.",
+	termsSections: [
+		{
+			title: "1. Aceitação dos termos",
+			text: "Ao criar uma conta, acessar o site ou participar de partidas, você concorda em cumprir estes Termos de Serviço e todas as leis e regulamentos aplicáveis. Se você não concordar com qualquer parte destes termos, não deve usar o serviço.",
+		},
+		{
+			title: "2. Responsabilidades da conta",
+			text: "Você é responsável pela precisão das informações fornecidas, pela segurança da sua conta e por toda a atividade realizada com o seu nome de usuário. Você não deve compartilhar suas credenciais de login, se passar por outra pessoa ou criar múltiplas contas para fins abusivos ou enganosos.",
+		},
+		{
+			title: "3. Jogo justo e conduta comunitária",
+			text: "Os usuários devem se comportar de forma respeitosa e justa ao usar a plataforma. Assédio, trapaça, sabotagem, comportamento abusivo ou interferência na experiência de outros é proibido. Podemos restringir, suspender ou encerrar o acesso por violação desses padrões.",
+		},
+		{
+			title: "4. Conteúdo do usuário e propriedade intelectual",
+			text: "Você mantém a propriedade de qualquer conteúdo que enviar, incluindo informações de perfil ou imagens carregadas. Ao enviar conteúdo, você nos concede uma licença não exclusiva para exibi-lo, armazená-lo e processá-lo conforme necessário para fornecer e melhorar o serviço. Você não pode enviar conteúdo que viole os direitos de terceiros ou a legislação aplicável.",
+		},
+		{
+			title: "5. Disponibilidade do serviço e responsabilidade",
+			text: "Nosso objetivo é manter o serviço disponível, seguro e funcional, mas não garantimos acesso ininterrupto nem operação sem erros. Na extensão máxima permitida por lei, não somos responsáveis por danos indiretos, incidentais ou consequenciais decorrentes do uso da plataforma, incluindo perda de dados, interrupções ou perdas relacionadas ao jogo.",
+		},
+		{
+			title: "6. Alterações, encerramento e contato",
+			text: "Podemos atualizar estes Termos de Serviço periodicamente. O uso contínuo do serviço após a publicação das alterações significa que você aceita os termos revisados. Podemos suspender ou encerrar o acesso ao serviço a qualquer momento por conduta que viole estes termos ou por motivos operacionais. Para dúvidas, entre em contato com o suporte pelos canais disponibilizados no site.",
+		},
+	],
 	/* register end */
 
 	/* login */

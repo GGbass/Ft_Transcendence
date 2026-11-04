@@ -6,7 +6,7 @@ const FOOTER_LINKS = [
 	{ href: "/", key: "navHome" },
 	{ href: "/leaderboard", key: "navLeaderboard" },
 	{ href: "/PrivacyPolicy", key: "navPrivacy" },
-	/* { href: "/terms", key: "navTerms" }, */
+	{ href: "/terms", key: "navTerms" },
 ];
 
 function renderFooterTools(currentTranslations)

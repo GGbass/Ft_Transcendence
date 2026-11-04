@@ -13,7 +13,7 @@ import ProfilePage from "./pages/Profile/ProfilePage.jsx";
 import TwoFactorPage from "./pages/TwoFactor/TwoFactorPage.jsx";
 import Leaderboard from "./pages/LeaderBoard/LeaderBoard.jsx";
 import Policy from "./components/PrivacyPolicy/Policy.jsx";
-import Terms from "./components/TermsOfService/Terms.jsx";
+import TermsPage from "./components/TermsOfService/TermsPage.jsx";
 
 const LANGUAGE_STORAGE_KEY = "site-language";
 
@@ -153,6 +153,10 @@ export default function App() {
 				<Route
 					path="/PrivacyPolicy"
 					element={<Policy selectedLanguage={selectedLanguage} />}
+				/>
+				<Route
+					path="/terms"
+					element={<TermsPage selectedLanguage={selectedLanguage} />}
 				/>
 				<Route
 					path="*"

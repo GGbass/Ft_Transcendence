@@ -38,11 +38,40 @@ export default {
 	termsTitle: "Terms of Service",
 	termsText:
 		"By creating an account, you agree to use this service responsibly and follow its rules.",
+	termsUpdated: "Last updated: 2026-11-04",
+	termsIntro:
+		"Welcome to FT Transcendence - Elemental. These Terms of Service govern your access to and use of the platform, including account creation, gameplay, community interaction, and related services.",
 	termsButton: "Read and accept the Terms of Service",
 	termsAccept: "Accept",
 	termsRefuse: "Refuse",
 	termsAccepted: "Terms of Service accepted.",
 	termsRequired: "You must accept the Terms of Service to register.",
+	termsSections: [
+		{
+			title: "1. Acceptance of Terms",
+			text: "By creating an account, accessing the website, or participating in gameplay, you agree to be bound by these Terms of Service and all applicable laws and regulations. If you do not agree with any part of these terms, you must not use the service.",
+		},
+		{
+			title: "2. Account Responsibilities",
+			text: "You are responsible for the accuracy of the information you provide, the security of your account, and all activity that occurs under your username. You must not share your login credentials, impersonate another person, or create multiple accounts for abusive or deceptive purposes.",
+		},
+		{
+			title: "3. Fair Play and Community Conduct",
+			text: "Users must behave respectfully and fairly while using the platform. Harassment, cheating, griefing, abusive behavior, or interference with the experience of others is prohibited. We may restrict, suspend, or terminate access for violations of these standards.",
+		},
+		{
+			title: "4. User Content and Intellectual Property",
+			text: "You retain ownership of any content you submit, including profile information or uploaded images. By submitting content, you grant us a non-exclusive license to display, store, and process it as needed to provide and improve the service. You may not upload content that infringes the rights of others or violates applicable law.",
+		},
+		{
+			title: "5. Service Availability and Liability",
+			text: "We aim to keep the service available, secure, and functional, but we do not guarantee uninterrupted access or error-free operation. To the maximum extent permitted by law, we are not liable for indirect, incidental, or consequential damages resulting from use of the platform, including loss of data, interruptions, or gameplay-related losses.",
+		},
+		{
+			title: "6. Changes, Termination, and Contact",
+			text: "We may update these Terms of Service from time to time. Continued use of the service after changes are posted means you accept the revised terms. We may suspend or end access to the service at any time for conduct that violates these terms or for operational reasons. For questions, please contact the support team through the channels provided on the website.",
+		},
+	],
 	/* register end */
 
 	/* login */

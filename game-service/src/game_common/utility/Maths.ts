@@ -24,3 +24,15 @@ export function SetNonZeroComponents(target: Matter.Vector, source: Matter.Vecto
   return target;
 }
 
+//prng based on seed and salt
+export function SeededRandom(seed: number, salt = 0x9e3779b9): number
+{
+  let x = (seed ^ salt) >>> 0;
+
+  x = Math.imul(x ^ (x >>> 16), 0x21f0aaad);
+  x = Math.imul(x ^ (x >>> 15), 0x735a2d97);
+  x = (x ^ (x >>> 15)) >>> 0;
+
+  return x / 0x100000000;
+}
+

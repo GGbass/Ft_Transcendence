@@ -6,6 +6,7 @@ import * as Colliders from "../utility/Collision";
 import { Player } from "./Player";
 import { GameEvents } from "../gameplay/Simulation";
 import { ISoundProfile } from "@/game_user/player/AudioSystem";
+import { SeededRandom } from "../utility/Maths";
 
 
 const enum EPickupType
@@ -77,8 +78,8 @@ export class Pickup extends GameObject
 
   jump(force: number)
   {
-    const velY = -Math.random() * force;
-    const velX = Math.random() * force;
+    const velY = -SeededRandom(this.matter.tick, 0xa341316c) * force;
+    const velX = SeededRandom(this.matter.tick, 0xc8013ea4) * force;
     Body.setVelocity(this.body, {x: velX, y: velY});
   }
 
@@ -138,7 +139,7 @@ export class Pickup extends GameObject
   private addBodies()
   {
     this.body = Bodies.rectangle(-1000, -1000, this.hitbox.width, this.hitbox.height,
-      {...this.hitbox.options, collisionFilter: {category: CollisionTypes.pickup, mask: CollisionMasks.pickup}});
+      {...this.hitbox.options, collisionFilter: {category: CollisionTypes.pickup, mask: CollisionMasks.pickup}, mass: 2000});
     this.gravity = this.matter.gravity * this.body.mass;
     this.sensor = Bodies.rectangle(-1000, -1000, this.hitbox.width, this.hitbox.height,
       {...this.hitbox.options, isSensor: true, collisionFilter: {category: CollisionTypes.attack, mask: CollisionMasks.attack}});
